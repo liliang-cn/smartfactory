@@ -26,10 +26,10 @@ import (
 	"smartfactory/internal/erp"
 	"smartfactory/internal/knowledge"
 	"smartfactory/internal/models"
+	"smartfactory/internal/objects"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/series"
 	"smartfactory/internal/stores"
-	"smartfactory/internal/tables"
 )
 
 var shanghai = func() *time.Location {
@@ -62,10 +62,10 @@ type Runner struct {
 	Hints Hints
 	// Series are the readings the equipment sent, for what the machines did over a span.
 	Series *series.Store
-	// Tables are the restaurants' tables, as reported and simulated.
-	Tables *tables.Service
 	// Stores are the stores, dies and new parts in development.
 	Stores *stores.Service
+	// Objects are the records each company defines for itself (nil: none kept).
+	Objects *objects.Service
 	// Plans are the production plans.
 	Plans *plan.Service
 	// Models is the catalogue of ready-made 3D models the shape drawer may search and place.
@@ -157,6 +157,9 @@ func (r *Runner) prompt(a Agent) string {
 		}
 	}
 	p := fmt.Sprintf("你是%s的「%s」。\n\n%s\n%s%s", name, a.Name, t.prompt, commonPrompt, storePrompt(r.Stores != nil, a.Kind))
+	if r.Objects != nil {
+		p += recordsPrompt
+	}
 	if r.Plans != nil {
 		p += planPrompt
 	}
@@ -206,16 +209,18 @@ func (r *Runner) service(a Agent) (*agentpkg.Service, error) {
 		t := trendTool(r.Series, r.Eng, a.Company)
 		all[t.name] = t
 	}
-	if r.Tables != nil {
-		t := tablesTool(r.Tables, a.Company)
-		all[t.name] = t
-	}
 	if r.Stores != nil {
 		for _, t := range append(storeTools(r.Stores, a.Company), bomTools(r.Stores, r.Orders, a.Company)...) {
 			all[t.name] = t
 		}
 	}
 	names := append(slices.Clone(t.Tools), storeToolsOf(r.Stores != nil, t.Kind)...)
+	if r.Objects != nil {
+		for _, t := range recordTools(r.Objects, a.Company) {
+			all[t.name] = t
+			names = append(names, t.name)
+		}
+	}
 	if r.Plans != nil {
 		for _, t := range planTools(r.Plans, a.Company) {
 			all[t.name] = t

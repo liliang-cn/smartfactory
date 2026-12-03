@@ -9,9 +9,8 @@ import (
 	"smartfactory/internal/stores"
 )
 
-// A company's stores (/api/stores/{company}): items and their receipts, issues and counts, heats
-// of bar and where they went; its dies (/api/dies/{company}); its new parts in development
-// (/api/rnd/{company}).
+// A company's stores (/api/stores/{company}): items and their receipts, issues and counts, what
+// is on order; its BOMs (/api/bom/{company}).
 func (s *Server) storeRoutes(mux *http.ServeMux) {
 	o := s.ops()
 	answer := func(w http.ResponseWriter, v any, err error) {
@@ -53,11 +52,11 @@ func (s *Server) storeRoutes(mux *http.ServeMux) {
 			answer(w, v, err)
 		}
 	})
-	// ?item=&heat=&limit=
+	// ?item=&lot=&limit=
 	mux.HandleFunc("GET /api/stores/{company}/moves", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		n, _ := strconv.Atoi(q.Get("limit"))
-		v, err := o.StoreMoves(s.caller(r), r.PathValue("company"), q.Get("item"), q.Get("heat"), n)
+		v, err := o.StoreMoves(s.caller(r), r.PathValue("company"), q.Get("item"), q.Get("lot"), n)
 		answer(w, v, err)
 	})
 	// ?status=open: the purchase lines (what is on order and when it is expected)
@@ -84,81 +83,17 @@ func (s *Server) storeRoutes(mux *http.ServeMux) {
 		v, err := o.CancelPurchase(s.caller(r), via(r), r.PathValue("company"), r.PathValue("id"))
 		answer(w, v, err)
 	})
-	// ?q= a heat number or an order number
-	mux.HandleFunc("GET /api/stores/{company}/trace", func(w http.ResponseWriter, r *http.Request) {
-		v, err := o.TraceHeat(s.caller(r), r.PathValue("company"), r.URL.Query().Get("q"))
+	mux.HandleFunc("GET /api/stores/{company}/export", func(w http.ResponseWriter, r *http.Request) {
+		v, err := o.ExportStores(s.caller(r), r.PathValue("company"))
 		answer(w, v, err)
 	})
-
-	mux.HandleFunc("GET /api/dies/{company}", func(w http.ResponseWriter, r *http.Request) {
-		v, err := o.DiesOverview(s.caller(r), r.PathValue("company"))
-		answer(w, v, err)
-	})
-	mux.HandleFunc("POST /api/dies/{company}", func(w http.ResponseWriter, r *http.Request) {
-		var d stores.Die
-		if read(w, r, &d) {
-			v, err := o.SaveDie(s.caller(r), via(r), r.PathValue("company"), d, true)
+	mux.HandleFunc("POST /api/stores/{company}/import", func(w http.ResponseWriter, r *http.Request) {
+		var b stores.Bundle
+		if read(w, r, &b) {
+			v, err := o.ImportStores(s.caller(r), via(r), r.PathValue("company"), b)
 			answer(w, v, err)
 		}
 	})
-	mux.HandleFunc("GET /api/dies/{company}/on/{plant}/{asset}", func(w http.ResponseWriter, r *http.Request) {
-		v, err := o.DieOn(s.caller(r), r.PathValue("company"), r.PathValue("plant"), r.PathValue("asset"))
-		answer(w, v, err)
-	})
-	mux.HandleFunc("GET /api/dies/{company}/{no}", func(w http.ResponseWriter, r *http.Request) {
-		v, err := o.DieDetail(s.caller(r), r.PathValue("company"), r.PathValue("no"))
-		answer(w, v, err)
-	})
-	mux.HandleFunc("PUT /api/dies/{company}/{no}", func(w http.ResponseWriter, r *http.Request) {
-		var d stores.Die
-		if read(w, r, &d) {
-			d.No = r.PathValue("no")
-			v, err := o.SaveDie(s.caller(r), via(r), r.PathValue("company"), d, false)
-			answer(w, v, err)
-		}
-	})
-	mux.HandleFunc("POST /api/dies/{company}/{no}/act", func(w http.ResponseWriter, r *http.Request) {
-		var a stores.DieAction
-		if read(w, r, &a) {
-			v, err := o.DieAct(s.caller(r), via(r), r.PathValue("company"), r.PathValue("no"), a)
-			answer(w, v, err)
-		}
-	})
-
-	mux.HandleFunc("GET /api/rnd/{company}", func(w http.ResponseWriter, r *http.Request) {
-		v, err := o.RnDOverview(s.caller(r), r.PathValue("company"))
-		answer(w, v, err)
-	})
-	mux.HandleFunc("POST /api/rnd/{company}", func(w http.ResponseWriter, r *http.Request) {
-		var p stores.Project
-		if read(w, r, &p) {
-			v, err := o.SaveProject(s.caller(r), via(r), r.PathValue("company"), p)
-			answer(w, v, err)
-		}
-	})
-	mux.HandleFunc("POST /api/rnd/{company}/{id}/trials", func(w http.ResponseWriter, r *http.Request) {
-		var t stores.Trial
-		if read(w, r, &t) {
-			t.Project = r.PathValue("id")
-			v, err := o.AddTrial(s.caller(r), via(r), r.PathValue("company"), t)
-			answer(w, v, err)
-		}
-	})
-	// {bom?, drawing?, why?}; an empty body signs off without a BOM
-	mux.HandleFunc("POST /api/rnd/{company}/{id}/release", func(w http.ResponseWriter, r *http.Request) {
-		var so stores.SignOff
-		if r.ContentLength != 0 && !read(w, r, &so) {
-			return
-		}
-		v, err := o.ReleaseProject(s.caller(r), via(r), r.PathValue("company"), r.PathValue("id"), so)
-		answer(w, v, err)
-	})
-	mux.HandleFunc("POST /api/rnd/{company}/{id}/bom", func(w http.ResponseWriter, r *http.Request) {
-		v, err := o.DraftProjectBOM(s.caller(r), via(r), r.PathValue("company"), r.PathValue("id"))
-		answer(w, v, err)
-	})
-
-	// BOMs (/api/bom/{company}): part numbers and their revisions, change records, explosion,
 	// where a component is used, and how the open orders' materials stand
 	mux.HandleFunc("GET /api/bom/{company}", func(w http.ResponseWriter, r *http.Request) {
 		v, err := o.BOMOverview(s.caller(r), r.PathValue("company"))

@@ -234,16 +234,3 @@ func (o *Ops) Kitting(who auth.Who, company string) (*stores.Kitting, error) {
 	v, err := o.Stores.Kit(company, ds)
 	return v, storesError(err)
 }
-
-func (o *Ops) DraftProjectBOM(who auth.Who, via, company, id string) (*stores.BOM, error) {
-	if err := o.stores(who, company, auth.Operator); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.DraftBOM(company, who.Name, id)
-	target, detail := id, ""
-	if v != nil {
-		target, detail = v.Part, v.Rev+" 版草稿（研发）"
-	}
-	o.Audit.Record(who, via, company, "bom.save", target, detail, err)
-	return v, storesError(err)
-}

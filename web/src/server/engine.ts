@@ -9,7 +9,7 @@ import { applyShapeOverlay, type ShapeOverlay } from '@/config/overlay';
 import { Company as CompanySchema, Industry as IndustrySchema, type CompanyCfg, type IndustryCfg, type StepCfg } from '@/config/schema';
 import { History } from '@/sim/history';
 import { countSpan, isMachineSpec, linkPlants, liveFields, PlantSim, type SavedPlant } from '@/sim/plant';
-import { reported } from '@/sim/venue';
+import { } from '@/sim/venue';
 import type { Calibration, Command, ExtOrder, OrderEvent } from '@/sim/types';
 import type { PlantLayout } from '@/core/layout';
 
@@ -704,34 +704,6 @@ function command(c: string, plant: string, asset: string, cmd: Command, arg: num
   return JSON.stringify(p.command(asset, cmd, arg ?? undefined));
 }
 
-// ---------- places (tables, pitches) ----------
-
-/** Every place of every plant of a company as it stands: what the simulation or the reports say. */
-function tables(c: string): string {
-  const co = get(c);
-  if (!co) return '[]';
-  return JSON.stringify(co.plants.flatMap((p) => p.places.map((a) => {
-    const rep = reported(a);
-    return {
-      plant: p.layout.id, plantName: p.layout.name, line: a.line?.id ?? '', lineName: a.line?.name ?? '', id: a.id, area: a.place!.area, seats: a.place!.seats,
-      label: a.place!.label, state: a.state, people: a.count, since: Math.round(p.epoch + (a.since ?? 0) * 1000), source: rep ? a.live!.src : 'sim', reported: rep,
-      waiting: p.venue?.queue.length ?? 0,
-    };
-  })));
-}
-
-/** One reported state of a place (a camera, the POS, a waiter's phone); false for no such place. */
-function reportTable(c: string, plant: string, table: string, state: string, people: number, since: number, source: string): boolean {
-  return get(c)?.byId[plant]?.reportPlace(table, state, people, since, source) ?? false;
-}
-
-/** Sessions the simulation opened or closed at its places since the last call. */
-function tableSessions(c: string): string {
-  const co = get(c);
-  if (!co) return '[]';
-  return JSON.stringify(co.plants.flatMap((p) => (p.venue ? p.venue.sessions.splice(0) : [])));
-}
-
 function ingest(c: string, plant: string, asset: string, field: string, value: number | string | boolean, src: string): boolean {
   return get(c)?.byId[plant]?.ingest(asset, field, value, src) ?? false;
 }
@@ -1104,49 +1076,6 @@ function sum(b: ReturnType<History['drain']>, lines: [string, string][]) {
   return { lines: per, spares: Object.values(spares) };
 }
 
-/**
- * What the company's stores need from the twin, without draining anything: each line's product,
- * its steel grade and input weight, the heat it is using and the order it runs; each machine with
- * a wearing tool, its count of cycles and the tool's wear.
- */
-function materials(c: string): string {
-  const co = get(c);
-  if (!co) return 'null';
-  return JSON.stringify(co.plants.map((p) => ({
-    id: p.layout.id, name: p.layout.name,
-    lines: p.lines.map((l) => ({
-      id: l.id, name: l.name, product: l.layout.product.name, material: l.layout.product.material ?? '', input: l.layout.product.input ?? 0,
-      lot: l.lot ? { no: l.lot.no, supplier: l.lot.supplier, left: l.lot.left } : null,
-      job: l.job ? { no: l.job.no, part: l.job.partNo, name: l.job.name, heat: l.job.heat, supplier: l.job.supplier, good: l.job.good, qty: l.job.qty } : null,
-      presses: l.stations.filter((a) => a.tool).map((a) => ({
-        id: a.id, name: a.name, label: a.spec?.label ?? '', cycles: a.cycles,
-        tool: { label: a.tool!.label, life: a.tool!.life, used: a.tool!.used }, changing: a.changing > 0,
-      })),
-    })),
-  })));
-}
-
-/**
- * A die from the company's die ledger went on a machine: its tool counts on from the strokes the
- * die has struck, against the die's own design life.
- */
-function mountTool(c: string, plant: string, asset: string, used: number, life: number): boolean {
-  const a = get(c)?.byId[plant]?.assets.get(asset);
-  if (!a?.tool || life <= 0) return false;
-  a.tool = { ...a.tool, life: Math.round(life), used: Math.max(0, Math.round(used)) };
-  return true;
-}
-
-/** The steel heats in the company's store, for its lines' next lots (replaces the last list). */
-function setHeats(c: string, json: string): boolean {
-  const co = get(c);
-  if (!co) return false;
-  const hs = JSON.parse(json) as { no: string; mill: string; material: string; kg: number }[];
-  // one list for all its plants: a heat taken by one is not there for another
-  for (const p of co.plants) p.heats = hs;
-  return true;
-}
-
 function list(): string {
   return JSON.stringify([...companies.values()].map((c) => ({
     id: c.bundle.company.id, name: c.bundle.company.name, short: c.bundle.company.short, industry: c.bundle.company.industry,
@@ -1162,5 +1091,5 @@ function list(): string {
   init, step, frame, plantFrame, timeScale, snapshot, command, assetState, ingest, hist, setTimeScale, list, save, restore, machines, fleet, playEquipment, telemetry,
   addIndustry, setShapeOverlay, isBuiltinIndustry, addCompany, checkIndustry, checkCompany, scopeModel, companyConfig, processModel, keep, builtinTemplates, builtinTemplate, checkTemplate, removeCompany, industryList, industry, schema,
   historyOn, history, historyDims, advance, whatIf, setClock, routeOrder, syncOrders, stopOrders, fastForward, calibrate, residuals, machineParams, stations, alert, readings,
-  tables, reportTable, tableSessions, materials, setHeats, mountTool, planModel, planRun,
+  planModel, planRun,
 };

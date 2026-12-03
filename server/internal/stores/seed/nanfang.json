@@ -1,0 +1,1404 @@
+{
+ "categories": [
+  {
+   "key": "raw",
+   "label": "原材料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "buy",
+   "label": "外购件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "std",
+   "label": "标准件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "IF9B92982",
+   "cat": "aux",
+   "code": "FL-BWM",
+   "name": "保温棉",
+   "attrs": {
+    "用在": "内机",
+    "规格": "B1 级"
+   },
+   "unit": "kg",
+   "safety": 400,
+   "place": "辅料库 E1",
+   "low": false,
+   "stock": 1500
+  },
+  {
+   "id": "I5094E94F",
+   "cat": "aux",
+   "code": "FL-CX-IDU",
+   "name": "内机彩箱",
+   "attrs": {
+    "用在": "包装"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "辅料库 E3",
+   "low": false,
+   "stock": 7200
+  },
+  {
+   "id": "I45BBFA64",
+   "cat": "aux",
+   "code": "FL-CX-ODU",
+   "name": "外机彩箱",
+   "attrs": {
+    "用在": "包装"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "辅料库 E5",
+   "low": false,
+   "stock": 3900
+  },
+  {
+   "id": "I75572394",
+   "cat": "aux",
+   "code": "FL-PM-IDU",
+   "name": "内机泡沫垫",
+   "attrs": {
+    "用在": "包装",
+    "规格": "EPS"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "辅料库 E4",
+   "low": false,
+   "stock": 7100
+  },
+  {
+   "id": "I81F5CDB8",
+   "cat": "aux",
+   "code": "FL-PM-ODU",
+   "name": "外机泡沫垫",
+   "attrs": {
+    "用在": "包装",
+    "规格": "EPS"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "辅料库 E6",
+   "low": false,
+   "stock": 3800
+  },
+  {
+   "id": "I3ADEE352",
+   "cat": "aux",
+   "code": "FL-PSF-N",
+   "name": "外机喷塑粉",
+   "attrs": {
+    "用在": "外机钣金",
+    "规格": "RAL 9003"
+   },
+   "unit": "kg",
+   "safety": 300,
+   "place": "辅料库 E2",
+   "low": false,
+   "stock": 900
+  },
+  {
+   "id": "IE965377B",
+   "cat": "buy",
+   "code": "WG-BJ-24",
+   "name": "导风板步进电机",
+   "attrs": {
+    "用在": "内机",
+    "规格": "DC 12 V"
+   },
+   "unit": "件",
+   "safety": 4000,
+   "place": "外购件库 C4",
+   "low": false,
+   "stock": 9200
+  },
+  {
+   "id": "IB09181C6",
+   "cat": "buy",
+   "code": "WG-DF-35",
+   "name": "导风板",
+   "attrs": {
+    "用在": "内机",
+    "规格": "35 机型"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "外购件库 C9",
+   "low": false,
+   "stock": 7000
+  },
+  {
+   "id": "I5EDCF515",
+   "cat": "buy",
+   "code": "WG-DJ-IDU",
+   "name": "内机风机电机",
+   "attrs": {
+    "用在": "内机",
+    "规格": "DC 20 W"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "外购件库 C3",
+   "low": false,
+   "stock": 6800
+  },
+  {
+   "id": "I6F6AA0D4",
+   "cat": "buy",
+   "code": "WG-DJ-ODU",
+   "name": "外机风机电机",
+   "attrs": {
+    "用在": "外机",
+    "规格": "DC 40 W"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "外购件库 C14",
+   "low": false,
+   "stock": 3900
+  },
+  {
+   "id": "I4E563933",
+   "cat": "buy",
+   "code": "WG-DK-35",
+   "name": "内机底壳",
+   "attrs": {
+    "用在": "内机",
+    "规格": "35 机型"
+   },
+   "unit": "件",
+   "safety": 2500,
+   "place": "外购件库 C8",
+   "low": false,
+   "stock": 5400
+  },
+  {
+   "id": "I09EFDA29",
+   "cat": "buy",
+   "code": "WG-EEV",
+   "name": "电子膨胀阀",
+   "attrs": {
+    "用在": "外机"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "外购件库 C16",
+   "low": false,
+   "stock": 3300
+  },
+  {
+   "id": "IFC51B804",
+   "cat": "buy",
+   "code": "WG-LW-35",
+   "name": "滤网",
+   "attrs": {
+    "用在": "内机",
+    "规格": "35 机型"
+   },
+   "unit": "件",
+   "safety": 6000,
+   "place": "外购件库 C10",
+   "low": false,
+   "stock": 14000
+  },
+  {
+   "id": "I55F8C928",
+   "cat": "buy",
+   "code": "WG-MB-35",
+   "name": "内机面板",
+   "attrs": {
+    "用在": "内机",
+    "规格": "白色"
+   },
+   "unit": "件",
+   "safety": 2500,
+   "place": "外购件库 C7",
+   "low": false,
+   "stock": 5600
+  },
+  {
+   "id": "IB502296D",
+   "cat": "buy",
+   "code": "WG-PCB-DIS",
+   "name": "显示板",
+   "attrs": {
+    "用在": "内机",
+    "规格": "N1"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "外购件库 C6",
+   "low": false,
+   "stock": 7400
+  },
+  {
+   "id": "I23078451",
+   "cat": "buy",
+   "code": "WG-PCB-N1",
+   "name": "内机主控板",
+   "attrs": {
+    "用在": "内机",
+    "规格": "N1 平台"
+   },
+   "unit": "件",
+   "safety": 2500,
+   "place": "外购件库 C5",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "IBA5C0692",
+   "cat": "buy",
+   "code": "WG-PCB-ODU",
+   "name": "外机主板",
+   "attrs": {
+    "用在": "外机",
+    "规格": "N1 平台"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "外购件库 C17",
+   "low": false,
+   "stock": 3500
+  },
+  {
+   "id": "I1E73A7C0",
+   "cat": "buy",
+   "code": "WG-QF-GL",
+   "name": "贯流风叶",
+   "attrs": {
+    "用在": "内机",
+    "规格": "φ98×650"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "外购件库 C2",
+   "low": false,
+   "stock": 8000
+  },
+  {
+   "id": "I7BA135C3",
+   "cat": "buy",
+   "code": "WG-SV-4W",
+   "name": "四通换向阀",
+   "attrs": {
+    "用在": "外机"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "外购件库 C15",
+   "low": false,
+   "stock": 3600
+  },
+  {
+   "id": "IE5A5EDAE",
+   "cat": "buy",
+   "code": "WG-UB-7",
+   "name": "U 型铜弯头",
+   "attrs": {
+    "用在": "换热器",
+    "规格": "φ7"
+   },
+   "unit": "件",
+   "safety": 20000,
+   "place": "外购件库 C1",
+   "low": false,
+   "stock": 56000
+  },
+  {
+   "id": "ICF4C1660",
+   "cat": "buy",
+   "code": "WG-YK-N1",
+   "name": "遥控器",
+   "attrs": {
+    "用在": "内机",
+    "规格": "N1"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "外购件库 C11",
+   "low": false,
+   "stock": 7600
+  },
+  {
+   "id": "I35FDA838",
+   "cat": "buy",
+   "code": "WG-YSJ-14",
+   "name": "变频转子压缩机",
+   "attrs": {
+    "用在": "外机",
+    "规格": "14 cc"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "外购件库 C12",
+   "low": false,
+   "stock": 2100
+  },
+  {
+   "id": "IE28C64BB",
+   "cat": "buy",
+   "code": "WG-ZF-ODU",
+   "name": "轴流风叶",
+   "attrs": {
+    "用在": "外机",
+    "规格": "φ400"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "外购件库 C13",
+   "low": false,
+   "stock": 3800
+  },
+  {
+   "id": "I41C766E2",
+   "cat": "raw",
+   "code": "AL-FIN-105",
+   "name": "亲水铝箔",
+   "attrs": {
+    "用在": "蒸发器、冷凝器",
+    "规格": "0.105 mm"
+   },
+   "unit": "kg",
+   "safety": 2000,
+   "place": "原料库 A2",
+   "low": false,
+   "stock": 9500
+  },
+  {
+   "id": "I2EF64F1E",
+   "cat": "raw",
+   "code": "CL-R32",
+   "name": "制冷剂 R32",
+   "attrs": {
+    "用在": "外机充注",
+    "规格": "钢瓶 600 kg"
+   },
+   "unit": "kg",
+   "safety": 600,
+   "place": "危化品库 H1",
+   "low": false,
+   "stock": 520
+  },
+  {
+   "id": "I6B91A2A6",
+   "cat": "raw",
+   "code": "CU-TP2-7",
+   "name": "紫铜管 TP2",
+   "attrs": {
+    "用在": "蒸发器、冷凝器",
+    "规格": "φ7×0.25"
+   },
+   "unit": "m",
+   "safety": 30000,
+   "place": "原料库 A1",
+   "low": false,
+   "stock": 120000
+  },
+  {
+   "id": "I02FD5B75",
+   "cat": "raw",
+   "code": "GALV-SGCC-08",
+   "name": "镀锌钢板 SGCC",
+   "attrs": {
+    "用在": "外机钣金",
+    "规格": "0.8 mm"
+   },
+   "unit": "kg",
+   "safety": 4000,
+   "place": "原料库 A3",
+   "low": false,
+   "stock": 12500
+  },
+  {
+   "id": "I5CB8006E",
+   "cat": "std",
+   "code": "BZ-AAA",
+   "name": "AAA 碱性电池",
+   "attrs": {
+    "用在": "遥控器",
+    "规格": "LR03"
+   },
+   "unit": "件",
+   "safety": 6000,
+   "place": "标准件库 D1",
+   "low": false,
+   "stock": 16000
+  },
+  {
+   "id": "I346242FA",
+   "cat": "std",
+   "code": "BZ-JZF-10",
+   "name": "截止阀",
+   "attrs": {
+    "用在": "外机",
+    "规格": "φ9.52"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "标准件库 D4",
+   "low": false,
+   "stock": 7000
+  },
+  {
+   "id": "I24B4A268",
+   "cat": "std",
+   "code": "BZ-JZF-6",
+   "name": "截止阀",
+   "attrs": {
+    "用在": "外机",
+    "规格": "φ6.35"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "标准件库 D3",
+   "low": false,
+   "stock": 7000
+  },
+  {
+   "id": "I3F55E7E2",
+   "cat": "std",
+   "code": "BZ-ST39x16",
+   "name": "自攻螺钉 ST3.9×16",
+   "attrs": {
+    "用在": "内外机装配",
+    "规格": "GB/T 845"
+   },
+   "unit": "件",
+   "safety": 50000,
+   "place": "标准件库 D2",
+   "low": false,
+   "stock": 160000
+  }
+ ],
+ "boms": [
+  {
+   "id": "B1DDCB070",
+   "part": "NF-CD-35",
+   "name": "35 机型冷凝器",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-20",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L0BD680F9",
+     "code": "CU-TP2-7",
+     "name": "紫铜管 TP2",
+     "kind": "raw",
+     "spec": "φ7×0.25",
+     "qty": 22,
+     "unit": "m",
+     "scrap": 1.5,
+     "op": "胀管"
+    },
+    {
+     "id": "L395393CE",
+     "code": "AL-FIN-105",
+     "name": "亲水铝箔",
+     "kind": "raw",
+     "spec": "0.105 mm",
+     "qty": 1.05,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "冲片"
+    },
+    {
+     "id": "L6DDF8E97",
+     "code": "WG-UB-7",
+     "name": "U 型铜弯头",
+     "kind": "buy",
+     "spec": "φ7",
+     "qty": 28,
+     "unit": "件",
+     "op": "焊接"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 梁工",
+   "released": "2026-10-20T10:48:03.665779+08:00",
+   "releasedBy": "总工 陈国梁",
+   "created": "2026-10-20T10:48:03.665779+08:00",
+   "updated": "2026-10-20T10:48:03.665779+08:00"
+  },
+  {
+   "id": "B14B05C34",
+   "part": "NF-EV-35",
+   "name": "35 机型蒸发器",
+   "rev": "A",
+   "drawing": "A",
+   "status": "停用",
+   "effective": "2026-10-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L953E6E3E",
+     "code": "CU-TP2-7",
+     "name": "紫铜管 TP2",
+     "kind": "raw",
+     "spec": "φ7×0.25",
+     "qty": 11.2,
+     "unit": "m",
+     "scrap": 1.5,
+     "op": "胀管"
+    },
+    {
+     "id": "LA74A2EBE",
+     "code": "AL-FIN-105",
+     "name": "亲水铝箔",
+     "kind": "raw",
+     "spec": "0.105 mm",
+     "qty": 0.62,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "冲片"
+    },
+    {
+     "id": "LB1772DE0",
+     "code": "WG-UB-7",
+     "name": "U 型铜弯头",
+     "kind": "buy",
+     "spec": "φ7",
+     "qty": 14,
+     "unit": "件",
+     "op": "焊接"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 梁工",
+   "released": "2026-10-19T10:48:03.66538+08:00",
+   "releasedBy": "总工 陈国梁",
+   "created": "2026-10-19T10:48:03.66538+08:00",
+   "updated": "2026-11-19T10:48:03.667624+08:00"
+  },
+  {
+   "id": "BF8A0EC69",
+   "part": "NF-EV-35",
+   "name": "35 机型蒸发器",
+   "rev": "B",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-11-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L953E6E3E",
+     "code": "CU-TP2-7",
+     "name": "紫铜管 TP2",
+     "kind": "raw",
+     "spec": "φ7×0.25",
+     "qty": 11.2,
+     "unit": "m",
+     "scrap": 1.5,
+     "op": "胀管"
+    },
+    {
+     "id": "LA74A2EBE",
+     "code": "AL-FIN-105",
+     "name": "亲水铝箔",
+     "kind": "raw",
+     "spec": "0.105 mm",
+     "qty": 0.58,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "冲片"
+    },
+    {
+     "id": "LB1772DE0",
+     "code": "WG-UB-7",
+     "name": "U 型铜弯头",
+     "kind": "buy",
+     "spec": "φ7",
+     "qty": 14,
+     "unit": "件",
+     "op": "焊接"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "技术部 梁工",
+   "released": "2026-11-19T10:48:03.667624+08:00",
+   "releasedBy": "总工 陈国梁",
+   "created": "2026-11-19T10:48:03.667624+08:00",
+   "updated": "2026-11-19T10:48:03.667624+08:00"
+  },
+  {
+   "id": "BB7DB2A5F",
+   "part": "NF-IDU-35GW",
+   "name": "KFR-35GW 挂机内机",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-21",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L257DDFED",
+     "code": "NF-EV-35",
+     "name": "35 机型蒸发器",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF0A1E91B",
+     "code": "WG-QF-GL",
+     "name": "贯流风叶",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L3E8DEFEE",
+     "code": "WG-DJ-IDU",
+     "name": "内机风机电机",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L72B83A82",
+     "code": "WG-BJ-24",
+     "name": "导风板步进电机",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L34A99173",
+     "code": "WG-PCB-N1",
+     "name": "内机主控板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "电控装配"
+    },
+    {
+     "id": "L7082B741",
+     "code": "WG-PCB-DIS",
+     "name": "显示板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "电控装配"
+    },
+    {
+     "id": "LDE3F240F",
+     "code": "WG-MB-35",
+     "name": "内机面板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L745C6124",
+     "code": "WG-DK-35",
+     "name": "内机底壳",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L49436D20",
+     "code": "WG-DF-35",
+     "name": "导风板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L4753F2A9",
+     "code": "WG-LW-35",
+     "name": "滤网",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LAB873857",
+     "code": "WG-YK-N1",
+     "name": "遥控器",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LF3C46823",
+     "code": "BZ-AAA",
+     "name": "AAA 碱性电池",
+     "kind": "std",
+     "spec": "LR03",
+     "qty": 2,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LE49F1A05",
+     "code": "BZ-ST39x16",
+     "name": "自攻螺钉 ST3.9×16",
+     "kind": "std",
+     "spec": "GB/T 845",
+     "qty": 12,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L57329A1A",
+     "code": "FL-BWM",
+     "name": "保温棉",
+     "kind": "aux",
+     "qty": 0.08,
+     "unit": "kg",
+     "scrap": 5,
+     "op": "总装"
+    },
+    {
+     "id": "L8F512BE1",
+     "code": "FL-CX-IDU",
+     "name": "内机彩箱",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LF390EA3B",
+     "code": "FL-PM-IDU",
+     "name": "内机泡沫垫",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 梁工",
+   "released": "2026-10-21T10:48:03.666099+08:00",
+   "releasedBy": "总工 陈国梁",
+   "created": "2026-10-21T10:48:03.666099+08:00",
+   "updated": "2026-10-21T10:48:03.666099+08:00"
+  },
+  {
+   "id": "BD4384877",
+   "part": "NF-IDU-35GW",
+   "name": "KFR-35GW 挂机内机",
+   "rev": "B",
+   "drawing": "B",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L257DDFED",
+     "code": "NF-EV-35",
+     "name": "35 机型蒸发器",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF0A1E91B",
+     "code": "WG-QF-GL",
+     "name": "贯流风叶",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L3E8DEFEE",
+     "code": "WG-DJ-IDU",
+     "name": "内机风机电机",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L72B83A82",
+     "code": "WG-BJ-24",
+     "name": "导风板步进电机",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L34A99173",
+     "code": "WG-PCB-N2",
+     "name": "内机主控板",
+     "kind": "buy",
+     "spec": "N2 平台",
+     "qty": 1,
+     "unit": "件",
+     "op": "电控装配",
+     "note": "样机在送检"
+    },
+    {
+     "id": "L7082B741",
+     "code": "WG-PCB-DIS",
+     "name": "显示板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "电控装配"
+    },
+    {
+     "id": "LDE3F240F",
+     "code": "WG-MB-35",
+     "name": "内机面板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L745C6124",
+     "code": "WG-DK-35",
+     "name": "内机底壳",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L49436D20",
+     "code": "WG-DF-35",
+     "name": "导风板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L4753F2A9",
+     "code": "WG-LW-35",
+     "name": "滤网",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LAB873857",
+     "code": "WG-YK-N1",
+     "name": "遥控器",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LF3C46823",
+     "code": "BZ-AAA",
+     "name": "AAA 碱性电池",
+     "kind": "std",
+     "spec": "LR03",
+     "qty": 2,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LE49F1A05",
+     "code": "BZ-ST39x16",
+     "name": "自攻螺钉 ST3.9×16",
+     "kind": "std",
+     "spec": "GB/T 845",
+     "qty": 12,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L57329A1A",
+     "code": "FL-BWM",
+     "name": "保温棉",
+     "kind": "aux",
+     "qty": 0.08,
+     "unit": "kg",
+     "scrap": 5,
+     "op": "总装"
+    },
+    {
+     "id": "L8F512BE1",
+     "code": "FL-CX-IDU",
+     "name": "内机彩箱",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LF390EA3B",
+     "code": "FL-PM-IDU",
+     "name": "内机泡沫垫",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "技术部 梁工",
+   "created": "2026-11-20T10:48:03.668341+08:00",
+   "updated": "2026-11-20T10:48:03.668341+08:00"
+  },
+  {
+   "id": "BA5009E13",
+   "part": "NF-ODU-35W",
+   "name": "KFR-35W 空调外机",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-22",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LADF00BEA",
+     "code": "NF-CD-35",
+     "name": "35 机型冷凝器",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L4A381898",
+     "code": "WG-YSJ-14",
+     "name": "变频转子压缩机",
+     "kind": "buy",
+     "spec": "14 cc",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L71E24648",
+     "code": "WG-ZF-ODU",
+     "name": "轴流风叶",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LD16D7789",
+     "code": "WG-DJ-ODU",
+     "name": "外机风机电机",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L367531E1",
+     "code": "WG-SV-4W",
+     "name": "四通换向阀",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "L21BF8163",
+     "code": "WG-EEV",
+     "name": "电子膨胀阀",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "L9FC34209",
+     "code": "BZ-JZF-6",
+     "name": "截止阀",
+     "kind": "std",
+     "spec": "φ6.35",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "L80118DBE",
+     "code": "BZ-JZF-10",
+     "name": "截止阀",
+     "kind": "std",
+     "spec": "φ9.52",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "LAC8BC782",
+     "code": "WG-PCB-ODU",
+     "name": "外机主板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "电控装配"
+    },
+    {
+     "id": "LC6E67763",
+     "code": "GALV-SGCC-08",
+     "name": "镀锌钢板 SGCC",
+     "kind": "raw",
+     "spec": "0.8 mm",
+     "qty": 6.8,
+     "unit": "kg",
+     "scrap": 6,
+     "op": "冲压"
+    },
+    {
+     "id": "L9EE7AEF8",
+     "code": "FL-PSF-N",
+     "name": "外机喷塑粉",
+     "kind": "aux",
+     "qty": 0.18,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "喷塑"
+    },
+    {
+     "id": "L1B48C9B0",
+     "code": "CL-R32",
+     "name": "制冷剂 R32",
+     "kind": "raw",
+     "qty": 0.55,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "充注"
+    },
+    {
+     "id": "L6E662C6B",
+     "code": "BZ-ST39x16",
+     "name": "自攻螺钉 ST3.9×16",
+     "kind": "std",
+     "spec": "GB/T 845",
+     "qty": 18,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDC7B5FC7",
+     "code": "FL-CX-ODU",
+     "name": "外机彩箱",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "L9BA0C49D",
+     "code": "FL-PM-ODU",
+     "name": "外机泡沫垫",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 梁工",
+   "released": "2026-10-22T10:48:03.666488+08:00",
+   "releasedBy": "总工 陈国梁",
+   "created": "2026-10-22T10:48:03.666488+08:00",
+   "updated": "2026-11-18T10:48:03.66689+08:00"
+  },
+  {
+   "id": "B11EB0C58",
+   "part": "NF-ODU-35W",
+   "name": "KFR-35W 空调外机",
+   "rev": "B",
+   "drawing": "C",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LADF00BEA",
+     "code": "NF-CD-35",
+     "name": "35 机型冷凝器",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L4A381898",
+     "code": "WG-YSJ-14",
+     "name": "变频转子压缩机",
+     "kind": "buy",
+     "spec": "14 cc",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L71E24648",
+     "code": "WG-ZF-ODU",
+     "name": "轴流风叶",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LD16D7789",
+     "code": "WG-DJ-ODU",
+     "name": "外机风机电机",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L367531E1",
+     "code": "WG-SV-4W",
+     "name": "四通换向阀",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "L21BF8163",
+     "code": "WG-EEV",
+     "name": "电子膨胀阀",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "L9FC34209",
+     "code": "BZ-JZF-6",
+     "name": "截止阀",
+     "kind": "std",
+     "spec": "φ6.35",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "L80118DBE",
+     "code": "BZ-JZF-10",
+     "name": "截止阀",
+     "kind": "std",
+     "spec": "φ9.52",
+     "qty": 1,
+     "unit": "件",
+     "op": "管路焊接"
+    },
+    {
+     "id": "LAC8BC782",
+     "code": "WG-PCB-ODU",
+     "name": "外机主板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "电控装配"
+    },
+    {
+     "id": "LC6E67763",
+     "code": "GALV-SGCC-08",
+     "name": "镀锌钢板 SGCC",
+     "kind": "raw",
+     "spec": "0.8 mm",
+     "qty": 6.8,
+     "unit": "kg",
+     "scrap": 6,
+     "op": "冲压"
+    },
+    {
+     "id": "L9EE7AEF8",
+     "code": "FL-PSF-N",
+     "name": "外机喷塑粉",
+     "kind": "aux",
+     "qty": 0.18,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "喷塑"
+    },
+    {
+     "id": "L1B48C9B0",
+     "code": "CL-R32",
+     "name": "制冷剂 R32",
+     "kind": "raw",
+     "qty": 0.52,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "充注"
+    },
+    {
+     "id": "L6E662C6B",
+     "code": "BZ-ST39x16",
+     "name": "自攻螺钉 ST3.9×16",
+     "kind": "std",
+     "spec": "GB/T 845",
+     "qty": 18,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDC7B5FC7",
+     "code": "FL-CX-ODU",
+     "name": "外机彩箱",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "L9BA0C49D",
+     "code": "FL-PM-ODU",
+     "name": "外机泡沫垫",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "note": "图纸 C 版：管路缩短",
+   "source": "手工",
+   "by": "技术部 梁工",
+   "released": "2026-11-18T10:48:03.66689+08:00",
+   "releasedBy": "总工 陈国梁",
+   "created": "2026-11-18T10:48:03.66689+08:00",
+   "updated": "2026-11-18T10:48:03.66689+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECO1AD2400B",
+   "part": "NF-EV-35",
+   "name": "35 机型蒸发器",
+   "from": "A",
+   "to": "B",
+   "bom": "BF8A0EC69",
+   "drawingFrom": "A",
+   "drawingTo": "A",
+   "changes": [
+    "亲水铝箔 0.105 mm 用量 0.62 kg → 0.58 kg"
+   ],
+   "why": "翅片开窗改进，铝箔用量降 6%",
+   "by": "总工 陈国梁",
+   "at": "2026-11-19T10:48:03.667624+08:00"
+  },
+  {
+   "id": "ECO9DB65AB1",
+   "part": "NF-ODU-35W",
+   "name": "KFR-35W 空调外机",
+   "from": "A",
+   "to": "B",
+   "bom": "B11EB0C58",
+   "drawingFrom": "B",
+   "drawingTo": "C",
+   "changes": [
+    "图纸 B → C 版",
+    "制冷剂 R32 用量 0.55 kg → 0.52 kg"
+   ],
+   "why": "冷凝器管路缩短，R32 充注量由 550 g 降到 520 g",
+   "by": "总工 陈国梁",
+   "at": "2026-11-18T10:48:03.66689+08:00"
+  },
+  {
+   "id": "ECO8A6FE9C1",
+   "part": "NF-ODU-35W",
+   "name": "KFR-35W 空调外机",
+   "to": "A",
+   "bom": "BA5009E13",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，15 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 陈国梁",
+   "at": "2026-10-22T10:48:03.666488+08:00"
+  },
+  {
+   "id": "ECOF4283CAE",
+   "part": "NF-IDU-35GW",
+   "name": "KFR-35GW 挂机内机",
+   "to": "A",
+   "bom": "BB7DB2A5F",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，16 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 陈国梁",
+   "at": "2026-10-21T10:48:03.666099+08:00"
+  },
+  {
+   "id": "ECO0D161281",
+   "part": "NF-CD-35",
+   "name": "35 机型冷凝器",
+   "to": "A",
+   "bom": "B1DDCB070",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，3 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 陈国梁",
+   "at": "2026-10-20T10:48:03.665779+08:00"
+  },
+  {
+   "id": "ECOE284DFD2",
+   "part": "NF-EV-35",
+   "name": "35 机型蒸发器",
+   "to": "A",
+   "bom": "B14B05C34",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，3 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 陈国梁",
+   "at": "2026-10-19T10:48:03.66538+08:00"
+  }
+ ]
+}

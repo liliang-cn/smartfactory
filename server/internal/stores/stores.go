@@ -1,8 +1,7 @@
-// Package stores keeps what a plant keeps in its stores and its die shop: items by category (steel
-// bar received by heat, standard and spare parts, finished goods), every receipt, issue and count
-// against them, the dies one by one with the strokes each has struck, and new parts being
-// developed. The categories come from the company's industry pack; what the lines use comes from
-// the twin: the steel a line forges is taken off its heat, a mounted die counts the press's strokes.
+// Package stores keeps what a plant keeps in its stores: items by category (materials, standard
+// and spare parts, finished goods), every receipt, issue and count against them (with the lot,
+// its supplier and certificate where they matter), the BOMs and the purchases. The categories come
+// from the company's industry pack.
 package stores
 
 import (
@@ -23,13 +22,10 @@ import (
 	"unicode/utf8"
 
 	_ "modernc.org/sqlite"
-
-	"smartfactory/internal/engine"
 )
 
 // Category kinds.
 const (
-	Bar     = "bar"
 	Part    = "part"
 	Product = "product"
 	Other   = "other"
@@ -39,7 +35,7 @@ const (
 type Category struct {
 	Key   string `json:"key"`
 	Label string `json:"label"`
-	// Kind: bar (steel received by heat) | part | product | other
+	// Kind: part | product | other
 	Kind   string   `json:"kind"`
 	Unit   string   `json:"unit"`
 	Fields []string `json:"fields,omitempty"`
@@ -59,11 +55,9 @@ type Item struct {
 	// Place is where in the store it is kept (库位).
 	Place string `json:"place,omitempty"`
 	// Stock is what is in store now; Low: at or below the safety stock.
-	Stock float64 `json:"stock"`
-	Low   bool    `json:"low"`
-	// Heats are a bar's heats with something left (oldest first).
-	Heats   []HeatStock `json:"heats,omitempty"`
-	Updated time.Time   `json:"updated"`
+	Stock   float64   `json:"stock"`
+	Low     bool      `json:"low"`
+	Updated time.Time `json:"updated"`
 }
 
 // Label names an item in lists: its code and name, or the name alone when the code is the name.
@@ -94,10 +88,10 @@ type Move struct {
 	Qty float64 `json:"qty"`
 	// Delta is what the move changed the stock by (a count: counted − book).
 	Delta float64 `json:"delta"`
-	// Heat, Mill and Cert are a bar's heat number (炉号), steel mill and mill certificate (质保书).
-	Heat string `json:"heat,omitempty"`
-	Mill string `json:"mill,omitempty"`
-	Cert string `json:"cert,omitempty"`
+	// Lot, Supplier and Cert are the lot (batch) received or taken, who made it and its certificate.
+	Lot      string `json:"lot,omitempty"`
+	Supplier string `json:"supplier,omitempty"`
+	Cert     string `json:"cert,omitempty"`
 	// Ref is what it was for: an order number, a machine, a supplier's delivery note.
 	Ref  string `json:"ref,omitempty"`
 	Who  string `json:"who"`
@@ -109,19 +103,15 @@ type Problems struct{ List []string }
 
 func (p *Problems) Error() string { return strings.Join(p.List, "；") }
 
-// ErrNotFound: no such item, die or project.
+// ErrNotFound: no such item.
 var ErrNotFound = errors.New("not found")
 
 // Twin is what the stores need of the simulation.
 type Twin interface {
-	Materials(company string) []engine.PlantMaterial
-	SetHeats(company string, heats []engine.Heat) bool
-	MountTool(company, plant, asset string, used, life int64) bool
-	Alert(company, plant, asset, code, text string) bool
 	CompanyIDs() []string
 }
 
-// Service keeps every company's stores, dies, development projects and BOMs in {data}/stores.db.
+// Service keeps every company's stores, BOMs and purchases in {data}/stores.db.
 type Service struct {
 	Twin Twin
 	Log  *slog.Logger
@@ -138,18 +128,6 @@ type Service struct {
 
 	db *sql.DB
 	mu sync.Mutex
-	// what the last look at the twin saw: a line's heat and pieces left, a press's cycles and tool wear
-	seen map[string]seenLine
-	hit  map[string]seenPress
-}
-
-type seenLine struct {
-	heat string
-	left int
-}
-
-type seenPress struct {
-	cycles, used int64
 }
 
 func Open(dir string, twin Twin, log *slog.Logger) (*Service, error) {
@@ -167,18 +145,6 @@ func Open(dir string, twin Twin, log *slog.Logger) (*Service, error) {
 			ref TEXT NOT NULL, who TEXT NOT NULL, note TEXT NOT NULL);
 		CREATE INDEX IF NOT EXISTS moves_item ON moves (company, item, at);
 		CREATE INDEX IF NOT EXISTS moves_heat ON moves (company, heat);
-		CREATE TABLE IF NOT EXISTS usage (company TEXT NOT NULL, heat TEXT NOT NULL, plant TEXT NOT NULL, line TEXT NOT NULL,
-			ord TEXT NOT NULL, mill TEXT NOT NULL, line_name TEXT NOT NULL, pieces INTEGER NOT NULL, kg REAL NOT NULL,
-			first INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (company, heat, plant, line, ord));
-		CREATE INDEX IF NOT EXISTS usage_ord ON usage (company, ord);
-		CREATE TABLE IF NOT EXISTS dies (company TEXT NOT NULL, no TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (company, no));
-		CREATE TABLE IF NOT EXISTS die_events (id INTEGER PRIMARY KEY AUTOINCREMENT, company TEXT NOT NULL, die TEXT NOT NULL,
-			at INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, who TEXT NOT NULL, strokes INTEGER NOT NULL);
-		CREATE INDEX IF NOT EXISTS die_events_die ON die_events (company, die, at);
-		CREATE TABLE IF NOT EXISTS projects (company TEXT NOT NULL, id TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (company, id));
-		CREATE TABLE IF NOT EXISTS trials (company TEXT NOT NULL, project TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, json TEXT NOT NULL,
-			PRIMARY KEY (company, id));
-		CREATE INDEX IF NOT EXISTS trials_project ON trials (company, project, at);
 		CREATE TABLE IF NOT EXISTS boms (company TEXT NOT NULL, id TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (company, id));
 		CREATE TABLE IF NOT EXISTS ecos (company TEXT NOT NULL, id TEXT NOT NULL, part TEXT NOT NULL, at INTEGER NOT NULL, json TEXT NOT NULL,
 			PRIMARY KEY (company, id));
@@ -191,7 +157,7 @@ func Open(dir string, twin Twin, log *slog.Logger) (*Service, error) {
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Service{Twin: twin, Log: log, Now: time.Now, db: db, seen: map[string]seenLine{}, hit: map[string]seenPress{}}, nil
+	return &Service{Twin: twin, Log: log, Now: time.Now, db: db}, nil
 }
 
 func (s *Service) Close() error { return s.db.Close() }
@@ -222,7 +188,7 @@ func (s *Service) putJSON(table, company, key string, v any) error {
 	if err != nil {
 		return err
 	}
-	col := map[string]string{"cats": "key", "items": "id", "dies": "no", "projects": "id"}[table]
+	col := map[string]string{"cats": "key", "items": "id"}[table]
 	_, err = s.db.Exec(fmt.Sprintf(`INSERT INTO %s (company, %s, json) VALUES (?, ?, ?)
 		ON CONFLICT (company, %s) DO UPDATE SET json = excluded.json`, table, col, col), company, key, string(raw))
 	return err
@@ -289,14 +255,11 @@ func (s *Service) SaveCat(company string, c Category) (*Category, error) {
 	if c.Key == "" {
 		c.Key = strings.ToLower(newID("c"))
 	}
-	if !slices.Contains([]string{Bar, Part, Product, Other}, c.Kind) {
+	if !slices.Contains([]string{Part, Product, Other}, c.Kind) {
 		c.Kind = Other
 	}
 	if c.Unit == "" {
 		c.Unit = "件"
-	}
-	if c.Kind == Bar && kgPer(c.Unit) == 0 {
-		p = append(p, "棒料的单位要用 t 或 kg，这样生产用掉的钢才能按重量扣")
 	}
 	if len(p) > 0 {
 		return nil, &Problems{p}
@@ -316,10 +279,6 @@ func (s *Service) Items(company, cat string) ([]Item, error) {
 	if err != nil {
 		return nil, err
 	}
-	heats, err := s.Heats(company, "")
-	if err != nil {
-		return nil, err
-	}
 	out := []Item{}
 	for _, it := range items {
 		if cat != "" && it.Cat != cat {
@@ -327,11 +286,6 @@ func (s *Service) Items(company, cat string) ([]Item, error) {
 		}
 		it.Stock = round(stock[it.ID])
 		it.Low = it.Safety > 0 && it.Stock <= it.Safety
-		for _, h := range heats {
-			if h.Item == it.ID && h.Left > 1e-9 {
-				it.Heats = append(it.Heats, h)
-			}
-		}
 		out = append(out, it)
 	}
 	slices.SortFunc(out, func(a, b Item) int { return strings.Compare(a.Cat+a.Code, b.Cat+b.Code) })
@@ -392,14 +346,14 @@ func (s *Service) SaveItem(company string, it Item) (*Item, error) {
 	if it.Unit = strings.TrimSpace(it.Unit); it.Unit == "" {
 		it.Unit = c.Unit
 	}
-	it.Stock, it.Low, it.Heats, it.Updated = 0, false, nil, s.Now()
+	it.Stock, it.Low, it.Updated = 0, false, s.Now()
 	if err := s.putJSON("items", company, it.ID, it); err != nil {
 		return nil, err
 	}
 	return s.Item(company, it.ID)
 }
 
-// stocks is every item's stock: receipts − issues + counts' differences − what the lines used of a bar.
+// stocks is every item's stock: receipts − issues + counts' differences.
 func (s *Service) stocks(company string) (map[string]float64, error) {
 	out := map[string]float64{}
 	rows, err := s.db.Query(`SELECT item, SUM(delta) FROM moves WHERE company = ? GROUP BY item`, company)
@@ -413,26 +367,19 @@ func (s *Service) stocks(company string) (map[string]float64, error) {
 		out[id] += v
 	}
 	rows.Close()
-	heats, err := s.Heats(company, "")
-	if err != nil {
-		return nil, err
-	}
-	for _, h := range heats {
-		out[h.Item] -= h.Used
-	}
 	return out, nil
 }
 
 // MoveInput is what a person records: a receipt, an issue or a count.
 type MoveInput struct {
-	Item string  `json:"item"`
-	Kind string  `json:"kind"`
-	Qty  float64 `json:"qty"`
-	Heat string  `json:"heat,omitempty"`
-	Mill string  `json:"mill,omitempty"`
-	Cert string  `json:"cert,omitempty"`
-	Ref  string  `json:"ref,omitempty"`
-	Note string  `json:"note,omitempty"`
+	Item     string  `json:"item"`
+	Kind     string  `json:"kind"`
+	Qty      float64 `json:"qty"`
+	Lot      string  `json:"lot,omitempty"`
+	Supplier string  `json:"supplier,omitempty"`
+	Cert     string  `json:"cert,omitempty"`
+	Ref      string  `json:"ref,omitempty"`
+	Note     string  `json:"note,omitempty"`
 }
 
 // Record books a receipt, an issue or a count by who, and gives the item as it is after it.
@@ -443,8 +390,7 @@ func (s *Service) Record(company, who string, in MoveInput) (*Move, *Item, error
 	if err != nil {
 		return nil, nil, err
 	}
-	c, _ := s.cat(company, it.Cat)
-	in.Heat, in.Mill, in.Cert, in.Ref, in.Note = strings.TrimSpace(in.Heat), strings.TrimSpace(in.Mill), strings.TrimSpace(in.Cert), strings.TrimSpace(in.Ref), strings.TrimSpace(in.Note)
+	in.Lot, in.Supplier, in.Cert, in.Ref, in.Note = strings.TrimSpace(in.Lot), strings.TrimSpace(in.Supplier), strings.TrimSpace(in.Cert), strings.TrimSpace(in.Ref), strings.TrimSpace(in.Note)
 	var p []string
 	if !slices.Contains([]string{In, Out, Count}, in.Kind) {
 		p = append(p, "是入库、出库还是盘点？")
@@ -452,61 +398,24 @@ func (s *Service) Record(company, who string, in MoveInput) (*Move, *Item, error
 	if in.Qty < 0 || (in.Kind != Count && in.Qty == 0) || math.IsNaN(in.Qty) || math.IsInf(in.Qty, 0) {
 		p = append(p, "数量要大于 0（盘点可以是 0）")
 	}
-	bar := c.Kind == Bar
-	var heat *HeatStock
-	if bar {
-		if in.Heat == "" {
-			p = append(p, "棒料要填炉号")
-		} else {
-			hs, _ := s.Heats(company, in.Heat)
-			if len(hs) > 0 {
-				heat = &hs[0]
-				if heat.Item != it.ID {
-					p = append(p, fmt.Sprintf("炉号 %s 已经记在 %s 下面", in.Heat, heat.ItemName))
-				}
-			}
-		}
-		if in.Kind == In && heat == nil && in.Mill == "" {
-			p = append(p, "新炉号入库要填钢厂")
-		}
-		if in.Kind != In && heat == nil && in.Heat != "" {
-			p = append(p, fmt.Sprintf("库里没有炉号 %s", in.Heat))
-		}
-	}
 	if len(p) > 0 {
 		return nil, nil, &Problems{p}
 	}
-	m := Move{At: s.Now(), Item: it.ID, Kind: in.Kind, Qty: round(in.Qty), Heat: in.Heat, Mill: in.Mill, Cert: in.Cert, Ref: in.Ref, Who: who, Note: in.Note}
-	if heat != nil {
-		if m.Mill == "" {
-			m.Mill = heat.Mill
-		}
-		if m.Cert == "" {
-			m.Cert = heat.Cert
-		}
-	}
-	// what it is taken from: the heat's for a bar, the item's otherwise
+	m := Move{At: s.Now(), Item: it.ID, Kind: in.Kind, Qty: round(in.Qty), Lot: in.Lot, Supplier: in.Supplier, Cert: in.Cert, Ref: in.Ref, Who: who, Note: in.Note}
 	book := it.Stock
-	if heat != nil {
-		book = heat.Left
-	}
 	switch in.Kind {
 	case In:
 		m.Delta = m.Qty
 	case Out:
 		if m.Qty > book+1e-9 {
-			what := it.Name
-			if heat != nil {
-				what = "炉号 " + heat.No
-			}
-			return nil, nil, &Problems{[]string{fmt.Sprintf("%s 只剩 %s %s，出不了 %s", what, num(book), it.Unit, num(m.Qty))}}
+			return nil, nil, &Problems{[]string{fmt.Sprintf("%s 只剩 %s %s，出不了 %s", it.Name, num(book), it.Unit, num(m.Qty))}}
 		}
 		m.Delta = -m.Qty
 	case Count:
 		m.Delta = round(m.Qty - book)
 	}
 	res, err := s.db.Exec(`INSERT INTO moves (company, at, item, kind, qty, delta, heat, mill, cert, ref, who, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-		company, ms(m.At), m.Item, m.Kind, m.Qty, m.Delta, m.Heat, m.Mill, m.Cert, m.Ref, m.Who, m.Note)
+		company, ms(m.At), m.Item, m.Kind, m.Qty, m.Delta, m.Lot, m.Supplier, m.Cert, m.Ref, m.Who, m.Note)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -529,9 +438,9 @@ func num(v float64) string {
 	return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.3f", v), "0"), ".")
 }
 
-// Moves are the company's receipts, issues and counts, the newest first: of one item, one heat,
+// Moves are the company's receipts, issues and counts, the newest first: of one item, one lot,
 // or (both "") all of them.
-func (s *Service) Moves(company, item, heat string, limit int) ([]Move, error) {
+func (s *Service) Moves(company, item, lot string, limit int) ([]Move, error) {
 	if limit <= 0 || limit > 1000 {
 		limit = 200
 	}
@@ -541,9 +450,9 @@ func (s *Service) Moves(company, item, heat string, limit int) ([]Move, error) {
 		q += ` AND m.item = ?`
 		args = append(args, item)
 	}
-	if heat != "" {
+	if lot != "" {
 		q += ` AND m.heat = ?`
-		args = append(args, heat)
+		args = append(args, lot)
 	}
 	q += ` ORDER BY m.at DESC, m.id DESC LIMIT ?`
 	rows, err := s.db.Query(q, append(args, limit)...)
@@ -560,7 +469,7 @@ func (s *Service) Moves(company, item, heat string, limit int) ([]Move, error) {
 	for rows.Next() {
 		var m Move
 		var at int64
-		if err := rows.Scan(&m.ID, &at, &m.Item, &m.Kind, &m.Qty, &m.Delta, &m.Heat, &m.Mill, &m.Cert, &m.Ref, &m.Who, &m.Note); err != nil {
+		if err := rows.Scan(&m.ID, &at, &m.Item, &m.Kind, &m.Qty, &m.Delta, &m.Lot, &m.Supplier, &m.Cert, &m.Ref, &m.Who, &m.Note); err != nil {
 			return nil, err
 		}
 		m.At, m.ItemName = time.UnixMilli(at), names[m.Item]

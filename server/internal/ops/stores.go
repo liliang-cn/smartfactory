@@ -8,8 +8,7 @@ import (
 	"smartfactory/internal/stores"
 )
 
-// A company's stores, dies and new parts: members read them, operators (storekeepers, the die shop,
-// the development engineers) record what happens.
+// A company's stores: members read them, operators (storekeepers, buyers) record what happens.
 
 func (o *Ops) stores(who auth.Who, company string, need auth.Role) error {
 	if o.Stores == nil {
@@ -40,11 +39,10 @@ func storesError(err error) error {
 
 // StoresOverview is a company's categories and items, its heats, and whether the caller may record.
 type StoresOverview struct {
-	Categories []stores.Category  `json:"categories"`
-	Items      []stores.Item      `json:"items"`
-	Heats      []stores.HeatStock `json:"heats"`
-	Moves      []stores.Move      `json:"moves"`
-	Operator   bool               `json:"operator"`
+	Categories []stores.Category `json:"categories"`
+	Items      []stores.Item     `json:"items"`
+	Moves      []stores.Move     `json:"moves"`
+	Operator   bool              `json:"operator"`
 }
 
 func (o *Ops) StoresOverview(who auth.Who, company string) (*StoresOverview, error) {
@@ -57,9 +55,6 @@ func (o *Ops) StoresOverview(who auth.Who, company string) (*StoresOverview, err
 		return nil, err
 	}
 	if out.Items, err = o.Stores.Items(company, ""); err != nil {
-		return nil, err
-	}
-	if out.Heats, err = o.Stores.Heats(company, ""); err != nil {
 		return nil, err
 	}
 	if out.Moves, err = o.Stores.Moves(company, "", "", 30); err != nil {
@@ -99,19 +94,11 @@ func (o *Ops) RecordMove(who auth.Who, via, company string, in stores.MoveInput)
 	return m, storesError(err)
 }
 
-func (o *Ops) StoreMoves(who auth.Who, company, item, heat string, limit int) ([]stores.Move, error) {
+func (o *Ops) StoreMoves(who auth.Who, company, item, lot string, limit int) ([]stores.Move, error) {
 	if err := o.stores(who, company, auth.Member); err != nil {
 		return nil, err
 	}
-	v, err := o.Stores.Moves(company, item, heat, limit)
-	return v, storesError(err)
-}
-
-func (o *Ops) TraceHeat(who auth.Who, company, q string) (*stores.Trace, error) {
-	if err := o.stores(who, company, auth.Member); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.TraceOf(company, q)
+	v, err := o.Stores.Moves(company, item, lot, limit)
 	return v, storesError(err)
 }
 
@@ -160,123 +147,22 @@ func (o *Ops) ReceivePurchase(who auth.Who, via, company, id string, in stores.M
 	return &ReceivedPurchase{Move: m, Purchase: p}, nil
 }
 
-// DiesOverview is a company's dies and the machines that take them.
-type DiesOverview struct {
-	Dies     []stores.Die      `json:"dies"`
-	Presses  []stores.PressNow `json:"presses"`
-	Places   map[string]string `json:"places"`
-	Operator bool              `json:"operator"`
+func (o *Ops) ExportStores(who auth.Who, company string) (*stores.Bundle, error) {
+	if err := o.stores(who, company, auth.Admin); err != nil {
+		return nil, err
+	}
+	v, err := o.Stores.Export(company)
+	return v, storesError(err)
 }
 
-func (o *Ops) DiesOverview(who auth.Who, company string) (*DiesOverview, error) {
-	if err := o.stores(who, company, auth.Member); err != nil {
+func (o *Ops) ImportStores(who auth.Who, via, company string, b stores.Bundle) (map[string]bool, error) {
+	if err := o.stores(who, company, auth.Admin); err != nil {
 		return nil, err
 	}
-	out := &DiesOverview{Places: stores.PlaceLabel, Operator: who.Can(company, auth.Operator)}
-	var err error
-	if out.Dies, err = o.Stores.Dies(company); err != nil {
-		return nil, err
-	}
-	if out.Presses, err = o.Stores.Presses(company); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// DieDetail is a die and what happened to it.
-type DieDetail struct {
-	Die     *stores.Die       `json:"die"`
-	History []stores.DieEvent `json:"history"`
-}
-
-func (o *Ops) DieDetail(who auth.Who, company, no string) (*DieDetail, error) {
-	if err := o.stores(who, company, auth.Member); err != nil {
-		return nil, err
-	}
-	d, err := o.Stores.Die(company, no)
+	err := o.Stores.Import(company, who.Name, b)
+	o.Audit.Record(who, via, company, "stores.import", "", "", err)
 	if err != nil {
-		return nil, storesError(err)
+		return nil, &Error{Code: 422, Msg: err.Error()}
 	}
-	h, err := o.Stores.DieHistory(company, no, 100)
-	return &DieDetail{Die: d, History: h}, storesError(err)
-}
-
-// DieOn is the die booked on a machine (nil Die when none is).
-func (o *Ops) DieOn(who auth.Who, company, plant, asset string) (*DieDetail, error) {
-	if err := o.stores(who, company, auth.Member); err != nil {
-		return nil, err
-	}
-	d, err := o.Stores.DieOn(company, plant, asset)
-	if err != nil || d == nil {
-		return &DieDetail{History: []stores.DieEvent{}}, storesError(err)
-	}
-	return o.DieDetail(who, company, d.No)
-}
-
-func (o *Ops) SaveDie(who auth.Who, via, company string, d stores.Die, isNew bool) (*stores.Die, error) {
-	if err := o.stores(who, company, auth.Operator); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.SaveDie(company, who.Name, d, isNew)
-	o.Audit.Record(who, via, company, "die.save", d.No, d.Kind, err)
-	return v, storesError(err)
-}
-
-func (o *Ops) DieAct(who auth.Who, via, company, no string, a stores.DieAction) (*stores.Die, error) {
-	if err := o.stores(who, company, auth.Operator); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.Act(company, who.Name, no, a)
-	o.Audit.Record(who, via, company, "die."+a.Do, no, a.Asset, err)
-	return v, storesError(err)
-}
-
-// RnDOverview is a company's development projects.
-type RnDOverview struct {
-	Projects []stores.Project `json:"projects"`
-	Stages   []string         `json:"stages"`
-	Results  []string         `json:"results"`
-	Operator bool             `json:"operator"`
-}
-
-func (o *Ops) RnDOverview(who auth.Who, company string) (*RnDOverview, error) {
-	if err := o.stores(who, company, auth.Member); err != nil {
-		return nil, err
-	}
-	ps, err := o.Stores.Projects(company)
-	return &RnDOverview{Projects: ps, Stages: stores.Stages, Results: stores.TrialResults, Operator: who.Can(company, auth.Operator)}, storesError(err)
-}
-
-func (o *Ops) SaveProject(who auth.Who, via, company string, p stores.Project) (*stores.Project, error) {
-	if err := o.stores(who, company, auth.Operator); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.SaveProject(company, who.Name, p)
-	o.Audit.Record(who, via, company, "rnd.project", p.Part, p.Name, err)
-	return v, storesError(err)
-}
-
-func (o *Ops) AddTrial(who auth.Who, via, company string, t stores.Trial) (*stores.Project, error) {
-	if err := o.stores(who, company, auth.Operator); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.AddTrial(company, who.Name, t)
-	o.Audit.Record(who, via, company, "rnd.trial", t.Project, t.Result, err)
-	return v, storesError(err)
-}
-
-func (o *Ops) ReleaseProject(who auth.Who, via, company, id string, so stores.SignOff) (*stores.Project, error) {
-	if err := o.stores(who, company, auth.Operator); err != nil {
-		return nil, err
-	}
-	v, err := o.Stores.Release(company, who.Name, id, so)
-	detail := ""
-	if so.BOM != "" {
-		detail = "BOM 随之生效"
-		if so.Drawing != "" {
-			detail += "，图纸 " + so.Drawing + " 版"
-		}
-	}
-	o.Audit.Record(who, via, company, "rnd.release", id, detail, err)
-	return v, storesError(err)
+	return map[string]bool{"ok": true}, nil
 }

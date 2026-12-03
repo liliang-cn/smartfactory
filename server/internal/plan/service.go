@@ -223,27 +223,6 @@ func (s *Service) input(company string, st Settings, goal Goal) (*Input, error) 
 		} else {
 			s.Log.Warn("plan: kitting", "company", company, "err", err)
 		}
-		if ds, err := s.Stores.Dies(company); err == nil {
-			pressLine := map[string]string{}
-			for _, p := range m.Plants {
-				for _, l := range p.Lines {
-					for _, pr := range l.Presses {
-						pressLine[p.ID+"/"+pr.ID] = p.ID + "/" + l.ID
-					}
-				}
-			}
-			for _, d := range ds {
-				x := Die{No: d.No, Kind: d.Kind, Product: d.Product, Life: d.Life, Left: d.Left}
-				switch d.Place {
-				case stores.OnPress:
-					x.Line = pressLine[d.Plant+"/"+d.Asset]
-				case stores.InStore:
-				default:
-					x.Left = 0 // in repair, on trial or scrapped: not to plan with
-				}
-				in.Dies = append(in.Dies, x)
-			}
-		}
 	}
 	for _, o := range list {
 		if o.Status != erp.Queued {

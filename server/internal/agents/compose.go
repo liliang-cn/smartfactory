@@ -31,7 +31,7 @@ const architectPrompt = `你是 SmartFactory 的场景搭建员。管理员用�
    - id 用英文小写和连字符，不能和 list_industries 里已有的重复；name 是中文行业名；
    - 产品 1～3 个，每个 2～4 个阶段（stages，每个阶段用几个 parts 画出样子）；设备 4～10 种，每种选合适的 look.archetype，cycle、power、thermal 按行业常识；每个产品一条 routes，3～8 步，makes 指向后面的阶段；
    - 有料号就写 partNo（或 variants），有客户、供应商就写 customers、suppliers，这样工单、质量追溯和知识库都能用上；
-   - 写 stores.categories（库房放什么，见指南「库房」）；靠模具成形的设备写 tooling，工厂的模具台账才有东西管；
+   - 写 stores.categories（库房放什么，见指南「库房」）；靠模具成形的设备写 tooling；
    - 现有的 archetype 画不出来的设备（比如带顶冠的开式冲床）或产品（比如曲轴），用 draw_shape 画（见下面「画外形」）；
    - propose_industry 检查；没通过就按它说的改，直到通过（通过一次就够，不要重复提交）。通过后它会放进管理员那边，建公司时一起装上。
 3. list_companies / get_company 看现成的公司怎么写产线（product + route 的组合、repeat、名字），照着写最稳。

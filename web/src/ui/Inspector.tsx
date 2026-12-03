@@ -19,7 +19,6 @@ import { HistoryChart, RANGES, type Range, type Summary } from './History';
 import { TrendChart, spcStats, type Metric } from './TrendChart';
 import { InventoryList } from './Panels';
 import { ManualRecords } from './ManualRecords';
-import { MachineDie } from './MachineDie';
 import { MachineHints } from './Hints';
 import { EditHere } from './EditHere';
 
@@ -439,7 +438,6 @@ export function Inspector() {
           )}
         </div>
 
-        {a.tool && <MachineDie company={runtime().bundle.company.id} plant={layout.id} asset={a.id} />}
         {a.line && a.type !== 'table' && <ManualRecords company={runtime().bundle.company.id} plant={layout.id} asset={a.id} />}
 
         <div className="mt-3.5 border-t pt-3.5"><Controls a={a} /></div>

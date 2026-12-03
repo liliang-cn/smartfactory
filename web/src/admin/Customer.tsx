@@ -22,11 +22,9 @@ import { Blueprint, BlueprintLegend } from './Blueprint';
 import { PageHead, useConsole } from './Console';
 import { Calibration } from './Calib';
 import { DevicePanel } from './Devices';
-import { TablePanel } from './Tables';
 import { ChecksPanel } from './Checks';
 import { StoresPanel } from './Stores';
-import { DiesPanel } from './Dies';
-import { RnDPanel } from './RnD';
+import { ObjectsPanel } from './Objects';
 import { StructurePanel } from './Structure';
 import { BOMPanel } from './Bom';
 import { GuardPanel } from './Guard';
@@ -262,14 +260,13 @@ export default function Customer({ id, home = false }: { id: string; home?: bool
         </TabsContent>
         <TabsContent value="orders"><OrderBoard c={c} /></TabsContent>
         <TabsContent value="plan"><PlanPanel c={c} /></TabsContent>
-        <TabsContent value="connect" className="grid gap-5"><ERPPanel c={c} /><DevicePanel c={c} /><TablePanel c={c} /><Connect c={c} /><AnomalyPanel c={c} /></TabsContent>
+        <TabsContent value="connect" className="grid gap-5"><ERPPanel c={c} /><DevicePanel c={c} /><Connect c={c} /><AnomalyPanel c={c} /></TabsContent>
         <TabsContent value="calib"><Calibration c={c} /></TabsContent>
         <TabsContent value="guard"><GuardPanel c={c} /></TabsContent>
         <TabsContent value="checks"><ChecksPanel c={c} /></TabsContent>
         <TabsContent value="bom"><BOMPanel c={c} /></TabsContent>
         <TabsContent value="stores"><StoresPanel c={c} /></TabsContent>
-        <TabsContent value="dies"><DiesPanel c={c} /></TabsContent>
-        <TabsContent value="rnd"><RnDPanel c={c} /></TabsContent>
+        <TabsContent value="objects"><ObjectsPanel c={c} /></TabsContent>
         <TabsContent value="value"><ValuePanel c={c} /></TabsContent>
         <TabsContent value="accounts" className="grid gap-5">{home && <PeopleList />}<AccountList company={c.id} /></TabsContent>
         <TabsContent value="activity"><ActivityList company={home ? undefined : c.id} /></TabsContent>

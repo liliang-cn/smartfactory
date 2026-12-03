@@ -1,0 +1,83 @@
+{
+  "types": [
+    {
+      "id": "project", "name": "研发项目", "title": "name",
+      "fields": [
+        {"key": "part", "label": "零件号", "kind": "text", "required": true},
+        {"key": "name", "label": "名称", "kind": "text", "required": true},
+        {"key": "customer", "label": "客户", "kind": "text"},
+        {"key": "grade", "label": "材料牌号", "kind": "text"},
+        {"key": "weight", "label": "锻件重量", "kind": "number", "unit": "kg"},
+        {"key": "stage", "label": "阶段", "kind": "select", "options": ["立项", "模具设计", "试锻", "检验", "量产", "暂停"]},
+        {"key": "owner", "label": "负责人", "kind": "text"},
+        {"key": "due", "label": "计划完成", "kind": "date"},
+        {"key": "note", "label": "备注", "kind": "longtext"}
+      ]
+    },
+    {
+      "id": "die", "name": "模具", "title": "no",
+      "fields": [
+        {"key": "no", "label": "模具编号", "kind": "text", "required": true},
+        {"key": "kind", "label": "种类", "kind": "select", "options": ["辊锻模", "锻模", "切边模", "冲孔冲头", "轧辊"]},
+        {"key": "product", "label": "锻什么", "kind": "text"},
+        {"key": "drawing", "label": "图纸版本", "kind": "text"},
+        {"key": "place", "label": "位置", "kind": "select", "options": ["在机", "在库", "返修中", "试制中", "已报废"], "required": true},
+        {"key": "asset", "label": "所在设备", "kind": "text"},
+        {"key": "life", "label": "设计寿命", "kind": "integer", "unit": "次"},
+        {"key": "strokes", "label": "已打次数", "kind": "integer", "unit": "次"},
+        {"key": "resinks", "label": "翻新次数", "kind": "integer"},
+        {"key": "project", "label": "研发项目", "kind": "ref", "to": "project"},
+        {"key": "note", "label": "备注", "kind": "longtext"}
+      ]
+    },
+    {
+      "id": "trial", "name": "试锻记录", "title": "params",
+      "fields": [
+        {"key": "project", "label": "研发项目", "kind": "ref", "to": "project", "required": true},
+        {"key": "die", "label": "试锻模具", "kind": "ref", "to": "die"},
+        {"key": "at", "label": "试锻日期", "kind": "date"},
+        {"key": "params", "label": "工艺参数", "kind": "text"},
+        {"key": "qty", "label": "试锻数量", "kind": "integer", "unit": "件"},
+        {"key": "good", "label": "合格", "kind": "integer", "unit": "件"},
+        {"key": "result", "label": "结论", "kind": "select", "options": ["通过", "需改模", "需改工艺", "不通过"]},
+        {"key": "findings", "label": "发现的问题", "kind": "longtext"}
+      ]
+    },
+    {
+      "id": "heat", "name": "钢材炉号", "title": "no",
+      "fields": [
+        {"key": "no", "label": "炉号", "kind": "text", "required": true},
+        {"key": "grade", "label": "牌号", "kind": "text", "required": true},
+        {"key": "size", "label": "规格", "kind": "text"},
+        {"key": "mill", "label": "钢厂", "kind": "text"},
+        {"key": "cert", "label": "质保书", "kind": "text"},
+        {"key": "received", "label": "进厂日期", "kind": "date"},
+        {"key": "qty", "label": "进厂重量", "kind": "number", "unit": "t"},
+        {"key": "left", "label": "剩余", "kind": "number", "unit": "t"},
+        {"key": "check", "label": "进厂复检", "kind": "text"}
+      ]
+    }
+  ],
+  "records": {
+    "project": [
+      {"id": "ZXJ-2201", "data": {"part": "ZXJ-2201", "name": "新能源车转向节", "customer": "衡川汽车", "grade": "42CrMo", "weight": 6.8, "stage": "试锻", "owner": "技术部 陈工", "due": "2026-12-22", "note": "客户要求 PPAP 3 级；R 角充不满是难点"}}
+    ],
+    "die": [
+      {"id": "M-RF-101-1", "data": {"no": "M-RF-101-1", "kind": "辊锻模", "product": "曲轴", "drawing": "A1", "place": "在机", "asset": "RF-101", "life": 12000, "strokes": 11040}},
+      {"id": "M-HP-101-1", "data": {"no": "M-HP-101-1", "kind": "锻模", "product": "曲轴", "drawing": "A1", "place": "在机", "asset": "HP-101", "life": 6000, "strokes": 3300}},
+      {"id": "M-TP-101-1", "data": {"no": "M-TP-101-1", "kind": "切边模", "product": "曲轴", "drawing": "A1", "place": "在机", "asset": "TP-101", "life": 20000, "strokes": 6200}},
+      {"id": "M-HP-101-2", "data": {"no": "M-HP-101-2", "kind": "锻模", "product": "曲轴", "drawing": "A1", "place": "在库", "life": 6000, "strokes": 1500, "resinks": 1}},
+      {"id": "M-HP-101-3", "data": {"no": "M-HP-101-3", "kind": "锻模", "product": "曲轴", "drawing": "A1", "place": "返修中", "life": 6000, "strokes": 6000, "note": "到寿命下机，送模具车间翻新（型腔补焊后重新加工）"}},
+      {"id": "M-ZXJ2201-T1", "data": {"no": "M-ZXJ2201-T1", "kind": "锻模", "product": "新能源车转向节", "drawing": "A2", "place": "试制中", "life": 8000, "strokes": 32, "project": "ZXJ-2201"}}
+    ],
+    "trial": [
+      {"id": "ZXJ-2201-1", "data": {"project": "ZXJ-2201", "die": "M-ZXJ2201-T1", "at": "2026-11-19", "params": "加热 1180°C，始锻 1150°C，预锻一次 + 终锻一次", "qty": 12, "good": 7, "result": "需改模", "findings": "法兰 R 角充不满 5 件；飞边偏大"}},
+      {"id": "ZXJ-2201-2", "data": {"project": "ZXJ-2201", "die": "M-ZXJ2201-T1", "at": "2026-11-24", "params": "加热 1190°C，终锻模 R 角修大 1.5 mm，加大坯料 0.2 kg", "qty": 20, "good": 18, "result": "需改工艺", "findings": "2 件折叠（磁粉探伤发现），尺寸全部合格"}}
+    ],
+    "heat": [
+      {"id": "26A10231", "data": {"no": "26A10231", "grade": "42CrMo", "size": "φ80", "mill": "华东特钢", "cert": "ZB-26A-0412", "received": "2026-11-03", "qty": 38, "left": 21.5, "check": "低倍、超声合格"}},
+      {"id": "26B10542", "data": {"no": "26B10542", "grade": "42CrMo", "size": "φ80", "mill": "华东特钢", "cert": "ZB-26B-0419", "received": "2026-11-12", "qty": 41, "left": 41, "check": "低倍、超声合格"}},
+      {"id": "26B11208", "data": {"no": "26B11208", "grade": "40Cr", "size": "φ65", "mill": "北方重钢", "cert": "ZB-26B-0443", "received": "2026-11-05", "qty": 39, "left": 12.8, "check": "低倍、超声合格"}}
+    ]
+  }
+}

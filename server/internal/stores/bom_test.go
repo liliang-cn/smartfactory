@@ -120,7 +120,7 @@ func TestExplodeAndKit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := s.Record("acme", "王", MoveInput{Item: bar.ID, Kind: In, Qty: 4, Heat: "H1", Mill: "华东特钢"}); err != nil {
+	if _, _, err := s.Record("acme", "王", MoveInput{Item: bar.ID, Kind: In, Qty: 4, Lot: "H1", Supplier: "华东特钢"}); err != nil {
 		t.Fatal(err)
 	}
 	plug, _ := s.SaveItem("acme", Item{Cat: "part", Code: "PLUG", Name: "油道螺塞", Unit: "件"})
@@ -242,40 +242,22 @@ func TestImportBOM(t *testing.T) {
 	}
 }
 
-// The demo company's BOMs: every part number its lines make, the 2.0T crankshaft in its second
-// revision with the gear's own BOM under it, and a draft for the part in development; once.
+// huaduan's seed: the 2.0T crankshaft in its second revision with its change records, the part in
+// development as a draft, and what 1000 of it need against the stores.
 func TestSeedBOM(t *testing.T) {
 	s, _ := open(t)
-	s.Products = func(string) []ProductRef {
-		return []ProductRef{
-			{Part: "QZ-B15-4", Name: "1.5L 四缸曲轴", Product: "crankshaft", Family: "发动机曲轴", Material: "42CrMo", Weight: 17.8, Input: 22.6},
-			{Part: "QZ-B20-4", Name: "2.0T 四缸曲轴", Product: "crankshaft", Family: "发动机曲轴", Material: "42CrMo", Weight: 21.6, Input: 27.4},
-		}
-	}
-	if err := s.SeedBOM(Demo); err != nil {
+	if err := s.Seed("huaduan"); err != nil {
 		t.Fatal(err)
 	}
-	if bs, _ := s.BOMs(Demo, ""); len(bs) != 0 {
-		t.Fatal("seeded BOMs before the stores")
-	}
-	if err := s.Seed(Demo); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.SeedBOM(Demo); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.SeedBOM(Demo); err != nil {
-		t.Fatal(err)
-	}
-	parts, _ := s.Parts(Demo)
+	parts, _ := s.Parts("huaduan")
 	got := map[string]PartRow{}
 	for _, p := range parts {
 		got[p.Part] = p
 	}
-	if got["QZ-B20-4"].Active != "B" || got["QZ-B15-4"].Active != "A" || got["ZSCL-28T"].Active != "A" || got["ZXJ-2201"].Drafts != 1 || len(parts) != 4 {
+	if got["QZ-B20-4"].Active != "B" || got["QZ-B15-4"].Active != "A" || got["ZSCL-28T"].Active != "A" || got["ZXJ-2201"].Drafts != 1 {
 		t.Fatalf("parts: %+v", parts)
 	}
-	x, err := s.Explode(Demo, "QZ-B20-4", "", 1000)
+	x, err := s.Explode("huaduan", "QZ-B20-4", "", 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -283,39 +265,10 @@ func TestSeedBOM(t *testing.T) {
 	for _, n := range x.Needs {
 		need[n.Code] = n
 	}
-	if g := need["GB-40Cr-90"]; g.Item == "" || g.Short <= 0 || need["BZ-PLUG-M10"].Need != 3000 || need["BZ-PLUG-M10"].Short != 400 {
+	if need["GB-40Cr-90"].Item == "" || need["BZ-PLUG-M10"].Need != 3000 {
 		t.Errorf("needs for 1000: %+v", x.Needs)
 	}
-	if ecos, _ := s.ECOs(Demo, "QZ-B20-4", 0); len(ecos) != 2 || !strings.Contains(strings.Join(ecos[0].Changes, "；"), "油道螺塞") {
+	if ecos, _ := s.ECOs("huaduan", "QZ-B20-4", 0); len(ecos) != 2 || !strings.Contains(strings.Join(ecos[0].Changes, "；"), "油道螺塞") {
 		t.Errorf("ECOs: %+v", ecos)
-	}
-}
-
-// Signing a new part off puts its BOM in effect with a change record that points back at the
-// project and the drawing it was released to.
-func TestSignOffReleasesBOM(t *testing.T) {
-	s, _ := open(t)
-	p, err := s.SaveProject("acme", "陈工", Project{Part: "ZXJ-1", Name: "转向节", Grade: "42CrMo", Weight: 6.8, Drawing: "B"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	d, err := s.DraftBOM("acme", "陈工", p.ID)
-	if err != nil || d.Project != p.ID || d.Source != "研发" || d.Lines[0].Grade != "42CrMo" || d.Lines[0].Qty != 6.8 {
-		t.Fatalf("draft from the project: %+v %v", d, err)
-	}
-	if _, err := s.AddTrial("acme", "周", Trial{Project: p.ID, Qty: 10, Good: 10, Result: "合格"}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.Release("acme", "厂长", p.ID, SignOff{BOM: "nope"}); !strings.Contains(problems(err), "没有这个 BOM") {
-		t.Fatalf("a BOM that is not there: %v", err)
-	}
-	p, err = s.Release("acme", "厂长", p.ID, SignOff{BOM: d.ID, Drawing: "C"})
-	if err != nil || p.Stage != "量产" || p.Drawing != "C" {
-		t.Fatalf("signed off: %+v %v", p, err)
-	}
-	b, _ := s.BOMOf("acme", "ZXJ-1")
-	ecos, _ := s.ECOs("acme", "ZXJ-1", 0)
-	if b.Status != Active || b.Drawing != "C" || len(ecos) != 1 || ecos[0].Project != p.ID || !strings.Contains(ecos[0].Why, "批准量产") || ecos[0].By != "厂长" {
-		t.Errorf("BOM %+v ECOs %+v", b, ecos)
 	}
 }

@@ -133,8 +133,8 @@ func New(log *slog.Logger) (*Engine, error) {
 		}
 		e.fn[name] = f
 	}
-	// the restaurant tables: optional, so an engine bundle built before they existed still loads
-	for _, name := range optionalFns {
+	// optional, so an engine bundle built before they existed still loads
+	for _, name := range []string{"planModel", "planRun"} {
 		if f, ok := goja.AssertFunction(obj.Get(name)); ok {
 			e.fn[name] = f
 		}

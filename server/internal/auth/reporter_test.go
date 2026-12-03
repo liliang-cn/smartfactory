@@ -2,22 +2,17 @@ package auth
 
 import "testing"
 
-// A reporter token reports its companies' tables and is a visitor for everything else.
-func TestReporter(t *testing.T) {
-	r, err := ParseRole("reporter")
-	if err != nil || r != Reporter || r.Label() != "桌态上报" || !r.Narrow() {
-		t.Fatalf("parse: %v %v", r, err)
+// The retired reporter role: no new token takes it; one stored with it still reads, a visitor everywhere.
+func TestReporterRetired(t *testing.T) {
+	if _, err := ParseRole("reporter"); err == nil {
+		t.Fatal("a new reporter token was allowed")
+	}
+	r, err := storedRole("reporter")
+	if err != nil || r != Reporter || !r.Narrow() {
+		t.Fatalf("stored: %v %v", r, err)
 	}
 	w := Who{Name: "前厅摄像头", Role: Reporter, Companies: []string{"qianyu"}, Key: "k"}
-	if !w.Reports("qianyu") || w.Reports("huaduan") {
-		t.Error("reports only its own company")
-	}
-	if w.Can("qianyu", Member) || w.Orders("qianyu", false) || w.RoleIn("qianyu") != Visitor {
-		t.Error("a reporter is a visitor everywhere else")
-	}
-	op := Who{Name: "店长", Role: Operator, Companies: []string{"qianyu"}, Key: "o"}
-	m := Who{Name: "店员", Role: Member, Companies: []string{"qianyu"}, Key: "m"}
-	if !op.Reports("qianyu") || m.Reports("qianyu") {
-		t.Error("operators report, members do not")
+	if w.Can("qianyu", Member) || w.Orders("qianyu", false) {
+		t.Error("a retired reporter can do more than a visitor")
 	}
 }

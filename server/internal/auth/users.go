@@ -193,7 +193,7 @@ func scanUser(sc interface{ Scan(...any) error }) (User, error) {
 	if err := sc.Scan(&u.ID, &u.Name, &u.Login, &role, &companies, &disabled, &must, &created, &u.CreatedBy, &lastIn); err != nil {
 		return u, err
 	}
-	u.Role, _ = ParseRole(role)
+	u.Role, _ = storedRole(role)
 	u.Companies = []string{}
 	if companies != "" {
 		u.Companies = strings.Split(companies, ",")

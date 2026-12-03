@@ -26,9 +26,9 @@ import (
 	"smartfactory/internal/mcptools"
 	"smartfactory/internal/models"
 	"smartfactory/internal/mqttauth"
+	"smartfactory/internal/objects"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/stores"
-	"smartfactory/internal/tables"
 	"smartfactory/internal/tags"
 	"smartfactory/internal/templates"
 )
@@ -63,10 +63,10 @@ type Ops struct {
 	History map[string]PlantHistory
 	// Hints are readings unusual for their machine.
 	Hints *anomaly.Detector
-	// Tables are the restaurants' tables as reported and simulated, and their dining sessions.
-	Tables *tables.Service
 	// Stores are the companies' stores, dies and new parts in development.
 	Stores *stores.Service
+	// Objects are the kinds of thing each company defines for itself, and their records.
+	Objects *objects.Service
 	// Plans are the companies' production plans.
 	Plans *plan.Service
 	// Models is the catalogue of ready-made 3D models looks can place.
@@ -247,6 +247,10 @@ func (o *Ops) DeleteCompany(who auth.Who, via, id string) error {
 	o.Audit.Record(who, via, id, "company.delete", id, "", errOf(res))
 	if !res.OK {
 		return rejected(res)
+	}
+	// its own records go with it
+	if o.Objects != nil {
+		return o.Objects.Forget(id)
 	}
 	return nil
 }

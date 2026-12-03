@@ -56,12 +56,12 @@ import (
 	"smartfactory/internal/mcptools"
 	"smartfactory/internal/models"
 	"smartfactory/internal/mqttauth"
+	"smartfactory/internal/objects"
 	"smartfactory/internal/ops"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/series"
 	"smartfactory/internal/sfconv"
 	"smartfactory/internal/stores"
-	"smartfactory/internal/tables"
 	"smartfactory/internal/tags"
 	"smartfactory/internal/templates"
 	sfweb "smartfactory/internal/web"
@@ -245,8 +245,7 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 			case <-ctx.Done():
 				return
 			case e := <-sub.C:
-				// a table's state and a POS's session events go to the tables service, not the machines
-				if e.Type == "tag" && !tables.IsReport(e.Tag.Field) {
+				if e.Type == "tag" {
 					eng.Ingest(e.Tag.Company, e.Tag.Plant, e.Tag.Asset, e.Tag.Field, e.Tag.Value, e.Tag.Source)
 				}
 			}
@@ -494,17 +493,21 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 			assistants.Checks = manual
 		}
 	}
-	// the restaurants' tables: what reports them (a camera box, the POS, the waiter page) and the
-	// twin's own sessions where nothing does
-	var dining *tables.Service
+	// what each company defines for itself: its types of record, and the records
+	var objs *objects.Service
 	if cfg.Data != "" {
-		if dining, err = tables.Open(cfg.Data, eng, hub, log); err != nil {
-			return fmt.Errorf("tables: %w", err)
+		if objs, err = objects.Open(cfg.Data); err != nil {
+			return fmt.Errorf("objects: %w", err)
 		}
-		defer dining.Close()
-		go dining.Run(ctx)
+		defer objs.Close()
 		if assistants != nil {
-			assistants.Tables = dining
+			assistants.Objects = objs
+		}
+		// the built-in demo companies start with their records
+		for _, c := range eng.CompanyIDs() {
+			if err := objs.Seed(c, objects.SeedOf(c)); err != nil {
+				log.Warn("objects: seed", "company", c, "err", err)
+			}
 		}
 	}
 	// the stores (bar by heat, standard parts, finished parts), the dies, and new parts in development
@@ -568,9 +571,6 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 	if manual != nil {
 		mcptools.AddChecks(ms, manual)
 	}
-	if dining != nil {
-		mcptools.AddTables(ms, dining)
-	}
 	// ready-made 3D models looks place, kept here once used (the program's own ship in web/public/models)
 	var catalogue *models.Catalog
 	if cfg.Data != "" {
@@ -584,7 +584,7 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 	}
 	ws := &sfweb.Server{
 		Hub: hub, Engine: eng, Keys: keys, Audit: trail, Knowledge: kb, Version: version, Saved: saved, Production: production, Calib: calibration, Series: readings, Guard: cmds, Devices: devs, MQTT: mq, Checks: manual, Hints: hints, Static: web.Dist(), Log: log, Advisors: advisors, AdvisorAPI: advisorAPI, Prefix: cfg.MQTT.Prefix, Agents: assistants,
-		History: plants, Tables: dining, Stores: store, Plans: plans, Models: catalogue,
+		History: plants, Stores: store, Objects: objs, Plans: plans, Models: catalogue,
 		// The server usually listens on loopback behind a reverse proxy, which the SDK's DNS
 		// rebinding check mistakes for a local-only server; /mcp requires the bearer token anyway.
 		MCP: mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return ms }, &mcp.StreamableHTTPOptions{
@@ -682,7 +682,7 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 func runToken(args []string) error {
 	fs := flag.NewFlagSet("token", flag.ExitOnError)
 	name := fs.String("name", "", "who holds it, as the audit log shows it")
-	role := fs.String("role", "member", "member | operator | admin | erp (the order API only) | reporter (table reports only)")
+	role := fs.String("role", "member", "member | operator | admin | erp (the order API only)")
 	companies := fs.String("company", "*", "companies it covers, comma-separated; * for every company")
 	expires := fs.String("expires", "", "last day it works, YYYY-MM-DD (optional)")
 	fs.Parse(args)

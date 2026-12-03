@@ -2,11 +2,12 @@
   "$schema": "../schema/industry.json",
   "id": "forging",
   "name": "锻造",
+  "terms": { "lot": "炉号" },
   "unit": "件",
   "qualityLabel": "一次合格率",
   "stores": {
     "categories": [
-      { "key": "bar", "label": "棒料", "kind": "bar", "unit": "t", "fields": ["牌号", "规格"] },
+      { "key": "bar", "label": "棒料", "kind": "part", "unit": "t", "fields": ["牌号", "规格"] },
       { "key": "part", "label": "标准件", "kind": "part", "unit": "件", "fields": ["规格", "用在"] },
       { "key": "product", "label": "成品", "kind": "product", "unit": "件", "fields": ["零件号"] }
     ]
@@ -1584,11 +1585,12 @@
       "label": "辊锻机",
       "code": "RF",
       "look": {
-        "archetype": "roller",
-        "size": [
-          2.4,
-          2.2,
-          2.6
+        "archetype": "frame",
+        "style": "plain",
+        "color": "#5d6675",
+        "size": [2.4, 2.2, 2.6],
+        "parts": [
+          { "shape": "model", "model": "sf-roll-forging", "size": [2.22, 2.5, 2.22], "at": [0, 0.04, 0] }
         ]
       },
       "cycle": 6,
@@ -1652,11 +1654,12 @@
       "label": "热模锻压力机",
       "code": "HP",
       "look": {
-        "archetype": "press",
-        "size": [
-          3.2,
-          2.6,
-          5.6
+        "archetype": "frame",
+        "style": "plain",
+        "color": "#5d6675",
+        "size": [3.2, 2.6, 5.6],
+        "parts": [
+          { "shape": "model", "model": "sf-die-press", "size": [3.2, 5.58, 2.6], "at": [0, 0.04, 0] }
         ]
       },
       "cycle": 8,

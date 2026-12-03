@@ -1,0 +1,989 @@
+{
+ "categories": [
+  {
+   "key": "raw",
+   "label": "食材",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "pack",
+   "label": "包材",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "IC9C5F040",
+   "cat": "aux",
+   "code": "FL-GJ",
+   "name": "面包改良剂",
+   "attrs": {
+    "用在": "吐司面团"
+   },
+   "unit": "kg",
+   "safety": 20,
+   "place": "常温库 A5",
+   "low": false,
+   "stock": 85
+  },
+  {
+   "id": "I83772A8B",
+   "cat": "aux",
+   "code": "FL-NMS",
+   "name": "柠檬酸",
+   "attrs": {
+    "用在": "橙汁糖浆",
+    "规格": "食品级"
+   },
+   "unit": "kg",
+   "safety": 40,
+   "place": "常温库 A6",
+   "low": false,
+   "stock": 160
+  },
+  {
+   "id": "I2F9B9E5C",
+   "cat": "aux",
+   "code": "FL-VC",
+   "name": "维生素 C",
+   "attrs": {
+    "用在": "橙汁糖浆",
+    "规格": "食品级"
+   },
+   "unit": "kg",
+   "safety": 10,
+   "place": "常温库 A7",
+   "low": false,
+   "stock": 40
+  },
+  {
+   "id": "IAF8ADACF",
+   "cat": "aux",
+   "code": "FL-XJ",
+   "name": "橙香精",
+   "attrs": {
+    "用在": "橙汁糖浆"
+   },
+   "unit": "kg",
+   "safety": 15,
+   "place": "常温库 A8",
+   "low": false,
+   "stock": 62
+  },
+  {
+   "id": "I5CD93BF5",
+   "cat": "pack",
+   "code": "BC-BQ-CZ",
+   "name": "热缩膜标签",
+   "attrs": {
+    "用在": "橙汁"
+   },
+   "unit": "件",
+   "safety": 30000,
+   "place": "包材库 P7",
+   "low": false,
+   "stock": 85000
+  },
+  {
+   "id": "I364B59C6",
+   "cat": "pack",
+   "code": "BC-BQ-TS",
+   "name": "吐司标签",
+   "attrs": {
+    "用在": "吐司",
+    "规格": "不干胶"
+   },
+   "unit": "件",
+   "safety": 20000,
+   "place": "包材库 P3",
+   "low": false,
+   "stock": 54000
+  },
+  {
+   "id": "IA28B755C",
+   "cat": "pack",
+   "code": "BC-CTN-CZ",
+   "name": "橙汁纸箱",
+   "attrs": {
+    "用在": "橙汁",
+    "规格": "24 瓶装"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "包材库 P8",
+   "low": false,
+   "stock": 4200
+  },
+  {
+   "id": "I3E944589",
+   "cat": "pack",
+   "code": "BC-CTN-TS",
+   "name": "吐司周转纸箱",
+   "attrs": {
+    "用在": "吐司",
+    "规格": "12 条装"
+   },
+   "unit": "件",
+   "safety": 2000,
+   "place": "包材库 P4",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "I8D25A7E2",
+   "cat": "pack",
+   "code": "BC-FKK",
+   "name": "铝线扣",
+   "attrs": {
+    "用在": "吐司"
+   },
+   "unit": "件",
+   "safety": 20000,
+   "place": "包材库 P2",
+   "low": false,
+   "stock": 60000
+  },
+  {
+   "id": "I37A45D32",
+   "cat": "pack",
+   "code": "BC-GAI",
+   "name": "防盗瓶盖",
+   "attrs": {
+    "用在": "橙汁",
+    "规格": "28 mm"
+   },
+   "unit": "件",
+   "safety": 30000,
+   "place": "包材库 P6",
+   "low": false,
+   "stock": 96000
+  },
+  {
+   "id": "I6F331214",
+   "cat": "pack",
+   "code": "BC-PET",
+   "name": "PET 瓶坯",
+   "attrs": {
+    "用在": "橙汁",
+    "规格": "500 ml"
+   },
+   "unit": "件",
+   "safety": 30000,
+   "place": "包材库 P5",
+   "low": false,
+   "stock": 90000
+  },
+  {
+   "id": "I838CF4CC",
+   "cat": "pack",
+   "code": "BC-TSD",
+   "name": "吐司包装袋",
+   "attrs": {
+    "用在": "吐司",
+    "规格": "OPP 带印刷"
+   },
+   "unit": "件",
+   "safety": 20000,
+   "place": "包材库 P1",
+   "low": false,
+   "stock": 52000
+  },
+  {
+   "id": "IC6C178AC",
+   "cat": "raw",
+   "code": "SC-BSY",
+   "name": "白砂糖",
+   "attrs": {
+    "用在": "面团、糖浆",
+    "规格": "一级"
+   },
+   "unit": "kg",
+   "safety": 1500,
+   "place": "常温库 A2",
+   "low": false,
+   "stock": 4800
+  },
+  {
+   "id": "I2D55638E",
+   "cat": "raw",
+   "code": "SC-GJF",
+   "name": "高筋小麦粉",
+   "attrs": {
+    "用在": "吐司面团",
+    "规格": "一等粉 25 kg/袋"
+   },
+   "unit": "kg",
+   "safety": 3000,
+   "place": "常温库 A1",
+   "low": false,
+   "stock": 12500
+  },
+  {
+   "id": "I08F390FE",
+   "cat": "raw",
+   "code": "SC-HY",
+   "name": "黄油",
+   "attrs": {
+    "用在": "吐司面团",
+    "规格": "无盐 10 kg/箱"
+   },
+   "unit": "kg",
+   "safety": 400,
+   "place": "冷藏库 B1",
+   "low": false,
+   "stock": 360
+  },
+  {
+   "id": "I61A87C2B",
+   "cat": "raw",
+   "code": "SC-JD",
+   "name": "鸡蛋液",
+   "attrs": {
+    "用在": "吐司面团",
+    "规格": "巴氏杀菌"
+   },
+   "unit": "kg",
+   "safety": 300,
+   "place": "冷藏库 B2",
+   "low": false,
+   "stock": 900
+  },
+  {
+   "id": "IFC072EC7",
+   "cat": "raw",
+   "code": "SC-JM",
+   "name": "即发干酵母",
+   "attrs": {
+    "用在": "吐司面团",
+    "规格": "500 g/袋"
+   },
+   "unit": "kg",
+   "safety": 60,
+   "place": "冷藏库 B3",
+   "low": false,
+   "stock": 220
+  },
+  {
+   "id": "I3246601C",
+   "cat": "raw",
+   "code": "SC-NF",
+   "name": "全脂奶粉",
+   "attrs": {
+    "用在": "吐司面团",
+    "规格": "25 kg/袋"
+   },
+   "unit": "kg",
+   "safety": 200,
+   "place": "常温库 A3",
+   "low": false,
+   "stock": 700
+  },
+  {
+   "id": "I3D2CE5C3",
+   "cat": "raw",
+   "code": "SC-NSZ",
+   "name": "浓缩橙汁",
+   "attrs": {
+    "用在": "橙汁糖浆",
+    "规格": "65 Brix"
+   },
+   "unit": "kg",
+   "safety": 1500,
+   "place": "冷冻库 C1",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "IA71E4BCB",
+   "cat": "raw",
+   "code": "SC-SHUI",
+   "name": "纯净水（工艺用水）",
+   "attrs": {
+    "用在": "面团、糖浆"
+   },
+   "unit": "kg",
+   "safety": 0,
+   "place": "水处理站",
+   "low": false,
+   "stock": 60000
+  },
+  {
+   "id": "IBD2160BF",
+   "cat": "raw",
+   "code": "SC-YY",
+   "name": "食盐",
+   "attrs": {
+    "用在": "面团",
+    "规格": "精制盐"
+   },
+   "unit": "kg",
+   "safety": 100,
+   "place": "常温库 A4",
+   "low": false,
+   "stock": 380
+  }
+ ],
+ "boms": [
+  {
+   "id": "BFFF2959E",
+   "part": "HT-CZ-500",
+   "name": "500 ml 橙汁饮料",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-22",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LA00D9F27",
+     "code": "HT-TJ-001",
+     "name": "橙汁调配糖浆",
+     "kind": "make",
+     "qty": 0.5,
+     "unit": "L",
+     "scrap": 1.5,
+     "op": "灌装"
+    },
+    {
+     "id": "LD5CD1922",
+     "code": "BC-PET",
+     "name": "PET 瓶坯",
+     "kind": "buy",
+     "spec": "500 ml",
+     "qty": 1,
+     "unit": "件",
+     "scrap": 0.5,
+     "op": "吹瓶"
+    },
+    {
+     "id": "L24B67DC4",
+     "code": "BC-GAI",
+     "name": "防盗瓶盖",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "旋盖"
+    },
+    {
+     "id": "LAB7E1174",
+     "code": "BC-BQ-CZ",
+     "name": "热缩膜标签",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "套标"
+    },
+    {
+     "id": "L9CDE9B04",
+     "code": "BC-CTN-CZ",
+     "name": "橙汁纸箱",
+     "kind": "buy",
+     "spec": "24 瓶装",
+     "qty": 0.0417,
+     "unit": "件",
+     "op": "装箱"
+    }
+   ],
+   "source": "手工",
+   "by": "品控部 邓工",
+   "released": "2026-10-22T10:48:03.5144+08:00",
+   "releasedBy": "厂长 高明",
+   "created": "2026-10-22T10:48:03.5144+08:00",
+   "updated": "2026-10-22T10:48:03.5144+08:00"
+  },
+  {
+   "id": "BF8BA5219",
+   "part": "HT-CZ-500",
+   "name": "500 ml 橙汁饮料",
+   "rev": "B",
+   "drawing": "B",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LA00D9F27",
+     "code": "HT-TJ-001",
+     "name": "橙汁调配糖浆",
+     "kind": "make",
+     "qty": 0.5,
+     "unit": "L",
+     "scrap": 1.5,
+     "op": "灌装"
+    },
+    {
+     "id": "LD5CD1922",
+     "code": "BC-PET",
+     "name": "PET 瓶坯",
+     "kind": "buy",
+     "spec": "500 ml",
+     "qty": 1,
+     "unit": "件",
+     "scrap": 0.5,
+     "op": "吹瓶"
+    },
+    {
+     "id": "L24B67DC4",
+     "code": "BC-GAI",
+     "name": "防盗瓶盖",
+     "kind": "buy",
+     "spec": "26 mm 轻量",
+     "qty": 1,
+     "unit": "件",
+     "op": "旋盖",
+     "note": "供应商样盖在送检"
+    },
+    {
+     "id": "LAB7E1174",
+     "code": "BC-BQ-CZ",
+     "name": "热缩膜标签",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "套标"
+    },
+    {
+     "id": "L9CDE9B04",
+     "code": "BC-CTN-CZ",
+     "name": "橙汁纸箱",
+     "kind": "buy",
+     "spec": "24 瓶装",
+     "qty": 0.0417,
+     "unit": "件",
+     "op": "装箱"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "品控部 邓工",
+   "created": "2026-11-20T10:48:03.517766+08:00",
+   "updated": "2026-11-20T10:48:03.517766+08:00"
+  },
+  {
+   "id": "B6F769FFF",
+   "part": "HT-MT-001",
+   "name": "吐司面团",
+   "rev": "A",
+   "drawing": "A",
+   "status": "停用",
+   "effective": "2026-10-19",
+   "unit": "kg",
+   "lines": [
+    {
+     "id": "LD8DF53DA",
+     "code": "SC-GJF",
+     "name": "高筋小麦粉",
+     "kind": "raw",
+     "qty": 0.55,
+     "unit": "kg",
+     "scrap": 1,
+     "op": "和面"
+    },
+    {
+     "id": "L820DCDBE",
+     "code": "SC-SHUI",
+     "name": "纯净水（工艺用水）",
+     "kind": "raw",
+     "qty": 0.3,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "LFC74517A",
+     "code": "SC-BSY",
+     "name": "白砂糖",
+     "kind": "raw",
+     "qty": 0.035,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L2A5BC8B4",
+     "code": "SC-HY",
+     "name": "黄油",
+     "kind": "raw",
+     "qty": 0.04,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L45763D04",
+     "code": "SC-NF",
+     "name": "全脂奶粉",
+     "kind": "raw",
+     "qty": 0.02,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "LC99BD6C8",
+     "code": "SC-JD",
+     "name": "鸡蛋液",
+     "kind": "raw",
+     "qty": 0.035,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L6E9C60A2",
+     "code": "SC-JM",
+     "name": "即发干酵母",
+     "kind": "raw",
+     "qty": 0.006,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L30D35B79",
+     "code": "SC-YY",
+     "name": "食盐",
+     "kind": "raw",
+     "qty": 0.01,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "LC7ADF2CF",
+     "code": "FL-GJ",
+     "name": "面包改良剂",
+     "kind": "aux",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "和面"
+    }
+   ],
+   "note": "每 1 kg 面团的配方，和面后发酵 60 分钟",
+   "source": "手工",
+   "by": "品控部 邓工",
+   "released": "2026-10-19T10:48:03.51305+08:00",
+   "releasedBy": "厂长 高明",
+   "created": "2026-10-19T10:48:03.51305+08:00",
+   "updated": "2026-11-18T10:48:03.514819+08:00"
+  },
+  {
+   "id": "B125DBE0A",
+   "part": "HT-MT-001",
+   "name": "吐司面团",
+   "rev": "B",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "kg",
+   "lines": [
+    {
+     "id": "LD8DF53DA",
+     "code": "SC-GJF",
+     "name": "高筋小麦粉",
+     "kind": "raw",
+     "qty": 0.55,
+     "unit": "kg",
+     "scrap": 1,
+     "op": "和面"
+    },
+    {
+     "id": "L820DCDBE",
+     "code": "SC-SHUI",
+     "name": "纯净水（工艺用水）",
+     "kind": "raw",
+     "qty": 0.3,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "LFC74517A",
+     "code": "SC-BSY",
+     "name": "白砂糖",
+     "kind": "raw",
+     "qty": 0.035,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L2A5BC8B4",
+     "code": "SC-HY",
+     "name": "黄油",
+     "kind": "raw",
+     "qty": 0.04,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L45763D04",
+     "code": "SC-NF",
+     "name": "全脂奶粉",
+     "kind": "raw",
+     "qty": 0.02,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "LC99BD6C8",
+     "code": "SC-JD",
+     "name": "鸡蛋液",
+     "kind": "raw",
+     "qty": 0.035,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L6E9C60A2",
+     "code": "SC-JM",
+     "name": "即发干酵母",
+     "kind": "raw",
+     "qty": 0.005,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "L30D35B79",
+     "code": "SC-YY",
+     "name": "食盐",
+     "kind": "raw",
+     "qty": 0.011,
+     "unit": "kg",
+     "op": "和面"
+    },
+    {
+     "id": "LC7ADF2CF",
+     "code": "FL-GJ",
+     "name": "面包改良剂",
+     "kind": "aux",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "和面"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "品控部 邓工",
+   "released": "2026-11-18T10:48:03.514819+08:00",
+   "releasedBy": "厂长 高明",
+   "created": "2026-11-18T10:48:03.514819+08:00",
+   "updated": "2026-11-18T10:48:03.514819+08:00"
+  },
+  {
+   "id": "BA00F22BB",
+   "part": "HT-TJ-001",
+   "name": "橙汁调配糖浆",
+   "rev": "A",
+   "drawing": "A",
+   "status": "停用",
+   "effective": "2026-10-20",
+   "unit": "L",
+   "lines": [
+    {
+     "id": "L77AC6F74",
+     "code": "SC-NSZ",
+     "name": "浓缩橙汁",
+     "kind": "raw",
+     "spec": "65 Brix",
+     "qty": 0.11,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L73F8F42A",
+     "code": "SC-BSY",
+     "name": "白砂糖",
+     "kind": "raw",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "LDE2CC685",
+     "code": "SC-SHUI",
+     "name": "纯净水（工艺用水）",
+     "kind": "raw",
+     "qty": 0.85,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L7AD86D0B",
+     "code": "FL-NMS",
+     "name": "柠檬酸",
+     "kind": "aux",
+     "qty": 0.0012,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L2647064C",
+     "code": "FL-VC",
+     "name": "维生素 C",
+     "kind": "aux",
+     "qty": 0.0004,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L83BA9DEF",
+     "code": "FL-XJ",
+     "name": "橙香精",
+     "kind": "aux",
+     "qty": 0.0008,
+     "unit": "kg",
+     "op": "调配"
+    }
+   ],
+   "note": "每 1 L 糖浆的配方，调配后巴氏杀菌",
+   "source": "手工",
+   "by": "品控部 邓工",
+   "released": "2026-10-20T10:48:03.513637+08:00",
+   "releasedBy": "厂长 高明",
+   "created": "2026-10-20T10:48:03.513637+08:00",
+   "updated": "2026-11-19T10:48:03.516986+08:00"
+  },
+  {
+   "id": "BEF62A6F4",
+   "part": "HT-TJ-001",
+   "name": "橙汁调配糖浆",
+   "rev": "B",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-11-19",
+   "unit": "L",
+   "lines": [
+    {
+     "id": "L77AC6F74",
+     "code": "SC-NSZ",
+     "name": "浓缩橙汁",
+     "kind": "raw",
+     "spec": "65 Brix",
+     "qty": 0.115,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L73F8F42A",
+     "code": "SC-BSY",
+     "name": "白砂糖",
+     "kind": "raw",
+     "qty": 0.04,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "LDE2CC685",
+     "code": "SC-SHUI",
+     "name": "纯净水（工艺用水）",
+     "kind": "raw",
+     "qty": 0.85,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L7AD86D0B",
+     "code": "FL-NMS",
+     "name": "柠檬酸",
+     "kind": "aux",
+     "qty": 0.0012,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L2647064C",
+     "code": "FL-VC",
+     "name": "维生素 C",
+     "kind": "aux",
+     "qty": 0.0004,
+     "unit": "kg",
+     "op": "调配"
+    },
+    {
+     "id": "L83BA9DEF",
+     "code": "FL-XJ",
+     "name": "橙香精",
+     "kind": "aux",
+     "qty": 0.0008,
+     "unit": "kg",
+     "op": "调配"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "品控部 邓工",
+   "released": "2026-11-19T10:48:03.516986+08:00",
+   "releasedBy": "厂长 高明",
+   "created": "2026-11-19T10:48:03.516986+08:00",
+   "updated": "2026-11-19T10:48:03.516986+08:00"
+  },
+  {
+   "id": "B9B76F4D2",
+   "part": "HT-TS-450",
+   "name": "吐司面包",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-21",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LD8D94AA5",
+     "code": "HT-MT-001",
+     "name": "吐司面团",
+     "kind": "make",
+     "qty": 0.5,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "分割整形"
+    },
+    {
+     "id": "LF9E60768",
+     "code": "BC-TSD",
+     "name": "吐司包装袋",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "L6120B0B7",
+     "code": "BC-FKK",
+     "name": "铝线扣",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "L4BF434AD",
+     "code": "BC-BQ-TS",
+     "name": "吐司标签",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    },
+    {
+     "id": "LE9C29C60",
+     "code": "BC-CTN-TS",
+     "name": "吐司周转纸箱",
+     "kind": "buy",
+     "spec": "12 条装",
+     "qty": 0.0833,
+     "unit": "件",
+     "op": "装箱"
+    }
+   ],
+   "source": "手工",
+   "by": "品控部 邓工",
+   "released": "2026-10-21T10:48:03.514012+08:00",
+   "releasedBy": "厂长 高明",
+   "created": "2026-10-21T10:48:03.514012+08:00",
+   "updated": "2026-10-21T10:48:03.514012+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECO5669F767",
+   "part": "HT-TJ-001",
+   "name": "橙汁调配糖浆",
+   "from": "A",
+   "to": "B",
+   "bom": "BEF62A6F4",
+   "drawingFrom": "A",
+   "drawingTo": "A",
+   "changes": [
+    "浓缩橙汁 65 Brix 用量 0.11 kg → 0.115 kg",
+    "白砂糖 用量 0.045 kg → 0.04 kg"
+   ],
+   "why": "新季橙汁 Brix 偏低，浓缩汁加一点，糖相应减",
+   "by": "厂长 高明",
+   "at": "2026-11-19T10:48:03.516986+08:00"
+  },
+  {
+   "id": "ECO7D667A5E",
+   "part": "HT-MT-001",
+   "name": "吐司面团",
+   "from": "A",
+   "to": "B",
+   "bom": "B125DBE0A",
+   "drawingFrom": "A",
+   "drawingTo": "A",
+   "changes": [
+    "即发干酵母 用量 0.006 kg → 0.005 kg",
+    "食盐 用量 0.01 kg → 0.011 kg"
+   ],
+   "why": "改用低糖酵母，酵母减 1 g，盐按客户口味加 1 g",
+   "by": "厂长 高明",
+   "at": "2026-11-18T10:48:03.514819+08:00"
+  },
+  {
+   "id": "ECOF544E5BA",
+   "part": "HT-CZ-500",
+   "name": "500 ml 橙汁饮料",
+   "to": "A",
+   "bom": "BFFF2959E",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "厂长 高明",
+   "at": "2026-10-22T10:48:03.5144+08:00"
+  },
+  {
+   "id": "ECO9D994605",
+   "part": "HT-TS-450",
+   "name": "吐司面包",
+   "to": "A",
+   "bom": "B9B76F4D2",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "厂长 高明",
+   "at": "2026-10-21T10:48:03.514012+08:00"
+  },
+  {
+   "id": "ECO10585E50",
+   "part": "HT-TJ-001",
+   "name": "橙汁调配糖浆",
+   "to": "A",
+   "bom": "BA00F22BB",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，6 行物料"
+   ],
+   "why": "首次发布",
+   "by": "厂长 高明",
+   "at": "2026-10-20T10:48:03.513637+08:00"
+  },
+  {
+   "id": "ECO588CAE61",
+   "part": "HT-MT-001",
+   "name": "吐司面团",
+   "to": "A",
+   "bom": "B6F769FFF",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "厂长 高明",
+   "at": "2026-10-19T10:48:03.51305+08:00"
+  }
+ ]
+}

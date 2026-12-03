@@ -1,0 +1,774 @@
+{
+ "categories": [
+  {
+   "key": "raw",
+   "label": "原材料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "buy",
+   "label": "外购件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "std",
+   "label": "标准件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "I0AC0B1E3",
+   "cat": "aux",
+   "code": "FL-CTN",
+   "name": "瓦楞纸箱 12 件装",
+   "attrs": {
+    "用在": "成品包装",
+    "规格": "五层"
+   },
+   "unit": "件",
+   "safety": 400,
+   "place": "辅料库 E5",
+   "low": false,
+   "stock": 1100
+  },
+  {
+   "id": "I66A3B92B",
+   "cat": "aux",
+   "code": "FL-FXY",
+   "name": "防锈油",
+   "attrs": {
+    "用在": "成品包装",
+    "规格": "薄层型"
+   },
+   "unit": "kg",
+   "safety": 60,
+   "place": "辅料库 E2",
+   "low": false,
+   "stock": 180
+  },
+  {
+   "id": "I8163BB5F",
+   "cat": "aux",
+   "code": "FL-HS",
+   "name": "焊丝 ER50-6",
+   "attrs": {
+    "用在": "焊接",
+    "规格": "φ1.0"
+   },
+   "unit": "kg",
+   "safety": 150,
+   "place": "辅料库 E3",
+   "low": false,
+   "stock": 420
+  },
+  {
+   "id": "I6BD5AA86",
+   "cat": "aux",
+   "code": "FL-PSF",
+   "name": "环氧聚酯喷塑粉",
+   "attrs": {
+    "用在": "喷塑",
+    "规格": "RAL 7035"
+   },
+   "unit": "kg",
+   "safety": 120,
+   "place": "辅料库 E4",
+   "low": false,
+   "stock": 340
+  },
+  {
+   "id": "I17792CC0",
+   "cat": "aux",
+   "code": "FL-QPD",
+   "name": "气泡袋",
+   "attrs": {
+    "用在": "成品包装",
+    "规格": "200×300"
+   },
+   "unit": "件",
+   "safety": 1000,
+   "place": "辅料库 E6",
+   "low": false,
+   "stock": 3500
+  },
+  {
+   "id": "ID2883C44",
+   "cat": "aux",
+   "code": "FL-QXY",
+   "name": "水基切削液",
+   "attrs": {
+    "用在": "机加",
+    "规格": "5% 稀释"
+   },
+   "unit": "kg",
+   "safety": 200,
+   "place": "辅料库 E1",
+   "low": false,
+   "stock": 760
+  },
+  {
+   "id": "IE6AFE5A9",
+   "cat": "buy",
+   "code": "PI-DG112",
+   "name": "端盖铸件毛坯 HT200",
+   "attrs": {
+    "用在": "电机端盖",
+    "规格": "HT200 φ190"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "毛坯库 B1",
+   "low": false,
+   "stock": 4200
+  },
+  {
+   "id": "I9FB084A6",
+   "cat": "buy",
+   "code": "WG-XJD-30",
+   "name": "减震橡胶垫",
+   "attrs": {
+    "用在": "支架焊合件",
+    "规格": "φ30×12"
+   },
+   "unit": "件",
+   "safety": 1000,
+   "place": "外购件库 C1",
+   "low": false,
+   "stock": 2600
+  },
+  {
+   "id": "I89AAB952",
+   "cat": "raw",
+   "code": "GB-Q235B-6",
+   "name": "Q235B 钢板 δ6",
+   "attrs": {
+    "用在": "支架焊接本体",
+    "规格": "δ6×1500×6000"
+   },
+   "unit": "kg",
+   "safety": 3000,
+   "place": "原料库 A1",
+   "low": false,
+   "stock": 6500
+  },
+  {
+   "id": "I9467EB91",
+   "cat": "raw",
+   "code": "GB-Q235B-SQ40",
+   "name": "Q235B 方管 40×40×3",
+   "attrs": {
+    "用在": "支架焊接本体",
+    "规格": "40×40×3"
+   },
+   "unit": "m",
+   "safety": 1500,
+   "place": "原料库 A2",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "I947D53CB",
+   "cat": "std",
+   "code": "BZ-6205",
+   "name": "深沟球轴承 6205-2RS",
+   "attrs": {
+    "用在": "电机端盖",
+    "规格": "GB/T 276"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "标准件库 D1",
+   "low": false,
+   "stock": 3600
+  },
+  {
+   "id": "I04E2715F",
+   "cat": "std",
+   "code": "BZ-JQ52",
+   "name": "孔用弹性挡圈 52",
+   "attrs": {
+    "用在": "电机端盖",
+    "规格": "GB/T 893"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "标准件库 D4",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "I1718AD69",
+   "cat": "std",
+   "code": "BZ-M6x16",
+   "name": "内六角圆柱头螺钉 M6×16",
+   "attrs": {
+    "用在": "电机端盖",
+    "规格": "GB/T 70.1"
+   },
+   "unit": "件",
+   "safety": 8000,
+   "place": "标准件库 D3",
+   "low": false,
+   "stock": 21000
+  },
+  {
+   "id": "IB13FBA53",
+   "cat": "std",
+   "code": "BZ-NUT-M8",
+   "name": "焊接螺母 M8",
+   "attrs": {
+    "用在": "支架焊合件",
+    "规格": "GB/T 13680"
+   },
+   "unit": "件",
+   "safety": 6000,
+   "place": "标准件库 D5",
+   "low": false,
+   "stock": 14000
+  },
+  {
+   "id": "IE55F6028",
+   "cat": "std",
+   "code": "BZ-TC254",
+   "name": "骨架油封 TC",
+   "attrs": {
+    "用在": "电机端盖",
+    "规格": "25×47×7"
+   },
+   "unit": "件",
+   "safety": 1500,
+   "place": "标准件库 D2",
+   "low": false,
+   "stock": 1180
+  }
+ ],
+ "boms": [
+  {
+   "id": "B1F07625E",
+   "part": "JG-DG-112",
+   "name": "电机端盖",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-21",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L95D893B0",
+     "code": "PI-DG112",
+     "name": "端盖铸件毛坯 HT200",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "scrap": 2,
+     "op": "粗车"
+    },
+    {
+     "id": "LC4EE5ACE",
+     "code": "BZ-6205",
+     "name": "深沟球轴承 6205-2RS",
+     "kind": "std",
+     "qty": 1,
+     "unit": "件",
+     "op": "压装"
+    },
+    {
+     "id": "LB4A48316",
+     "code": "BZ-TC254",
+     "name": "骨架油封 TC",
+     "kind": "std",
+     "spec": "25×47×7",
+     "qty": 1,
+     "unit": "件",
+     "op": "压装"
+    },
+    {
+     "id": "L1667FD39",
+     "code": "BZ-M6x16",
+     "name": "内六角圆柱头螺钉 M6×16",
+     "kind": "std",
+     "spec": "GB/T 70.1",
+     "qty": 4,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L25ACF221",
+     "code": "BZ-JQ52",
+     "name": "孔用弹性挡圈 52",
+     "kind": "std",
+     "spec": "GB/T 893",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L07C831F4",
+     "code": "FL-QXY",
+     "name": "水基切削液",
+     "kind": "aux",
+     "qty": 0.06,
+     "unit": "kg",
+     "op": "机加"
+    },
+    {
+     "id": "L2174CE02",
+     "code": "FL-FXY",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "LCDCA77C4",
+     "code": "FL-CTN",
+     "name": "瓦楞纸箱 12 件装",
+     "kind": "aux",
+     "qty": 0.0833,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "note": "止口 φ180 H7，轴承位 φ52 H7",
+   "source": "手工",
+   "by": "技术部 吴工",
+   "released": "2026-10-21T10:48:03.625287+08:00",
+   "releasedBy": "总工 郑志远",
+   "created": "2026-10-21T10:48:03.625287+08:00",
+   "updated": "2026-11-18T10:48:03.625668+08:00"
+  },
+  {
+   "id": "B875AE389",
+   "part": "JG-DG-112",
+   "name": "电机端盖",
+   "rev": "B",
+   "drawing": "C",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L95D893B0",
+     "code": "PI-DG112",
+     "name": "端盖铸件毛坯 HT200",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "scrap": 1.2,
+     "op": "粗车"
+    },
+    {
+     "id": "LC4EE5ACE",
+     "code": "BZ-6205",
+     "name": "深沟球轴承 6205-2RS",
+     "kind": "std",
+     "qty": 1,
+     "unit": "件",
+     "op": "压装"
+    },
+    {
+     "id": "LB4A48316",
+     "code": "BZ-TC254",
+     "name": "骨架油封 TC",
+     "kind": "std",
+     "spec": "25×47×7",
+     "qty": 1,
+     "unit": "件",
+     "op": "压装"
+    },
+    {
+     "id": "L1667FD39",
+     "code": "BZ-M6x16",
+     "name": "内六角圆柱头螺钉 M6×16",
+     "kind": "std",
+     "spec": "GB/T 70.1",
+     "qty": 4,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L25ACF221",
+     "code": "BZ-JQ52",
+     "name": "孔用弹性挡圈 52",
+     "kind": "std",
+     "spec": "GB/T 893",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L07C831F4",
+     "code": "FL-QXY",
+     "name": "水基切削液",
+     "kind": "aux",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "机加"
+    },
+    {
+     "id": "L2174CE02",
+     "code": "FL-FXY",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "LCDCA77C4",
+     "code": "FL-CTN",
+     "name": "瓦楞纸箱 12 件装",
+     "kind": "aux",
+     "qty": 0.0833,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "note": "图纸 C 版：止口余量减小",
+   "source": "手工",
+   "by": "技术部 吴工",
+   "released": "2026-11-18T10:48:03.625668+08:00",
+   "releasedBy": "总工 郑志远",
+   "created": "2026-11-18T10:48:03.625668+08:00",
+   "updated": "2026-11-18T10:48:03.625668+08:00"
+  },
+  {
+   "id": "BF394D47F",
+   "part": "JG-ZJ-320",
+   "name": "支架焊合件",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-20",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LE574BD04",
+     "code": "JG-ZJ-320-H",
+     "name": "支架焊接本体",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "焊接"
+    },
+    {
+     "id": "L94943FD3",
+     "code": "BZ-NUT-M8",
+     "name": "焊接螺母 M8",
+     "kind": "std",
+     "spec": "GB/T 13680",
+     "qty": 4,
+     "unit": "件",
+     "op": "凸焊"
+    },
+    {
+     "id": "LC5D50D2E",
+     "code": "WG-XJD-30",
+     "name": "减震橡胶垫",
+     "kind": "buy",
+     "spec": "φ30×12",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L305C873D",
+     "code": "FL-PSF",
+     "name": "环氧聚酯喷塑粉",
+     "kind": "aux",
+     "qty": 0.12,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "喷塑"
+    },
+    {
+     "id": "L0E580584",
+     "code": "FL-QPD",
+     "name": "气泡袋",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 吴工",
+   "released": "2026-10-20T10:48:03.624968+08:00",
+   "releasedBy": "总工 郑志远",
+   "created": "2026-10-20T10:48:03.624968+08:00",
+   "updated": "2026-11-19T10:48:03.626247+08:00"
+  },
+  {
+   "id": "BE4B97045",
+   "part": "JG-ZJ-320",
+   "name": "支架焊合件",
+   "rev": "B",
+   "drawing": "C",
+   "status": "生效",
+   "effective": "2026-11-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LE574BD04",
+     "code": "JG-ZJ-320-H",
+     "name": "支架焊接本体",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "焊接"
+    },
+    {
+     "id": "L94943FD3",
+     "code": "BZ-NUT-M8",
+     "name": "焊接螺母 M8",
+     "kind": "std",
+     "spec": "GB/T 13680",
+     "qty": 6,
+     "unit": "件",
+     "op": "凸焊"
+    },
+    {
+     "id": "LC5D50D2E",
+     "code": "WG-XJD-30",
+     "name": "减震橡胶垫",
+     "kind": "buy",
+     "spec": "φ30×12",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L305C873D",
+     "code": "FL-PSF",
+     "name": "环氧聚酯喷塑粉",
+     "kind": "aux",
+     "qty": 0.12,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "喷塑"
+    },
+    {
+     "id": "L0E580584",
+     "code": "FL-QPD",
+     "name": "气泡袋",
+     "kind": "aux",
+     "qty": 1,
+     "unit": "件",
+     "op": "包装"
+    }
+   ],
+   "note": "图纸 C 版：加 2 个固定点",
+   "source": "手工",
+   "by": "技术部 吴工",
+   "released": "2026-11-19T10:48:03.626247+08:00",
+   "releasedBy": "总工 郑志远",
+   "created": "2026-11-19T10:48:03.626247+08:00",
+   "updated": "2026-11-19T10:48:03.626247+08:00"
+  },
+  {
+   "id": "B4EB891DB",
+   "part": "JG-ZJ-320-H",
+   "name": "支架焊接本体",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LCA34F377",
+     "code": "GB-Q235B-6",
+     "name": "Q235B 钢板",
+     "kind": "raw",
+     "spec": "δ6",
+     "qty": 2.85,
+     "unit": "kg",
+     "scrap": 4,
+     "op": "激光下料"
+    },
+    {
+     "id": "L549BBC95",
+     "code": "GB-Q235B-SQ40",
+     "name": "Q235B 方管",
+     "kind": "raw",
+     "spec": "40×40×3",
+     "qty": 0.46,
+     "unit": "m",
+     "scrap": 2,
+     "op": "切管"
+    },
+    {
+     "id": "L63B6AED8",
+     "code": "FL-HS",
+     "name": "焊丝 ER50-6",
+     "kind": "aux",
+     "spec": "φ1.0",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "焊接"
+    }
+   ],
+   "note": "CO2 保护焊，焊后去应力",
+   "source": "手工",
+   "by": "技术部 吴工",
+   "released": "2026-10-19T10:48:03.62467+08:00",
+   "releasedBy": "总工 郑志远",
+   "created": "2026-10-19T10:48:03.62467+08:00",
+   "updated": "2026-10-19T10:48:03.62467+08:00"
+  },
+  {
+   "id": "B70180608",
+   "part": "JG-ZJ-320-H",
+   "name": "支架焊接本体",
+   "rev": "B",
+   "drawing": "A",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LCA34F377",
+     "code": "GB-Q235B-6",
+     "name": "Q235B 钢板",
+     "kind": "raw",
+     "spec": "δ6",
+     "qty": 3.05,
+     "unit": "kg",
+     "scrap": 4,
+     "op": "激光下料"
+    },
+    {
+     "id": "L549BBC95",
+     "code": "GB-Q235B-SQ40",
+     "name": "Q235B 方管",
+     "kind": "raw",
+     "spec": "40×40×3",
+     "qty": 0.46,
+     "unit": "m",
+     "scrap": 2,
+     "op": "切管"
+    },
+    {
+     "id": "L63B6AED8",
+     "code": "FL-HS",
+     "name": "焊丝 ER50-6",
+     "kind": "aux",
+     "spec": "φ1.0",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "焊接"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "技术部 吴工",
+   "created": "2026-11-20T10:48:03.626883+08:00",
+   "updated": "2026-11-20T10:48:03.626883+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECOC4AF7076",
+   "part": "JG-ZJ-320",
+   "name": "支架焊合件",
+   "from": "A",
+   "to": "B",
+   "bom": "BE4B97045",
+   "drawingFrom": "B",
+   "drawingTo": "C",
+   "changes": [
+    "图纸 B → C 版",
+    "焊接螺母 M8 GB/T 13680 用量 4 件 → 6 件"
+   ],
+   "why": "客户加了 2 个固定点，焊接螺母由 4 个改 6 个",
+   "by": "总工 郑志远",
+   "at": "2026-11-19T10:48:03.626247+08:00"
+  },
+  {
+   "id": "ECO604A625E",
+   "part": "JG-DG-112",
+   "name": "电机端盖",
+   "from": "A",
+   "to": "B",
+   "bom": "B875AE389",
+   "drawingFrom": "B",
+   "drawingTo": "C",
+   "changes": [
+    "图纸 B → C 版",
+    "端盖铸件毛坯 HT200 损耗 2% → 1.2%",
+    "水基切削液 用量 0.06 kg → 0.045 kg"
+   ],
+   "why": "改用专用夹具，加工余量由 3 mm 减到 2.2 mm，毛坯损耗和切削液都降下来",
+   "by": "总工 郑志远",
+   "at": "2026-11-18T10:48:03.625668+08:00"
+  },
+  {
+   "id": "ECOBE9E605A",
+   "part": "JG-DG-112",
+   "name": "电机端盖",
+   "to": "A",
+   "bom": "B1F07625E",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，8 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 郑志远",
+   "at": "2026-10-21T10:48:03.625287+08:00"
+  },
+  {
+   "id": "ECOC5D4BB96",
+   "part": "JG-ZJ-320",
+   "name": "支架焊合件",
+   "to": "A",
+   "bom": "BF394D47F",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 郑志远",
+   "at": "2026-10-20T10:48:03.624968+08:00"
+  },
+  {
+   "id": "ECO29AEE3B7",
+   "part": "JG-ZJ-320-H",
+   "name": "支架焊接本体",
+   "to": "A",
+   "bom": "B4EB891DB",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，3 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 郑志远",
+   "at": "2026-10-19T10:48:03.62467+08:00"
+  }
+ ]
+}

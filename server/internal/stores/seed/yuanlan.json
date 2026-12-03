@@ -1,0 +1,1612 @@
+{
+ "categories": [
+  {
+   "key": "raw",
+   "label": "原材料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "buy",
+   "label": "外购件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "std",
+   "label": "标准件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "I670B6FFF",
+   "cat": "aux",
+   "code": "FL-BLS",
+   "name": "玻璃水",
+   "attrs": {
+    "用在": "总装加注"
+   },
+   "unit": "L",
+   "safety": 2000,
+   "place": "油液库 F4",
+   "low": false,
+   "stock": 7400
+  },
+  {
+   "id": "I3B14F0CD",
+   "cat": "aux",
+   "code": "FL-DYQ",
+   "name": "电泳漆",
+   "attrs": {
+    "用在": "涂装"
+   },
+   "unit": "kg",
+   "safety": 1500,
+   "place": "辅料库 E3",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "IB858DB2E",
+   "cat": "aux",
+   "code": "FL-FDY",
+   "name": "防冻液",
+   "attrs": {
+    "用在": "总装加注",
+    "规格": "-35 ℃"
+   },
+   "unit": "L",
+   "safety": 3000,
+   "place": "油液库 F1",
+   "low": false,
+   "stock": 9500
+  },
+  {
+   "id": "I52580E3C",
+   "cat": "aux",
+   "code": "FL-HS",
+   "name": "焊丝 ER50-6",
+   "attrs": {
+    "用在": "焊装",
+    "规格": "φ1.0"
+   },
+   "unit": "kg",
+   "safety": 300,
+   "place": "辅料库 E2",
+   "low": false,
+   "stock": 900
+  },
+  {
+   "id": "I2986CD3F",
+   "cat": "aux",
+   "code": "FL-JG",
+   "name": "车身结构胶",
+   "attrs": {
+    "用在": "焊装",
+    "规格": "单组分环氧"
+   },
+   "unit": "kg",
+   "safety": 800,
+   "place": "辅料库 E1",
+   "low": false,
+   "stock": 2900
+  },
+  {
+   "id": "IEA23EEDD",
+   "cat": "aux",
+   "code": "FL-JY",
+   "name": "发动机机油 0W-20",
+   "attrs": {
+    "用在": "总装加注"
+   },
+   "unit": "L",
+   "safety": 3000,
+   "place": "油液库 F3",
+   "low": false,
+   "stock": 11000
+  },
+  {
+   "id": "IAD4C08C3",
+   "cat": "aux",
+   "code": "FL-QQ",
+   "name": "清漆",
+   "attrs": {
+    "用在": "涂装"
+   },
+   "unit": "kg",
+   "safety": 1200,
+   "place": "辅料库 E6",
+   "low": false,
+   "stock": 4100
+  },
+  {
+   "id": "IFF864E41",
+   "cat": "aux",
+   "code": "FL-SQ",
+   "name": "面漆 珍珠白",
+   "attrs": {
+    "用在": "涂装"
+   },
+   "unit": "kg",
+   "safety": 1500,
+   "place": "辅料库 E5",
+   "low": false,
+   "stock": 4600
+  },
+  {
+   "id": "ID6A58330",
+   "cat": "aux",
+   "code": "FL-ZDY",
+   "name": "制动液",
+   "attrs": {
+    "用在": "总装加注",
+    "规格": "DOT4"
+   },
+   "unit": "L",
+   "safety": 600,
+   "place": "油液库 F2",
+   "low": false,
+   "stock": 2100
+  },
+  {
+   "id": "ID31AAB27",
+   "cat": "aux",
+   "code": "FL-ZT",
+   "name": "中涂漆",
+   "attrs": {
+    "用在": "涂装"
+   },
+   "unit": "kg",
+   "safety": 1000,
+   "place": "辅料库 E4",
+   "low": false,
+   "stock": 3800
+  },
+  {
+   "id": "IE4F8807D",
+   "cat": "buy",
+   "code": "WG-BL-H",
+   "name": "后挡风玻璃",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G18",
+   "low": false,
+   "stock": 340
+  },
+  {
+   "id": "I0DF6335B",
+   "cat": "buy",
+   "code": "WG-BL-Q",
+   "name": "前挡风玻璃",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G17",
+   "low": false,
+   "stock": 350
+  },
+  {
+   "id": "I7B62C407",
+   "cat": "buy",
+   "code": "WG-BSX-8AT",
+   "name": "8AT 变速箱总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G2",
+   "low": false,
+   "stock": 130
+  },
+  {
+   "id": "I340A82DE",
+   "cat": "buy",
+   "code": "WG-BXG-H",
+   "name": "后保险杠总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G13",
+   "low": false,
+   "stock": 350
+  },
+  {
+   "id": "I55FC709A",
+   "cat": "buy",
+   "code": "WG-BXG-Q",
+   "name": "前保险杠总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G12",
+   "low": false,
+   "stock": 360
+  },
+  {
+   "id": "I5373AEA4",
+   "cat": "buy",
+   "code": "WG-CM",
+   "name": "车门总成（含玻璃升降）",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 600,
+   "place": "总成库 G14",
+   "low": false,
+   "stock": 1500
+  },
+  {
+   "id": "IA25A68F8",
+   "cat": "buy",
+   "code": "WG-DB",
+   "name": "顶棚总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G10",
+   "low": false,
+   "stock": 380
+  },
+  {
+   "id": "I44A93593",
+   "cat": "buy",
+   "code": "WG-FDJ-20T",
+   "name": "2.0T 发动机总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G1",
+   "low": false,
+   "stock": 380
+  },
+  {
+   "id": "I2DF00148",
+   "cat": "buy",
+   "code": "WG-HQ",
+   "name": "后桥总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G4",
+   "low": false,
+   "stock": 420
+  },
+  {
+   "id": "I1BE8DFD4",
+   "cat": "buy",
+   "code": "WG-LG",
+   "name": "铝合金轮毂",
+   "attrs": {
+    "用在": "整车",
+    "规格": "18 寸"
+   },
+   "unit": "件",
+   "safety": 600,
+   "place": "轮胎库 H2",
+   "low": false,
+   "stock": 1750
+  },
+  {
+   "id": "I639B5A49",
+   "cat": "buy",
+   "code": "WG-LT",
+   "name": "轮胎",
+   "attrs": {
+    "用在": "整车",
+    "规格": "235/60 R18"
+   },
+   "unit": "件",
+   "safety": 600,
+   "place": "轮胎库 H1",
+   "low": false,
+   "stock": 1800
+  },
+  {
+   "id": "I728B9988",
+   "cat": "buy",
+   "code": "WG-PQ",
+   "name": "排气系统",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 200,
+   "place": "总成库 G5",
+   "low": false,
+   "stock": 520
+  },
+  {
+   "id": "IE57321FB",
+   "cat": "buy",
+   "code": "WG-QDD",
+   "name": "前大灯总成",
+   "attrs": {
+    "用在": "整车",
+    "规格": "LED"
+   },
+   "unit": "件",
+   "safety": 300,
+   "place": "总成库 G15",
+   "low": false,
+   "stock": 740
+  },
+  {
+   "id": "I006197F3",
+   "cat": "buy",
+   "code": "WG-QQ",
+   "name": "前桥总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G3",
+   "low": false,
+   "stock": 410
+  },
+  {
+   "id": "ID37EEE1D",
+   "cat": "buy",
+   "code": "WG-WD",
+   "name": "尾灯总成",
+   "attrs": {
+    "用在": "整车",
+    "规格": "LED"
+   },
+   "unit": "件",
+   "safety": 300,
+   "place": "总成库 G16",
+   "low": false,
+   "stock": 720
+  },
+  {
+   "id": "I896D1E27",
+   "cat": "buy",
+   "code": "WG-XDC",
+   "name": "蓄电池",
+   "attrs": {
+    "用在": "整车",
+    "规格": "12 V 60 Ah"
+   },
+   "unit": "件",
+   "safety": 200,
+   "place": "总成库 G19",
+   "low": false,
+   "stock": 560
+  },
+  {
+   "id": "I875C2218",
+   "cat": "buy",
+   "code": "WG-XL",
+   "name": "整车线束",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G11",
+   "low": false,
+   "stock": 400
+  },
+  {
+   "id": "IFD53E740",
+   "cat": "buy",
+   "code": "WG-YBT",
+   "name": "仪表板总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G7",
+   "low": false,
+   "stock": 340
+  },
+  {
+   "id": "I7F9A56F3",
+   "cat": "buy",
+   "code": "WG-YX",
+   "name": "燃油箱总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 200,
+   "place": "总成库 G6",
+   "low": false,
+   "stock": 560
+  },
+  {
+   "id": "I44625514",
+   "cat": "buy",
+   "code": "WG-ZYH",
+   "name": "后排座椅总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 150,
+   "place": "总成库 G9",
+   "low": false,
+   "stock": 380
+  },
+  {
+   "id": "I38B7ECE2",
+   "cat": "buy",
+   "code": "WG-ZYQ",
+   "name": "前排座椅总成",
+   "attrs": {
+    "用在": "整车"
+   },
+   "unit": "件",
+   "safety": 300,
+   "place": "总成库 G8",
+   "low": false,
+   "stock": 760
+  },
+  {
+   "id": "I0E73D336",
+   "cat": "raw",
+   "code": "CL-DC04",
+   "name": "冷轧钢板 DC04",
+   "attrs": {
+    "用在": "白车身",
+    "规格": "0.7–1.2 mm"
+   },
+   "unit": "kg",
+   "safety": 30000,
+   "place": "原料库 A1",
+   "low": false,
+   "stock": 160000
+  },
+  {
+   "id": "I84894973",
+   "cat": "raw",
+   "code": "CL-HC340",
+   "name": "高强钢板 HC340LA",
+   "attrs": {
+    "用在": "白车身",
+    "规格": "1.0–1.8 mm"
+   },
+   "unit": "kg",
+   "safety": 20000,
+   "place": "原料库 A2",
+   "low": false,
+   "stock": 90000
+  },
+  {
+   "id": "ID3AA7868",
+   "cat": "std",
+   "code": "BZ-LS-M12",
+   "name": "轮毂螺栓",
+   "attrs": {
+    "用在": "整车",
+    "规格": "M12×1.5"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "标准件库 D1",
+   "low": false,
+   "stock": 9000
+  }
+ ],
+ "boms": [
+  {
+   "id": "BD22FE589",
+   "part": "YL-BIW-X7",
+   "name": "X7 白车身",
+   "rev": "A",
+   "drawing": "A",
+   "status": "停用",
+   "effective": "2026-10-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LA687E69C",
+     "code": "CL-DC04",
+     "name": "冷轧钢板 DC04",
+     "kind": "raw",
+     "qty": 280,
+     "unit": "kg",
+     "scrap": 30,
+     "op": "冲压"
+    },
+    {
+     "id": "L72348711",
+     "code": "CL-HC340",
+     "name": "高强钢板 HC340LA",
+     "kind": "raw",
+     "qty": 105,
+     "unit": "kg",
+     "scrap": 25,
+     "op": "冲压"
+    },
+    {
+     "id": "LFD315DDA",
+     "code": "FL-JG",
+     "name": "车身结构胶",
+     "kind": "aux",
+     "qty": 6.5,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "涂胶"
+    },
+    {
+     "id": "L183A55FA",
+     "code": "FL-HS",
+     "name": "焊丝 ER50-6",
+     "kind": "aux",
+     "qty": 1.2,
+     "unit": "kg",
+     "op": "焊装"
+    }
+   ],
+   "note": "冲压、焊装、涂胶后送涂装",
+   "source": "手工",
+   "by": "技术部 唐工",
+   "released": "2026-10-19T10:48:03.844005+08:00",
+   "releasedBy": "总工 方正",
+   "created": "2026-10-19T10:48:03.844005+08:00",
+   "updated": "2026-11-19T10:48:03.845094+08:00"
+  },
+  {
+   "id": "B5E6C0B52",
+   "part": "YL-BIW-X7",
+   "name": "X7 白车身",
+   "rev": "B",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-11-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LA687E69C",
+     "code": "CL-DC04",
+     "name": "冷轧钢板 DC04",
+     "kind": "raw",
+     "qty": 280,
+     "unit": "kg",
+     "scrap": 30,
+     "op": "冲压"
+    },
+    {
+     "id": "L72348711",
+     "code": "CL-HC340",
+     "name": "高强钢板 HC340LA",
+     "kind": "raw",
+     "qty": 112,
+     "unit": "kg",
+     "scrap": 25,
+     "op": "冲压"
+    },
+    {
+     "id": "LFD315DDA",
+     "code": "FL-JG",
+     "name": "车身结构胶",
+     "kind": "aux",
+     "qty": 7.2,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "涂胶"
+    },
+    {
+     "id": "L183A55FA",
+     "code": "FL-HS",
+     "name": "焊丝 ER50-6",
+     "kind": "aux",
+     "qty": 1.2,
+     "unit": "kg",
+     "op": "焊装"
+    }
+   ],
+   "note": "图纸 B 版：侧围加强梁",
+   "source": "手工",
+   "by": "技术部 唐工",
+   "released": "2026-11-19T10:48:03.845094+08:00",
+   "releasedBy": "总工 方正",
+   "created": "2026-11-19T10:48:03.845094+08:00",
+   "updated": "2026-11-19T10:48:03.845094+08:00"
+  },
+  {
+   "id": "B4FD52AB2",
+   "part": "YL-X7-20T",
+   "name": "X7 2.0T 整车",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-20",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L09A94E9D",
+     "code": "YL-BIW-X7",
+     "name": "X7 白车身",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "焊装"
+    },
+    {
+     "id": "L6A0B43F2",
+     "code": "WG-CM",
+     "name": "车门总成（含玻璃升降）",
+     "kind": "buy",
+     "qty": 4,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L93205BEC",
+     "code": "FL-DYQ",
+     "name": "电泳漆",
+     "kind": "aux",
+     "qty": 3.2,
+     "unit": "kg",
+     "scrap": 6,
+     "op": "电泳"
+    },
+    {
+     "id": "LD6607FFE",
+     "code": "FL-ZT",
+     "name": "中涂漆",
+     "kind": "aux",
+     "qty": 2.5,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "中涂"
+    },
+    {
+     "id": "L0FB00005",
+     "code": "FL-SQ",
+     "name": "面漆 珍珠白",
+     "kind": "aux",
+     "qty": 3.4,
+     "unit": "kg",
+     "scrap": 10,
+     "op": "面漆"
+    },
+    {
+     "id": "L956210F1",
+     "code": "FL-QQ",
+     "name": "清漆",
+     "kind": "aux",
+     "qty": 2.6,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "清漆"
+    },
+    {
+     "id": "LF561BA4A",
+     "code": "WG-FDJ-20T",
+     "name": "2.0T 发动机总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LB0722FA0",
+     "code": "WG-BSX-8AT",
+     "name": "8AT 变速箱总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF69EC577",
+     "code": "WG-QQ",
+     "name": "前桥总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L8628627D",
+     "code": "WG-HQ",
+     "name": "后桥总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L72B1BF4C",
+     "code": "WG-PQ",
+     "name": "排气系统",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L0C8E006C",
+     "code": "WG-YX",
+     "name": "燃油箱总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LA4C7C06C",
+     "code": "WG-YBT",
+     "name": "仪表板总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LECF78240",
+     "code": "WG-ZYQ",
+     "name": "前排座椅总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L8A61EB9E",
+     "code": "WG-ZYH",
+     "name": "后排座椅总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L60C5B5C0",
+     "code": "WG-DB",
+     "name": "顶棚总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LE5D9439C",
+     "code": "WG-XL",
+     "name": "整车线束",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDE2BAA43",
+     "code": "WG-BXG-Q",
+     "name": "前保险杠总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LAD92925A",
+     "code": "WG-BXG-H",
+     "name": "后保险杠总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L88D7AE26",
+     "code": "WG-QDD",
+     "name": "前大灯总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L2548A489",
+     "code": "WG-WD",
+     "name": "尾灯总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDD82370D",
+     "code": "WG-BL-Q",
+     "name": "前挡风玻璃",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L371BE0E8",
+     "code": "WG-BL-H",
+     "name": "后挡风玻璃",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L1C5BCF91",
+     "code": "WG-LT",
+     "name": "轮胎",
+     "kind": "buy",
+     "spec": "235/60 R18",
+     "qty": 5,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LE1D741FE",
+     "code": "WG-LG",
+     "name": "铝合金轮毂",
+     "kind": "buy",
+     "spec": "18 寸",
+     "qty": 5,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L04489DDA",
+     "code": "WG-XDC",
+     "name": "蓄电池",
+     "kind": "buy",
+     "spec": "12 V 60 Ah",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L464B59FA",
+     "code": "BZ-LS-M12",
+     "name": "轮毂螺栓",
+     "kind": "std",
+     "spec": "M12×1.5",
+     "qty": 20,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF0BCD36E",
+     "code": "FL-FDY",
+     "name": "防冻液",
+     "kind": "aux",
+     "qty": 7.5,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L3BDF789D",
+     "code": "FL-ZDY",
+     "name": "制动液",
+     "kind": "aux",
+     "qty": 0.9,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L6E335000",
+     "code": "FL-JY",
+     "name": "发动机机油 0W-20",
+     "kind": "aux",
+     "qty": 4.5,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L2FEE8D2D",
+     "code": "FL-BLS",
+     "name": "玻璃水",
+     "kind": "aux",
+     "qty": 3,
+     "unit": "L",
+     "op": "加注"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 唐工",
+   "released": "2026-10-20T10:48:03.84419+08:00",
+   "releasedBy": "总工 方正",
+   "created": "2026-10-20T10:48:03.84419+08:00",
+   "updated": "2026-11-18T10:48:03.844444+08:00"
+  },
+  {
+   "id": "B3C8069F7",
+   "part": "YL-X7-20T",
+   "name": "X7 2.0T 整车",
+   "rev": "B",
+   "drawing": "C",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L09A94E9D",
+     "code": "YL-BIW-X7",
+     "name": "X7 白车身",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "焊装"
+    },
+    {
+     "id": "L6A0B43F2",
+     "code": "WG-CM",
+     "name": "车门总成（含玻璃升降）",
+     "kind": "buy",
+     "qty": 4,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L93205BEC",
+     "code": "FL-DYQ",
+     "name": "电泳漆",
+     "kind": "aux",
+     "qty": 3.2,
+     "unit": "kg",
+     "scrap": 6,
+     "op": "电泳"
+    },
+    {
+     "id": "L0FB00005",
+     "code": "FL-SQ",
+     "name": "面漆 珍珠白",
+     "kind": "aux",
+     "qty": 3.7,
+     "unit": "kg",
+     "scrap": 10,
+     "op": "面漆"
+    },
+    {
+     "id": "L956210F1",
+     "code": "FL-QQ",
+     "name": "清漆",
+     "kind": "aux",
+     "qty": 2.6,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "清漆"
+    },
+    {
+     "id": "LF561BA4A",
+     "code": "WG-FDJ-20T",
+     "name": "2.0T 发动机总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LB0722FA0",
+     "code": "WG-BSX-8AT",
+     "name": "8AT 变速箱总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF69EC577",
+     "code": "WG-QQ",
+     "name": "前桥总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L8628627D",
+     "code": "WG-HQ",
+     "name": "后桥总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L72B1BF4C",
+     "code": "WG-PQ",
+     "name": "排气系统",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L0C8E006C",
+     "code": "WG-YX",
+     "name": "燃油箱总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LA4C7C06C",
+     "code": "WG-YBT",
+     "name": "仪表板总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LECF78240",
+     "code": "WG-ZYQ",
+     "name": "前排座椅总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L8A61EB9E",
+     "code": "WG-ZYH",
+     "name": "后排座椅总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L60C5B5C0",
+     "code": "WG-DB",
+     "name": "顶棚总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LE5D9439C",
+     "code": "WG-XL",
+     "name": "整车线束",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDE2BAA43",
+     "code": "WG-BXG-Q",
+     "name": "前保险杠总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LAD92925A",
+     "code": "WG-BXG-H",
+     "name": "后保险杠总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L88D7AE26",
+     "code": "WG-QDD",
+     "name": "前大灯总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L2548A489",
+     "code": "WG-WD",
+     "name": "尾灯总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDD82370D",
+     "code": "WG-BL-Q",
+     "name": "前挡风玻璃",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L371BE0E8",
+     "code": "WG-BL-H",
+     "name": "后挡风玻璃",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L1C5BCF91",
+     "code": "WG-LT",
+     "name": "轮胎",
+     "kind": "buy",
+     "spec": "235/60 R18",
+     "qty": 5,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LE1D741FE",
+     "code": "WG-LG",
+     "name": "铝合金轮毂",
+     "kind": "buy",
+     "spec": "18 寸",
+     "qty": 5,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L04489DDA",
+     "code": "WG-XDC",
+     "name": "蓄电池",
+     "kind": "buy",
+     "spec": "12 V 60 Ah",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L464B59FA",
+     "code": "BZ-LS-M12",
+     "name": "轮毂螺栓",
+     "kind": "std",
+     "spec": "M12×1.5",
+     "qty": 20,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF0BCD36E",
+     "code": "FL-FDY",
+     "name": "防冻液",
+     "kind": "aux",
+     "qty": 7.5,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L3BDF789D",
+     "code": "FL-ZDY",
+     "name": "制动液",
+     "kind": "aux",
+     "qty": 0.9,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L6E335000",
+     "code": "FL-JY",
+     "name": "发动机机油 0W-20",
+     "kind": "aux",
+     "qty": 4.5,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L2FEE8D2D",
+     "code": "FL-BLS",
+     "name": "玻璃水",
+     "kind": "aux",
+     "qty": 3,
+     "unit": "L",
+     "op": "加注"
+    }
+   ],
+   "note": "工艺 C 版：免中涂",
+   "source": "手工",
+   "by": "技术部 唐工",
+   "released": "2026-11-18T10:48:03.844444+08:00",
+   "releasedBy": "总工 方正",
+   "created": "2026-11-18T10:48:03.844444+08:00",
+   "updated": "2026-11-18T10:48:03.844444+08:00"
+  },
+  {
+   "id": "B2C7C258A",
+   "part": "YL-X7-20T",
+   "name": "X7 2.0T 整车",
+   "rev": "C",
+   "drawing": "C",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L09A94E9D",
+     "code": "YL-BIW-X7",
+     "name": "X7 白车身",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "焊装"
+    },
+    {
+     "id": "L6A0B43F2",
+     "code": "WG-CM",
+     "name": "车门总成（含玻璃升降）",
+     "kind": "buy",
+     "qty": 4,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L93205BEC",
+     "code": "FL-DYQ",
+     "name": "电泳漆",
+     "kind": "aux",
+     "qty": 3.2,
+     "unit": "kg",
+     "scrap": 6,
+     "op": "电泳"
+    },
+    {
+     "id": "L0FB00005",
+     "code": "FL-SQ",
+     "name": "面漆 珍珠白",
+     "kind": "aux",
+     "qty": 3.7,
+     "unit": "kg",
+     "scrap": 10,
+     "op": "面漆"
+    },
+    {
+     "id": "L956210F1",
+     "code": "FL-QQ",
+     "name": "清漆",
+     "kind": "aux",
+     "qty": 2.6,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "清漆"
+    },
+    {
+     "id": "LF561BA4A",
+     "code": "WG-FDJ-20T",
+     "name": "2.0T 发动机总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LB0722FA0",
+     "code": "WG-BSX-8AT",
+     "name": "8AT 变速箱总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF69EC577",
+     "code": "WG-QQ",
+     "name": "前桥总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L8628627D",
+     "code": "WG-HQ",
+     "name": "后桥总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L72B1BF4C",
+     "code": "WG-PQ",
+     "name": "排气系统",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L0C8E006C",
+     "code": "WG-YX",
+     "name": "燃油箱总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LA4C7C06C",
+     "code": "WG-YBT",
+     "name": "仪表板总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LECF78240",
+     "code": "WG-ZYQ",
+     "name": "前排座椅总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L8A61EB9E",
+     "code": "WG-ZYH",
+     "name": "后排座椅总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L60C5B5C0",
+     "code": "WG-DB",
+     "name": "顶棚总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LE5D9439C",
+     "code": "WG-XL",
+     "name": "整车线束",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDE2BAA43",
+     "code": "WG-BXG-Q",
+     "name": "前保险杠总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LAD92925A",
+     "code": "WG-BXG-H",
+     "name": "后保险杠总成",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L88D7AE26",
+     "code": "WG-QDD",
+     "name": "前大灯总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L2548A489",
+     "code": "WG-WD",
+     "name": "尾灯总成",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LDD82370D",
+     "code": "WG-BL-Q",
+     "name": "前挡风玻璃",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L371BE0E8",
+     "code": "WG-BL-H",
+     "name": "后挡风玻璃",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L1C5BCF91",
+     "code": "WG-LT",
+     "name": "轮胎",
+     "kind": "buy",
+     "spec": "235/60 R18",
+     "qty": 5,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LE1D741FE",
+     "code": "WG-LG",
+     "name": "铝合金轮毂",
+     "kind": "buy",
+     "spec": "18 寸",
+     "qty": 5,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L04489DDA",
+     "code": "WG-XDC",
+     "name": "蓄电池",
+     "kind": "buy",
+     "spec": "12 V 60 Ah",
+     "qty": 1,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "L464B59FA",
+     "code": "BZ-LS-M12",
+     "name": "轮毂螺栓",
+     "kind": "std",
+     "spec": "M12×1.5",
+     "qty": 20,
+     "unit": "件",
+     "op": "总装"
+    },
+    {
+     "id": "LF0BCD36E",
+     "code": "FL-FDY",
+     "name": "防冻液",
+     "kind": "aux",
+     "qty": 7.5,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L3BDF789D",
+     "code": "FL-ZDY",
+     "name": "制动液",
+     "kind": "aux",
+     "qty": 0.9,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L6E335000",
+     "code": "FL-JY",
+     "name": "发动机机油 0W-20",
+     "kind": "aux",
+     "qty": 4.5,
+     "unit": "L",
+     "op": "加注"
+    },
+    {
+     "id": "L2FEE8D2D",
+     "code": "FL-BLS",
+     "name": "玻璃水",
+     "kind": "aux",
+     "qty": 3.5,
+     "unit": "L",
+     "op": "加注"
+    }
+   ],
+   "note": "由 B 版复制",
+   "source": "手工",
+   "by": "技术部 唐工",
+   "created": "2026-11-20T10:48:03.84571+08:00",
+   "updated": "2026-11-20T10:48:03.84571+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECOE978F834",
+   "part": "YL-BIW-X7",
+   "name": "X7 白车身",
+   "from": "A",
+   "to": "B",
+   "bom": "B5E6C0B52",
+   "drawingFrom": "A",
+   "drawingTo": "B",
+   "changes": [
+    "图纸 A → B 版",
+    "高强钢板 HC340LA 用量 105 kg → 112 kg",
+    "车身结构胶 用量 6.5 kg → 7.2 kg"
+   ],
+   "why": "侧围加强，高强钢板加 7 kg，结构胶加到 7.2 kg",
+   "by": "总工 方正",
+   "at": "2026-11-19T10:48:03.845094+08:00"
+  },
+  {
+   "id": "ECO33F2CCE5",
+   "part": "YL-X7-20T",
+   "name": "X7 2.0T 整车",
+   "from": "A",
+   "to": "B",
+   "bom": "B3C8069F7",
+   "drawingFrom": "B",
+   "drawingTo": "C",
+   "changes": [
+    "图纸 B → C 版",
+    "面漆 珍珠白 用量 3.4 kg → 3.7 kg",
+    "去掉 中涂漆 2.5 kg"
+   ],
+   "why": "涂装线改水性免中涂工艺：取消中涂，面漆由 3.4 kg 加到 3.7 kg",
+   "by": "总工 方正",
+   "at": "2026-11-18T10:48:03.844444+08:00"
+  },
+  {
+   "id": "ECO2366453F",
+   "part": "YL-X7-20T",
+   "name": "X7 2.0T 整车",
+   "to": "A",
+   "bom": "B4FD52AB2",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，31 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 方正",
+   "at": "2026-10-20T10:48:03.84419+08:00"
+  },
+  {
+   "id": "ECO1A7BF2A2",
+   "part": "YL-BIW-X7",
+   "name": "X7 白车身",
+   "to": "A",
+   "bom": "BD22FE589",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，4 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 方正",
+   "at": "2026-10-19T10:48:03.844005+08:00"
+  }
+ ]
+}

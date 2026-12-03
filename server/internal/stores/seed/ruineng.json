@@ -1,0 +1,952 @@
+{
+ "categories": [
+  {
+   "key": "raw",
+   "label": "原材料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "buy",
+   "label": "外购件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "std",
+   "label": "标准件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "I40671DA2",
+   "cat": "aux",
+   "code": "FL-DRJ",
+   "name": "导热结构胶",
+   "attrs": {
+    "用在": "模组涂胶",
+    "规格": "双组分"
+   },
+   "unit": "kg",
+   "safety": 200,
+   "place": "辅料库 E4",
+   "low": false,
+   "stock": 560
+  },
+  {
+   "id": "I1F1BD430",
+   "cat": "aux",
+   "code": "FL-NMP",
+   "name": "NMP 溶剂",
+   "attrs": {
+    "用在": "匀浆、涂布",
+    "规格": "电池级"
+   },
+   "unit": "kg",
+   "safety": 8000,
+   "place": "辅料库 E3",
+   "low": false,
+   "stock": 30000
+  },
+  {
+   "id": "ID88D64C6",
+   "cat": "aux",
+   "code": "FL-PVDF",
+   "name": "PVDF 粘结剂",
+   "attrs": {
+    "用在": "匀浆"
+   },
+   "unit": "kg",
+   "safety": 200,
+   "place": "辅料库 E2",
+   "low": false,
+   "stock": 180
+  },
+  {
+   "id": "I7F6A3341",
+   "cat": "aux",
+   "code": "FL-SP",
+   "name": "导电炭黑 SP",
+   "attrs": {
+    "用在": "匀浆"
+   },
+   "unit": "kg",
+   "safety": 100,
+   "place": "辅料库 E1",
+   "low": false,
+   "stock": 480
+  },
+  {
+   "id": "I022F6543",
+   "cat": "buy",
+   "code": "WG-AK-280",
+   "name": "方形铝壳",
+   "attrs": {
+    "用在": "电芯",
+    "规格": "280Ah"
+   },
+   "unit": "件",
+   "safety": 8000,
+   "place": "外购件库 C1",
+   "low": false,
+   "stock": 21000
+  },
+  {
+   "id": "IBAA89B67",
+   "cat": "buy",
+   "code": "WG-CB-M",
+   "name": "模组侧板",
+   "attrs": {
+    "用在": "模组",
+    "规格": "铝合金"
+   },
+   "unit": "件",
+   "safety": 600,
+   "place": "外购件库 C6",
+   "low": false,
+   "stock": 1800
+  },
+  {
+   "id": "ID5B7F059",
+   "cat": "buy",
+   "code": "WG-DB-M",
+   "name": "模组端板",
+   "attrs": {
+    "用在": "模组",
+    "规格": "铝合金"
+   },
+   "unit": "件",
+   "safety": 600,
+   "place": "外购件库 C5",
+   "low": false,
+   "stock": 1800
+  },
+  {
+   "id": "I0476791F",
+   "cat": "buy",
+   "code": "WG-DG-280",
+   "name": "顶盖组件",
+   "attrs": {
+    "用在": "电芯",
+    "规格": "含极柱、防爆阀"
+   },
+   "unit": "件",
+   "safety": 8000,
+   "place": "外购件库 C2",
+   "low": false,
+   "stock": 21500
+  },
+  {
+   "id": "I27BF3B43",
+   "cat": "buy",
+   "code": "WG-FPC",
+   "name": "采集线束 FPC",
+   "attrs": {
+    "用在": "模组",
+    "规格": "16S"
+   },
+   "unit": "件",
+   "safety": 300,
+   "place": "外购件库 C8",
+   "low": false,
+   "stock": 900
+  },
+  {
+   "id": "I2045B8E3",
+   "cat": "buy",
+   "code": "WG-GD",
+   "name": "绝缘打包钢带",
+   "attrs": {
+    "用在": "模组"
+   },
+   "unit": "件",
+   "safety": 800,
+   "place": "外购件库 C7",
+   "low": false,
+   "stock": 2500
+  },
+  {
+   "id": "I2B81726A",
+   "cat": "buy",
+   "code": "WG-HLP",
+   "name": "铜铝复合汇流排",
+   "attrs": {
+    "用在": "模组"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "外购件库 C4",
+   "low": false,
+   "stock": 9000
+  },
+  {
+   "id": "I9F54D517",
+   "cat": "buy",
+   "code": "WG-JYB",
+   "name": "模组绝缘板",
+   "attrs": {
+    "用在": "模组"
+   },
+   "unit": "件",
+   "safety": 300,
+   "place": "外购件库 C9",
+   "low": false,
+   "stock": 1100
+  },
+  {
+   "id": "I1676801C",
+   "cat": "buy",
+   "code": "WG-LM-280",
+   "name": "蓝膜",
+   "attrs": {
+    "用在": "电芯",
+    "规格": "电芯绝缘膜"
+   },
+   "unit": "件",
+   "safety": 8000,
+   "place": "外购件库 C3",
+   "low": false,
+   "stock": 23000
+  },
+  {
+   "id": "ICC94AD0F",
+   "cat": "raw",
+   "code": "CL-AL12",
+   "name": "铝箔",
+   "attrs": {
+    "用在": "卷芯",
+    "规格": "12 μm"
+   },
+   "unit": "kg",
+   "safety": 900,
+   "place": "原料库 A4",
+   "low": false,
+   "stock": 2600
+  },
+  {
+   "id": "ID8AD85D0",
+   "cat": "raw",
+   "code": "CL-CU6",
+   "name": "铜箔",
+   "attrs": {
+    "用在": "卷芯",
+    "规格": "6 μm"
+   },
+   "unit": "kg",
+   "safety": 1500,
+   "place": "原料库 A3",
+   "low": false,
+   "stock": 4200
+  },
+  {
+   "id": "I05F37E31",
+   "cat": "raw",
+   "code": "CL-DJY",
+   "name": "电解液 LiPF6 体系",
+   "attrs": {
+    "用在": "注液"
+   },
+   "unit": "kg",
+   "safety": 2500,
+   "place": "原料库 A6",
+   "low": false,
+   "stock": 7600
+  },
+  {
+   "id": "I4AA2A885",
+   "cat": "raw",
+   "code": "CL-GM",
+   "name": "涂覆隔膜 PE",
+   "attrs": {
+    "用在": "卷芯",
+    "规格": "16 μm"
+   },
+   "unit": "m²",
+   "safety": 40000,
+   "place": "原料库 A5",
+   "low": false,
+   "stock": 180000
+  },
+  {
+   "id": "IBDD7A15B",
+   "cat": "raw",
+   "code": "CL-GRA",
+   "name": "人造石墨 负极材料",
+   "attrs": {
+    "用在": "卷芯",
+    "规格": "G-450"
+   },
+   "unit": "kg",
+   "safety": 5000,
+   "place": "原料库 A2",
+   "low": false,
+   "stock": 11500
+  },
+  {
+   "id": "I9F5C0C26",
+   "cat": "raw",
+   "code": "CL-LFP",
+   "name": "磷酸铁锂 正极材料",
+   "attrs": {
+    "用在": "卷芯",
+    "规格": "LFP-A2"
+   },
+   "unit": "kg",
+   "safety": 8000,
+   "place": "原料库 A1",
+   "low": false,
+   "stock": 26000
+  },
+  {
+   "id": "I1A89EA47",
+   "cat": "std",
+   "code": "BZ-M5x12",
+   "name": "组合螺钉 M5×12",
+   "attrs": {
+    "用在": "模组",
+    "规格": "GB/T 9074.4"
+   },
+   "unit": "件",
+   "safety": 6000,
+   "place": "标准件库 D1",
+   "low": false,
+   "stock": 30000
+  }
+ ],
+ "boms": [
+  {
+   "id": "B9EB31B33",
+   "part": "RN-JR-280",
+   "name": "280Ah 卷芯",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LEF32996D",
+     "code": "CL-LFP",
+     "name": "磷酸铁锂 正极材料",
+     "kind": "raw",
+     "qty": 1.98,
+     "unit": "kg",
+     "scrap": 2.5,
+     "op": "匀浆"
+    },
+    {
+     "id": "LC206A8BC",
+     "code": "CL-GRA",
+     "name": "人造石墨 负极材料",
+     "kind": "raw",
+     "qty": 1.02,
+     "unit": "kg",
+     "scrap": 2.5,
+     "op": "匀浆"
+    },
+    {
+     "id": "LF833D9E4",
+     "code": "FL-SP",
+     "name": "导电炭黑 SP",
+     "kind": "aux",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "匀浆"
+    },
+    {
+     "id": "L2267DFBA",
+     "code": "FL-PVDF",
+     "name": "PVDF 粘结剂",
+     "kind": "aux",
+     "qty": 0.055,
+     "unit": "kg",
+     "op": "匀浆"
+    },
+    {
+     "id": "LE736C9F1",
+     "code": "FL-NMP",
+     "name": "NMP 溶剂",
+     "kind": "aux",
+     "qty": 0.9,
+     "unit": "kg",
+     "scrap": 15,
+     "op": "涂布烘干"
+    },
+    {
+     "id": "LFBC13152",
+     "code": "CL-CU6",
+     "name": "铜箔",
+     "kind": "raw",
+     "spec": "6 μm",
+     "qty": 0.42,
+     "unit": "kg",
+     "scrap": 4,
+     "op": "涂布"
+    },
+    {
+     "id": "LD94C6564",
+     "code": "CL-AL12",
+     "name": "铝箔",
+     "kind": "raw",
+     "spec": "12 μm",
+     "qty": 0.24,
+     "unit": "kg",
+     "scrap": 4,
+     "op": "涂布"
+    },
+    {
+     "id": "L8B53D3CA",
+     "code": "CL-GM",
+     "name": "涂覆隔膜 PE",
+     "kind": "raw",
+     "spec": "16 μm",
+     "qty": 11.5,
+     "unit": "m²",
+     "scrap": 3,
+     "op": "卷绕"
+    }
+   ],
+   "note": "正极 LFP、负极石墨，卷绕后热压",
+   "source": "手工",
+   "by": "技术部 孙工",
+   "released": "2026-10-19T10:48:03.799418+08:00",
+   "releasedBy": "总工 马远",
+   "created": "2026-10-19T10:48:03.799418+08:00",
+   "updated": "2026-10-19T10:48:03.799418+08:00"
+  },
+  {
+   "id": "BFD8F0073",
+   "part": "RN-JR-280",
+   "name": "280Ah 卷芯",
+   "rev": "B",
+   "drawing": "A",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LEF32996D",
+     "code": "CL-LFP",
+     "name": "磷酸铁锂 正极材料",
+     "kind": "raw",
+     "qty": 1.98,
+     "unit": "kg",
+     "scrap": 2.5,
+     "op": "匀浆"
+    },
+    {
+     "id": "LC206A8BC",
+     "code": "CL-GRA",
+     "name": "人造石墨 负极材料",
+     "kind": "raw",
+     "qty": 1.06,
+     "unit": "kg",
+     "scrap": 2.5,
+     "op": "匀浆"
+    },
+    {
+     "id": "LF833D9E4",
+     "code": "FL-SP",
+     "name": "导电炭黑 SP",
+     "kind": "aux",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "匀浆"
+    },
+    {
+     "id": "L2267DFBA",
+     "code": "FL-PVDF",
+     "name": "PVDF 粘结剂",
+     "kind": "aux",
+     "qty": 0.055,
+     "unit": "kg",
+     "op": "匀浆"
+    },
+    {
+     "id": "LE736C9F1",
+     "code": "FL-NMP",
+     "name": "NMP 溶剂",
+     "kind": "aux",
+     "qty": 0.9,
+     "unit": "kg",
+     "scrap": 15,
+     "op": "涂布烘干"
+    },
+    {
+     "id": "LFBC13152",
+     "code": "CL-CU6",
+     "name": "铜箔",
+     "kind": "raw",
+     "spec": "6 μm",
+     "qty": 0.42,
+     "unit": "kg",
+     "scrap": 4,
+     "op": "涂布"
+    },
+    {
+     "id": "LD94C6564",
+     "code": "CL-AL12",
+     "name": "铝箔",
+     "kind": "raw",
+     "spec": "12 μm",
+     "qty": 0.24,
+     "unit": "kg",
+     "scrap": 4,
+     "op": "涂布"
+    },
+    {
+     "id": "L8B53D3CA",
+     "code": "CL-GM",
+     "name": "涂覆隔膜 PE",
+     "kind": "raw",
+     "spec": "16 μm",
+     "qty": 11.5,
+     "unit": "m²",
+     "scrap": 3,
+     "op": "卷绕"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "技术部 孙工",
+   "created": "2026-11-20T10:48:03.801724+08:00",
+   "updated": "2026-11-20T10:48:03.801724+08:00"
+  },
+  {
+   "id": "BC0466094",
+   "part": "RN-LFP280",
+   "name": "280Ah 方形磷酸铁锂电芯",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-20",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L613920B2",
+     "code": "RN-JR-280",
+     "name": "280Ah 卷芯",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "入壳"
+    },
+    {
+     "id": "L2AD9901D",
+     "code": "WG-AK-280",
+     "name": "方形铝壳",
+     "kind": "buy",
+     "spec": "280Ah",
+     "qty": 1,
+     "unit": "件",
+     "op": "入壳"
+    },
+    {
+     "id": "L329CE562",
+     "code": "WG-DG-280",
+     "name": "顶盖组件",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "激光焊"
+    },
+    {
+     "id": "L7E35597A",
+     "code": "WG-LM-280",
+     "name": "蓝膜",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包膜"
+    },
+    {
+     "id": "LB071B1CA",
+     "code": "CL-DJY",
+     "name": "电解液 LiPF6 体系",
+     "kind": "raw",
+     "qty": 0.93,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "注液"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 孙工",
+   "released": "2026-10-20T10:48:03.800155+08:00",
+   "releasedBy": "总工 马远",
+   "created": "2026-10-20T10:48:03.800155+08:00",
+   "updated": "2026-11-18T10:48:03.800708+08:00"
+  },
+  {
+   "id": "B71C7BD30",
+   "part": "RN-LFP280",
+   "name": "280Ah 方形磷酸铁锂电芯",
+   "rev": "B",
+   "drawing": "C",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L613920B2",
+     "code": "RN-JR-280",
+     "name": "280Ah 卷芯",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "入壳"
+    },
+    {
+     "id": "L2AD9901D",
+     "code": "WG-AK-280",
+     "name": "方形铝壳",
+     "kind": "buy",
+     "spec": "280Ah",
+     "qty": 1,
+     "unit": "件",
+     "op": "入壳"
+    },
+    {
+     "id": "L329CE562",
+     "code": "WG-DG-280",
+     "name": "顶盖组件",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "激光焊"
+    },
+    {
+     "id": "L7E35597A",
+     "code": "WG-LM-280",
+     "name": "蓝膜",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "包膜"
+    },
+    {
+     "id": "LB071B1CA",
+     "code": "CL-DJY",
+     "name": "电解液 LiPF6 体系",
+     "kind": "raw",
+     "qty": 0.9,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "注液"
+    }
+   ],
+   "note": "工艺 C 版：注液量下调",
+   "source": "手工",
+   "by": "技术部 孙工",
+   "released": "2026-11-18T10:48:03.800708+08:00",
+   "releasedBy": "总工 马远",
+   "created": "2026-11-18T10:48:03.800708+08:00",
+   "updated": "2026-11-18T10:48:03.800708+08:00"
+  },
+  {
+   "id": "B69C37B79",
+   "part": "RN-MOD-16S",
+   "name": "16 串电池模组",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-21",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L1FCE1BBC",
+     "code": "RN-LFP280",
+     "name": "280Ah 方形磷酸铁锂电芯",
+     "kind": "make",
+     "qty": 16,
+     "unit": "件",
+     "op": "模组堆叠"
+    },
+    {
+     "id": "L84CDC427",
+     "code": "WG-HLP",
+     "name": "铜铝复合汇流排",
+     "kind": "buy",
+     "qty": 17,
+     "unit": "件",
+     "op": "激光焊"
+    },
+    {
+     "id": "LA3DE9508",
+     "code": "WG-DB-M",
+     "name": "模组端板",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "模组堆叠"
+    },
+    {
+     "id": "LDA97188C",
+     "code": "WG-CB-M",
+     "name": "模组侧板",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "模组堆叠"
+    },
+    {
+     "id": "L884B13A8",
+     "code": "WG-GD",
+     "name": "绝缘打包钢带",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "捆扎"
+    },
+    {
+     "id": "LC8B9D75F",
+     "code": "WG-FPC",
+     "name": "采集线束 FPC",
+     "kind": "buy",
+     "spec": "16S",
+     "qty": 1,
+     "unit": "件",
+     "op": "装线束"
+    },
+    {
+     "id": "LAADC0562",
+     "code": "WG-JYB",
+     "name": "模组绝缘板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "装线束"
+    },
+    {
+     "id": "LF9DD2195",
+     "code": "FL-DRJ",
+     "name": "导热结构胶",
+     "kind": "aux",
+     "qty": 0.35,
+     "unit": "kg",
+     "scrap": 5,
+     "op": "涂胶"
+    },
+    {
+     "id": "L77C86638",
+     "code": "BZ-M5x12",
+     "name": "组合螺钉 M5×12",
+     "kind": "std",
+     "spec": "GB/T 9074.4",
+     "qty": 24,
+     "unit": "件",
+     "op": "紧固"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 孙工",
+   "released": "2026-10-21T10:48:03.800411+08:00",
+   "releasedBy": "总工 马远",
+   "created": "2026-10-21T10:48:03.800411+08:00",
+   "updated": "2026-11-19T10:48:03.801195+08:00"
+  },
+  {
+   "id": "BD8942C17",
+   "part": "RN-MOD-16S",
+   "name": "16 串电池模组",
+   "rev": "B",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-11-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L1FCE1BBC",
+     "code": "RN-LFP280",
+     "name": "280Ah 方形磷酸铁锂电芯",
+     "kind": "make",
+     "qty": 16,
+     "unit": "件",
+     "op": "模组堆叠"
+    },
+    {
+     "id": "L84CDC427",
+     "code": "WG-HLP",
+     "name": "铜铝复合汇流排",
+     "kind": "buy",
+     "qty": 17,
+     "unit": "件",
+     "op": "激光焊"
+    },
+    {
+     "id": "LA3DE9508",
+     "code": "WG-DB-M",
+     "name": "模组端板",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "模组堆叠"
+    },
+    {
+     "id": "LDA97188C",
+     "code": "WG-CB-M",
+     "name": "模组侧板",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "模组堆叠"
+    },
+    {
+     "id": "L884B13A8",
+     "code": "WG-GD",
+     "name": "绝缘打包钢带",
+     "kind": "buy",
+     "qty": 2,
+     "unit": "件",
+     "op": "捆扎"
+    },
+    {
+     "id": "LC8B9D75F",
+     "code": "WG-FPC",
+     "name": "采集线束 FPC",
+     "kind": "buy",
+     "spec": "16S",
+     "qty": 1,
+     "unit": "件",
+     "op": "装线束"
+    },
+    {
+     "id": "LAADC0562",
+     "code": "WG-JYB",
+     "name": "模组绝缘板",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "装线束"
+    },
+    {
+     "id": "LF9DD2195",
+     "code": "FL-DRJ",
+     "name": "导热结构胶",
+     "kind": "aux",
+     "qty": 0.42,
+     "unit": "kg",
+     "scrap": 5,
+     "op": "涂胶"
+    },
+    {
+     "id": "L77C86638",
+     "code": "BZ-M5x12",
+     "name": "组合螺钉 M5×12",
+     "kind": "std",
+     "spec": "GB/T 9074.4",
+     "qty": 24,
+     "unit": "件",
+     "op": "紧固"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "技术部 孙工",
+   "released": "2026-11-19T10:48:03.801195+08:00",
+   "releasedBy": "总工 马远",
+   "created": "2026-11-19T10:48:03.801195+08:00",
+   "updated": "2026-11-19T10:48:03.801195+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECO6B572763",
+   "part": "RN-MOD-16S",
+   "name": "16 串电池模组",
+   "from": "A",
+   "to": "B",
+   "bom": "BD8942C17",
+   "drawingFrom": "B",
+   "drawingTo": "B",
+   "changes": [
+    "导热结构胶 用量 0.35 kg → 0.42 kg"
+   ],
+   "why": "导热胶涂胶线型改为双线，单只模组用胶增加",
+   "by": "总工 马远",
+   "at": "2026-11-19T10:48:03.801195+08:00"
+  },
+  {
+   "id": "ECOF1C781CA",
+   "part": "RN-LFP280",
+   "name": "280Ah 方形磷酸铁锂电芯",
+   "from": "A",
+   "to": "B",
+   "bom": "B71C7BD30",
+   "drawingFrom": "B",
+   "drawingTo": "C",
+   "changes": [
+    "图纸 B → C 版",
+    "电解液 LiPF6 体系 用量 0.93 kg → 0.9 kg"
+   ],
+   "why": "注液工艺优化，电解液由 0.93 kg 减到 0.90 kg",
+   "by": "总工 马远",
+   "at": "2026-11-18T10:48:03.800708+08:00"
+  },
+  {
+   "id": "ECOB0E268E5",
+   "part": "RN-MOD-16S",
+   "name": "16 串电池模组",
+   "to": "A",
+   "bom": "B69C37B79",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 马远",
+   "at": "2026-10-21T10:48:03.800411+08:00"
+  },
+  {
+   "id": "ECO7AC88F88",
+   "part": "RN-LFP280",
+   "name": "280Ah 方形磷酸铁锂电芯",
+   "to": "A",
+   "bom": "BC0466094",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 马远",
+   "at": "2026-10-20T10:48:03.800155+08:00"
+  },
+  {
+   "id": "ECOCDFBCB9C",
+   "part": "RN-JR-280",
+   "name": "280Ah 卷芯",
+   "to": "A",
+   "bom": "B9EB31B33",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，8 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 马远",
+   "at": "2026-10-19T10:48:03.799418+08:00"
+  }
+ ]
+}

@@ -49,16 +49,14 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
   /** who it is for, filled in (a system's name) */
   holder?: string;
   /** the role picked at first */
-  as?: Exclude<api.Role, 'visitor'>;
+  as?: Exclude<api.Role, 'visitor' | 'reporter'>;
   /** what to do with it, under the token once issued */
   note?: React.ReactNode;
 }) {
   const { ov } = useConsole();
   const [name, setName] = useState('');
-  const [role, setRole] = useState<Exclude<api.Role, 'visitor'>>(as);
+  const [role, setRole] = useState<Exclude<api.Role, 'visitor' | 'reporter'>>(as);
   const [all, setAll] = useState(ov.single);
-  // table reports are for shops and sites where guests sit, not for a plant
-  const seated = useMemo(() => ov.companies.some((c) => c.plants.some((p) => p.site !== 'hall')), [ov]);
   const [picked, setPicked] = useState<string[]>(company ? [company] : []);
   const [expires, setExpires] = useState('');
   const [busy, setBusy] = useState(false);
@@ -100,7 +98,7 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
               <div className="grid gap-1.5">
                 <span className="text-[13px] font-bold">角色</span>
                 <RadioGroup value={role} onValueChange={(v) => setRole(v as typeof role)} className="grid gap-2">
-                  {(['member', 'operator', 'admin', 'erp', 'reporter'] as const).filter((r) => r !== 'reporter' || seated).map((r) => (
+                  {(['member', 'operator', 'admin', 'erp'] as const).map((r) => (
                     <Label key={r} htmlFor={`role-${r}`} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border p-3 font-normal transition-colors', role === r && 'border-primary bg-brand-soft/50')}>
                       <RadioGroupItem id={`role-${r}`} value={r} className="mt-0.5" />
                       <span className="grid gap-0.5"><b className="text-[13.5px]">{api.ROLE_LABEL[r]}</b><small className="text-[12px] text-muted-foreground">{api.ROLE_NOTE[r]}</small></span>

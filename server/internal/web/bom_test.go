@@ -52,7 +52,7 @@ func TestBOMAPI(t *testing.T) {
 	}
 	t.Cleanup(func() { sto.Close() })
 	sto.Categories = func(string) []stores.Category {
-		return []stores.Category{{Key: "bar", Label: "棒料", Kind: stores.Bar, Unit: "t", Fields: []string{"牌号", "规格"}}, {Key: "part", Label: "标准件", Kind: stores.Part, Unit: "件"}}
+		return []stores.Category{{Key: "bar", Label: "棒料", Kind: stores.Part, Unit: "t", Fields: []string{"牌号", "规格"}}, {Key: "part", Label: "标准件", Kind: stores.Part, Unit: "件"}}
 	}
 
 	admin, adk := auth.NewToken("厂长", auth.Admin, nil, "")
@@ -146,7 +146,7 @@ func TestBOMAPI(t *testing.T) {
 	_, b = do(op, "POST", "/api/stores/jianghe/items", stores.Item{Cat: "bar", Code: "GB-42CrMo-80", Name: "42CrMo 圆钢 φ80", Attrs: map[string]string{"牌号": "42CrMo", "规格": "φ80"}})
 	var bar stores.Item
 	json.Unmarshal(b, &bar)
-	do(op, "POST", "/api/stores/jianghe/moves", stores.MoveInput{Item: bar.ID, Kind: stores.In, Qty: 3, Heat: "26A1", Mill: "华东特钢"})
+	do(op, "POST", "/api/stores/jianghe/moves", stores.MoveInput{Item: bar.ID, Kind: stores.In, Qty: 3, Lot: "26A1", Supplier: "华东特钢"})
 	_, b = do(op, "POST", "/api/stores/jianghe/items", stores.Item{Cat: "part", Code: "BZ-PLUG-M10", Name: "油道螺塞"})
 	var plug stores.Item
 	json.Unmarshal(b, &plug)

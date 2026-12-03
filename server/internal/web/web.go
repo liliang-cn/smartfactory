@@ -34,12 +34,12 @@ import (
 	"smartfactory/internal/knowledge"
 	"smartfactory/internal/models"
 	"smartfactory/internal/mqttauth"
+	"smartfactory/internal/objects"
 	"smartfactory/internal/ops"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/series"
 	"smartfactory/internal/sfconv"
 	"smartfactory/internal/stores"
-	"smartfactory/internal/tables"
 	"smartfactory/internal/tags"
 	"smartfactory/internal/templates"
 )
@@ -98,10 +98,10 @@ type Server struct {
 	// only the program's own are served).
 	Models *models.Catalog
 	used   usedModels
-	// Tables are the restaurants' tables as reported and simulated (nil without data).
-	Tables *tables.Service
 	// Stores are the companies' stores, dies and new parts (nil without data).
 	Stores *stores.Service
+	// Objects are the kinds of thing each company defines, and their records (nil without data).
+	Objects *objects.Service
 	// Plans are the companies' production plans (nil without data).
 	Plans *plan.Service
 	// Health is the server's own vitals (nil: the 运行状况 page says it is off); Model names the
@@ -192,8 +192,8 @@ func (s *Server) Handler() http.Handler {
 	s.guardRoutes(mux)
 	s.deviceRoutes(mux)
 	s.checkRoutes(mux)
-	s.tableRoutes(mux)
 	s.storeRoutes(mux)
+	s.objectRoutes(mux)
 	s.planRoutes(mux)
 	s.valueRoutes(mux)
 	s.anomalyRoutes(mux)
@@ -215,7 +215,7 @@ func (s *Server) requireToken(next http.Handler) http.Handler {
 	verify := func(_ context.Context, token string, _ *http.Request) (*mcpauth.TokenInfo, error) {
 		w, ok := s.Keys.Lookup(token)
 		if !ok || w.Role.Narrow() {
-			// an ERP token is for the order API alone, a reporter's for table reports
+			// an ERP token is for the order API alone
 			return nil, mcpauth.ErrInvalidToken
 		}
 		return &mcpauth.TokenInfo{UserID: w.Key, Extra: map[string]any{"who": w}}, nil
@@ -600,16 +600,13 @@ func (s *Server) static() http.Handler {
 				return
 			}
 			r = r.Clone(r.Context())
-			// the console is its own page, and so are the phone pages for filling forms in and for the tables
+			// the console is its own page, and so is the phone page for filling forms in
 			if p == "admin" || strings.HasPrefix(p, "admin/") {
 				r.URL.Path = "/admin.html"
 				p = "admin.html"
 			} else if p == "check" {
 				r.URL.Path = "/check.html"
 				p = "check.html"
-			} else if p == "waiter" {
-				r.URL.Path = "/waiter.html"
-				p = "waiter.html"
 			} else {
 				r.URL.Path = "/"
 				p = "index.html"

@@ -222,7 +222,9 @@ func TestOntologyHTTPAndMCP(t *testing.T) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	if !slices.ContainsFunc(st.Alarms, func(a string) bool { return strings.HasPrefix(a, "FZ-101 温度 ") && strings.HasSuffix(a, "冷藏要求不高于 4 ℃") }) {
+	if !slices.ContainsFunc(st.Alarms, func(a string) bool {
+		return strings.HasPrefix(a, "FZ-101 温度 ") && strings.HasSuffix(a, "冷藏要求不高于 4 ℃")
+	}) {
 		t.Fatalf("the alarm on the freezer: %v", st.Alarms)
 	}
 	json.Unmarshal(get("/api/knowledge/chuan/ontology", "Ontology"), &o)

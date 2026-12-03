@@ -257,8 +257,8 @@ func eventItems(m *Model, ev events, now time.Time) []item {
 		it := item{id: id, title: name, text: text, meta: map[string]string{"kind": kind, "station": st.name, "at": fmt.Sprint(at.UnixMilli())}}
 		raw, _ := json.Marshal(detail)
 		it.ents = append(it.ents, cortexdb.ToolEntityInput{Name: name, Type: kind, Description: desc, ChunkIDs: []string{chunkID(id)}, Metadata: map[string]string{"detail": string(raw)}})
-		// the station is named by the relation only (see above)
-		it.ents = append(it.ents, cortexdb.ToolEntityInput{Name: st.name, Type: TStation, Description: st.desc})
+		// the station is named by the relation only (see above), and not declared: a declared entity
+		// is linked to every chunk naming it; the process passages hold its node
 		it.rel(name, eventRelation[kind], st.name)
 		out = append(out, it)
 	}

@@ -99,7 +99,7 @@ func (k *Keyring) Attach(s *Store) error {
 }
 
 func issuedKey(id, name, role, companies, sum, expires string) (key, error) {
-	r, err := ParseRole(role)
+	r, err := storedRole(role)
 	if err != nil {
 		return key{}, err
 	}
@@ -298,7 +298,7 @@ func (k *Keyring) Accounts(by Who) ([]Account, error) {
 		if err := rows.Scan(&a.Key, &a.Name, &role, &companies, &a.Expires, &created, &a.CreatedBy, &revoked, &a.RevokedBy, &usedAt); err != nil {
 			return nil, err
 		}
-		a.Role, _ = ParseRole(role)
+		a.Role, _ = storedRole(role)
 		a.Companies = []string{}
 		var cover []string
 		if companies != "" {

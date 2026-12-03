@@ -307,57 +307,6 @@ func TestKitchenDeliversToShops(t *testing.T) {
 	}
 }
 
-// A table a camera or the POS reports on follows the reports; the simulation seats nobody there.
-func TestReportedTable(t *testing.T) {
-	e := offline(t, "qianyu")
-	at(t, e, "qianyu", saturday.Add(15*time.Hour))
-	since := saturday.Add(15 * time.Hour).UnixMilli()
-	if v, _ := e.call("reportTable", "qianyu", "chunxi", "A03", "occupied", 5.0, float64(since), "cam-1"); !v.ToBoolean() {
-		t.Fatal("report refused")
-	}
-	if v, _ := e.call("reportTable", "qianyu", "chunxi", "Z99", "occupied", 2.0, float64(since), "cam-1"); v.ToBoolean() {
-		t.Error("a report for a table the shop does not have was taken")
-	}
-	run(t, e, "qianyu", 20*time.Minute, 1)
-	s := snapOf(t, e, "qianyu")["chunxi"]
-	for _, p := range s.Places {
-		if p.ID == "A03" && (p.State != "occupied" || p.People != 5 || p.Source != "cam-1") {
-			t.Errorf("A03 after the report: %+v", p)
-		}
-	}
-	// an older report does not move it back; a newer one does
-	e.call("reportTable", "qianyu", "chunxi", "A03", "free", 0.0, float64(since-60_000), "cam-1")
-	e.call("reportTable", "qianyu", "chunxi", "B01", "free", 0.0, float64(since+60_000), "pos")
-	run(t, e, "qianyu", time.Minute, 1)
-	var list []Table
-	v, _ := e.call("tables", "qianyu")
-	json.Unmarshal([]byte(v.String()), &list)
-	reported := 0
-	for _, x := range list {
-		if x.Reported {
-			reported++
-		}
-		if x.ID == "A03" && x.Plant == "chunxi" && x.State != "occupied" {
-			t.Errorf("a late report moved A03 to %s", x.State)
-		}
-	}
-	if reported != 2 {
-		t.Errorf("%d tables reported, want A03 and B01", reported)
-	}
-	if f := snapOf(t, e, "qianyu")["chunxi"].Figures; len(f) == 0 {
-		t.Fatal("no figures")
-	}
-	// the simulated sessions stay with the tables nobody reports
-	var sessions []SimSession
-	v, _ = e.call("tableSessions", "qianyu")
-	json.Unmarshal([]byte(v.String()), &sessions)
-	for _, x := range sessions {
-		if x.Plant == "chunxi" && x.Table == "B01" && x.Start > since+60_000 {
-			t.Errorf("the simulation seated guests at B01 after it was reported free: %+v", x)
-		}
-	}
-}
-
 // What a restart must not lose: the queue, who sits where, the kitchen's store and the vans on the road.
 func TestVenueSaveRestore(t *testing.T) {
 	e := offline(t, "qianyu")

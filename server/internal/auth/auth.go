@@ -8,8 +8,8 @@
 //	admin     + scenes, documents, assistants themselves
 //
 // erp is not on that ladder: a business system's token that sends, reads and withdraws
-// production orders for its companies, and is a visitor everywhere else. reporter is the same
-// for the tables of a restaurant: a camera box, a POS, a table sensor reports which are taken.
+// production orders for its companies, and is a visitor everywhere else. reporter is retired: a
+// token issued with it before still reads, and may do nothing a visitor may not.
 package auth
 
 import (
@@ -41,7 +41,7 @@ const (
 	Admin
 	// ERP may use the order API of its companies and nothing else.
 	ERP
-	// Reporter may report the tables (and dining sessions) of its companies and nothing else.
+	// Reporter is retired (it reported a restaurant's tables); no new token carries it.
 	Reporter
 )
 
@@ -55,15 +55,24 @@ func (r Role) Label() string { return roleLabels[r] }
 
 func (r Role) MarshalJSON() ([]byte, error) { return json.Marshal(r.String()) }
 
-// ParseRole reads a role a token or account can carry: member, inspector, operator, admin, erp
-// or reporter.
+// ParseRole reads a role a new token or account can carry: member, inspector, operator, admin or
+// erp.
 func ParseRole(s string) (Role, error) {
+	r, err := storedRole(s)
+	if err != nil || r == Reporter {
+		return Visitor, fmt.Errorf("role %q: use member, inspector, operator, admin or erp", s)
+	}
+	return r, nil
+}
+
+// storedRole reads a role as it was stored, retired ones included.
+func storedRole(s string) (Role, error) {
 	for i, n := range roleNames {
 		if n == s && i > 0 {
 			return Role(i), nil
 		}
 	}
-	return Visitor, fmt.Errorf("role %q: use member, inspector, operator, admin, erp or reporter", s)
+	return Visitor, fmt.Errorf("role %q: use member, inspector, operator, admin or erp", s)
 }
 
 // Rank is where the role stands on the visitor–admin ladder: an ERP or reporter token stands
@@ -116,16 +125,7 @@ func (w Who) Orders(company string, write bool) bool {
 	return w.Can(company, Member)
 }
 
-// Reports reports whether the caller may report company's tables and dining sessions: a
-// reporter token of the company, operators and above.
-func (w Who) Reports(company string) bool {
-	if w.Role == Reporter {
-		return w.In(company)
-	}
-	return w.Can(company, Operator)
-}
-
-// Narrow reports whether the token is for one API alone (ERP orders, table reports).
+// Narrow reports whether the token is for one API alone (ERP orders), or for none (a retired role).
 func (r Role) Narrow() bool { return r == ERP || r == Reporter }
 
 // RoleIn is the caller's role on company: their own where the token covers it, a visitor's
@@ -169,7 +169,7 @@ func NewKeyring(legacy string, keys []config.Key) (*Keyring, error) {
 		if name == "" {
 			return nil, fmt.Errorf("tokens: a token without a name")
 		}
-		role, err := ParseRole(c.Role)
+		role, err := storedRole(c.Role)
 		if err != nil {
 			return nil, fmt.Errorf("token %q: %w", name, err)
 		}

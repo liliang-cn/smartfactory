@@ -1,0 +1,1219 @@
+{
+ "categories": [
+  {
+   "key": "raw",
+   "label": "食材",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "pack",
+   "label": "包材",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "调料辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "ID000E936",
+   "cat": "aux",
+   "code": "FL-JY",
+   "name": "椒盐粉",
+   "attrs": {
+    "用在": "藕片串"
+   },
+   "unit": "kg",
+   "safety": 15,
+   "place": "干货库 D2",
+   "low": false,
+   "stock": 60
+  },
+  {
+   "id": "ID0F8DB6E",
+   "cat": "aux",
+   "code": "FL-LJ",
+   "name": "料酒",
+   "attrs": {
+    "用在": "虾滑"
+   },
+   "unit": "kg",
+   "safety": 20,
+   "place": "干货库 D3",
+   "low": false,
+   "stock": 75
+  },
+  {
+   "id": "I6CCFB4FA",
+   "cat": "aux",
+   "code": "FL-YL",
+   "name": "麻辣腌料",
+   "attrs": {
+    "用在": "麻辣牛肉串",
+    "规格": "自配"
+   },
+   "unit": "kg",
+   "safety": 80,
+   "place": "干货库 D1",
+   "low": false,
+   "stock": 260
+  },
+  {
+   "id": "IA2C8915B",
+   "cat": "pack",
+   "code": "BC-HE",
+   "name": "虾滑保鲜盒",
+   "attrs": {
+    "用在": "虾滑",
+    "规格": "250 g"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "包材库 P4",
+   "low": false,
+   "stock": 7800
+  },
+  {
+   "id": "I76B120A8",
+   "cat": "pack",
+   "code": "BC-MM",
+   "name": "盒盖膜",
+   "attrs": {
+    "用在": "虾滑"
+   },
+   "unit": "件",
+   "safety": 3000,
+   "place": "包材库 P5",
+   "low": false,
+   "stock": 8000
+  },
+  {
+   "id": "IA821AF25",
+   "cat": "pack",
+   "code": "BC-ZKD",
+   "name": "真空袋",
+   "attrs": {
+    "用在": "串",
+    "规格": "20×30"
+   },
+   "unit": "件",
+   "safety": 4000,
+   "place": "包材库 P2",
+   "low": false,
+   "stock": 12000
+  },
+  {
+   "id": "I9DE78E89",
+   "cat": "pack",
+   "code": "BC-ZKD-L",
+   "name": "锅底真空袋",
+   "attrs": {
+    "用在": "牛油锅底",
+    "规格": "25×40"
+   },
+   "unit": "件",
+   "safety": 2000,
+   "place": "包材库 P3",
+   "low": false,
+   "stock": 6200
+  },
+  {
+   "id": "I43B0AB2A",
+   "cat": "pack",
+   "code": "BC-ZQ",
+   "name": "竹签",
+   "attrs": {
+    "用在": "串",
+    "规格": "20 cm"
+   },
+   "unit": "件",
+   "safety": 8000,
+   "place": "包材库 P1",
+   "low": false,
+   "stock": 26000
+  },
+  {
+   "id": "I0421CA69",
+   "cat": "raw",
+   "code": "SC-BJ",
+   "name": "八角",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 20,
+   "place": "干货库 B7",
+   "low": false,
+   "stock": 70
+  },
+  {
+   "id": "I79E26CFE",
+   "cat": "raw",
+   "code": "SC-BK",
+   "name": "白蔻",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 5,
+   "place": "干货库 B14",
+   "low": false,
+   "stock": 18
+  },
+  {
+   "id": "IEC088AAC",
+   "cat": "raw",
+   "code": "SC-BT",
+   "name": "冰糖",
+   "attrs": {
+    "用在": "牛油锅底"
+   },
+   "unit": "kg",
+   "safety": 50,
+   "place": "干货库 B4",
+   "low": false,
+   "stock": 180
+  },
+  {
+   "id": "I35FD53C5",
+   "cat": "raw",
+   "code": "SC-CG",
+   "name": "草果",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 10,
+   "place": "干货库 B10",
+   "low": false,
+   "stock": 40
+  },
+  {
+   "id": "ID697142E",
+   "cat": "raw",
+   "code": "SC-DB",
+   "name": "郫县豆瓣",
+   "attrs": {
+    "用在": "牛油锅底",
+    "规格": "三年陈"
+   },
+   "unit": "kg",
+   "safety": 150,
+   "place": "干货库 B3",
+   "low": false,
+   "stock": 520
+  },
+  {
+   "id": "I6B9C821A",
+   "cat": "raw",
+   "code": "SC-DF",
+   "name": "木薯淀粉",
+   "attrs": {
+    "用在": "虾滑"
+   },
+   "unit": "kg",
+   "safety": 30,
+   "place": "干货库 B5",
+   "low": false,
+   "stock": 110
+  },
+  {
+   "id": "IABB2B310",
+   "cat": "raw",
+   "code": "SC-DQ",
+   "name": "蛋清液",
+   "attrs": {
+    "用在": "虾滑",
+    "规格": "巴氏杀菌"
+   },
+   "unit": "kg",
+   "safety": 40,
+   "place": "冷藏库 C5",
+   "low": false,
+   "stock": 130
+  },
+  {
+   "id": "I2EB27BF1",
+   "cat": "raw",
+   "code": "SC-DX",
+   "name": "丁香",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 3,
+   "place": "干货库 B12",
+   "low": false,
+   "stock": 12
+  },
+  {
+   "id": "I8C403D69",
+   "cat": "raw",
+   "code": "SC-GG",
+   "name": "桂皮",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 15,
+   "place": "干货库 B8",
+   "low": false,
+   "stock": 55
+  },
+  {
+   "id": "I971B040E",
+   "cat": "raw",
+   "code": "SC-GLJ",
+   "name": "二荆条干辣椒",
+   "attrs": {
+    "用在": "牛油锅底"
+   },
+   "unit": "kg",
+   "safety": 100,
+   "place": "干货库 B1",
+   "low": false,
+   "stock": 420
+  },
+  {
+   "id": "I297B3AEF",
+   "cat": "raw",
+   "code": "SC-HJ",
+   "name": "汉源花椒",
+   "attrs": {
+    "用在": "牛油锅底"
+   },
+   "unit": "kg",
+   "safety": 40,
+   "place": "干货库 B2",
+   "low": false,
+   "stock": 150
+  },
+  {
+   "id": "I1FAFF116",
+   "cat": "raw",
+   "code": "SC-JIANG",
+   "name": "老姜",
+   "attrs": {
+    "用在": "牛油锅底"
+   },
+   "unit": "kg",
+   "safety": 60,
+   "place": "冷藏库 C1",
+   "low": false,
+   "stock": 220
+  },
+  {
+   "id": "I5096151A",
+   "cat": "raw",
+   "code": "SC-LO",
+   "name": "莲藕",
+   "attrs": {
+    "用在": "藕片串",
+    "规格": "九孔藕"
+   },
+   "unit": "kg",
+   "safety": 150,
+   "place": "冷藏库 C4",
+   "low": false,
+   "stock": 480
+  },
+  {
+   "id": "I2F58E196",
+   "cat": "raw",
+   "code": "SC-NR",
+   "name": "牛里脊",
+   "attrs": {
+    "用在": "麻辣牛肉串",
+    "规格": "冷鲜"
+   },
+   "unit": "kg",
+   "safety": 200,
+   "place": "冷藏库 C3",
+   "low": false,
+   "stock": 160
+  },
+  {
+   "id": "I0A9004D8",
+   "cat": "raw",
+   "code": "SC-NY",
+   "name": "精炼牛油",
+   "attrs": {
+    "用在": "牛油锅底",
+    "规格": "块状 10 kg/箱"
+   },
+   "unit": "kg",
+   "safety": 300,
+   "place": "冷冻库 A1",
+   "low": false,
+   "stock": 1100
+  },
+  {
+   "id": "I858186A7",
+   "cat": "raw",
+   "code": "SC-SN",
+   "name": "山奈",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 5,
+   "place": "干货库 B15",
+   "low": false,
+   "stock": 20
+  },
+  {
+   "id": "I63DF5600",
+   "cat": "raw",
+   "code": "SC-SR",
+   "name": "砂仁",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 5,
+   "place": "干货库 B13",
+   "low": false,
+   "stock": 18
+  },
+  {
+   "id": "I5F776D12",
+   "cat": "raw",
+   "code": "SC-SUAN",
+   "name": "大蒜",
+   "attrs": {
+    "用在": "牛油锅底"
+   },
+   "unit": "kg",
+   "safety": 60,
+   "place": "冷藏库 C2",
+   "low": false,
+   "stock": 210
+  },
+  {
+   "id": "I1F28BBB7",
+   "cat": "raw",
+   "code": "SC-XH",
+   "name": "小茴香",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 8,
+   "place": "干货库 B11",
+   "low": false,
+   "stock": 30
+  },
+  {
+   "id": "IF87E0352",
+   "cat": "raw",
+   "code": "SC-XR",
+   "name": "虾仁",
+   "attrs": {
+    "用在": "虾滑",
+    "规格": "冷冻 41–50 头"
+   },
+   "unit": "kg",
+   "safety": 100,
+   "place": "冷冻库 A2",
+   "low": false,
+   "stock": 260
+  },
+  {
+   "id": "I21D23FE2",
+   "cat": "raw",
+   "code": "SC-XY",
+   "name": "香叶",
+   "attrs": {
+    "用在": "火锅香料包"
+   },
+   "unit": "kg",
+   "safety": 5,
+   "place": "干货库 B9",
+   "low": false,
+   "stock": 22
+  },
+  {
+   "id": "ICCEFBDA1",
+   "cat": "raw",
+   "code": "SC-YAN",
+   "name": "食盐",
+   "attrs": {
+    "用在": "虾滑"
+   },
+   "unit": "kg",
+   "safety": 20,
+   "place": "干货库 B6",
+   "low": false,
+   "stock": 90
+  }
+ ],
+ "boms": [
+  {
+   "id": "BA8C4CE64",
+   "part": "CC-NR-10",
+   "name": "麻辣牛肉串（10 签/份）",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-21",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L2A1487B4",
+     "code": "SC-NR",
+     "name": "牛里脊",
+     "kind": "raw",
+     "qty": 0.42,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "改刀"
+    },
+    {
+     "id": "L4304B8CB",
+     "code": "FL-YL",
+     "name": "麻辣腌料",
+     "kind": "aux",
+     "qty": 0.05,
+     "unit": "kg",
+     "op": "腌制"
+    },
+    {
+     "id": "L788B29B9",
+     "code": "BC-ZQ",
+     "name": "竹签",
+     "kind": "buy",
+     "spec": "20 cm",
+     "qty": 10,
+     "unit": "件",
+     "scrap": 2,
+     "op": "穿串"
+    },
+    {
+     "id": "L6628F0BE",
+     "code": "BC-ZKD",
+     "name": "真空袋",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "真空包装"
+    }
+   ],
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-10-21T10:48:03.775717+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-10-21T10:48:03.775717+08:00",
+   "updated": "2026-10-21T10:48:03.775717+08:00"
+  },
+  {
+   "id": "B87DA04DF",
+   "part": "CC-OP-10",
+   "name": "藕片串（10 签/份）",
+   "rev": "A",
+   "drawing": "A",
+   "status": "停用",
+   "effective": "2026-10-22",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L61A9FF2A",
+     "code": "SC-LO",
+     "name": "莲藕",
+     "kind": "raw",
+     "qty": 0.55,
+     "unit": "kg",
+     "scrap": 18,
+     "op": "去皮切片"
+    },
+    {
+     "id": "L4B67A469",
+     "code": "FL-JY",
+     "name": "椒盐粉",
+     "kind": "aux",
+     "qty": 0.01,
+     "unit": "kg",
+     "op": "调味"
+    },
+    {
+     "id": "L9235E797",
+     "code": "BC-ZQ",
+     "name": "竹签",
+     "kind": "buy",
+     "spec": "20 cm",
+     "qty": 10,
+     "unit": "件",
+     "scrap": 2,
+     "op": "穿串"
+    },
+    {
+     "id": "LB2102382",
+     "code": "BC-ZKD",
+     "name": "真空袋",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "真空包装"
+    }
+   ],
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-10-22T10:48:03.775961+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-10-22T10:48:03.775961+08:00",
+   "updated": "2026-11-18T10:48:03.776491+08:00"
+  },
+  {
+   "id": "BA646C118",
+   "part": "CC-OP-10",
+   "name": "藕片串（10 签/份）",
+   "rev": "B",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L61A9FF2A",
+     "code": "SC-LO",
+     "name": "莲藕",
+     "kind": "raw",
+     "qty": 0.55,
+     "unit": "kg",
+     "scrap": 14,
+     "op": "去皮切片"
+    },
+    {
+     "id": "L4B67A469",
+     "code": "FL-JY",
+     "name": "椒盐粉",
+     "kind": "aux",
+     "qty": 0.01,
+     "unit": "kg",
+     "op": "调味"
+    },
+    {
+     "id": "L9235E797",
+     "code": "BC-ZQ",
+     "name": "竹签",
+     "kind": "buy",
+     "spec": "20 cm",
+     "qty": 10,
+     "unit": "件",
+     "scrap": 2,
+     "op": "穿串"
+    },
+    {
+     "id": "LB2102382",
+     "code": "BC-ZKD",
+     "name": "真空袋",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "真空包装"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-11-18T10:48:03.776491+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-11-18T10:48:03.776491+08:00",
+   "updated": "2026-11-18T10:48:03.776491+08:00"
+  },
+  {
+   "id": "BD0A878BE",
+   "part": "GD-NY-1500",
+   "name": "牛油锅底（1.5 kg/块）",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-20",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L8E17B3EC",
+     "code": "SC-NY",
+     "name": "精炼牛油",
+     "kind": "raw",
+     "qty": 0.95,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "炒制"
+    },
+    {
+     "id": "L15983042",
+     "code": "SC-GLJ",
+     "name": "二荆条干辣椒",
+     "kind": "raw",
+     "qty": 0.12,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "炒制"
+    },
+    {
+     "id": "L9C61BD45",
+     "code": "SC-HJ",
+     "name": "汉源花椒",
+     "kind": "raw",
+     "qty": 0.04,
+     "unit": "kg",
+     "op": "炒制"
+    },
+    {
+     "id": "L9575AF2F",
+     "code": "SC-DB",
+     "name": "郫县豆瓣",
+     "kind": "raw",
+     "qty": 0.2,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "炒制"
+    },
+    {
+     "id": "L3B58A84F",
+     "code": "SC-JIANG",
+     "name": "老姜",
+     "kind": "raw",
+     "qty": 0.06,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "炒制"
+    },
+    {
+     "id": "L883D1A87",
+     "code": "SC-SUAN",
+     "name": "大蒜",
+     "kind": "raw",
+     "qty": 0.05,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "炒制"
+    },
+    {
+     "id": "LDCAD3C2C",
+     "code": "SC-BT",
+     "name": "冰糖",
+     "kind": "raw",
+     "qty": 0.03,
+     "unit": "kg",
+     "op": "炒制"
+    },
+    {
+     "id": "LD6D09E40",
+     "code": "GD-XLB-01",
+     "name": "火锅香料包",
+     "kind": "make",
+     "qty": 0.02,
+     "unit": "kg",
+     "op": "炒制"
+    },
+    {
+     "id": "L6935F5CE",
+     "code": "BC-ZKD-L",
+     "name": "锅底真空袋",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "真空包装"
+    }
+   ],
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-10-20T10:48:03.775469+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-10-20T10:48:03.775469+08:00",
+   "updated": "2026-11-19T10:48:03.777+08:00"
+  },
+  {
+   "id": "BE2AEF6FB",
+   "part": "GD-NY-1500",
+   "name": "牛油锅底（1.5 kg/块）",
+   "rev": "B",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-11-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L8E17B3EC",
+     "code": "SC-NY",
+     "name": "精炼牛油",
+     "kind": "raw",
+     "qty": 0.95,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "炒制"
+    },
+    {
+     "id": "L15983042",
+     "code": "SC-GLJ",
+     "name": "二荆条干辣椒",
+     "kind": "raw",
+     "qty": 0.1,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "炒制"
+    },
+    {
+     "id": "L9C61BD45",
+     "code": "SC-HJ",
+     "name": "汉源花椒",
+     "kind": "raw",
+     "qty": 0.045,
+     "unit": "kg",
+     "op": "炒制"
+    },
+    {
+     "id": "L9575AF2F",
+     "code": "SC-DB",
+     "name": "郫县豆瓣",
+     "kind": "raw",
+     "qty": 0.2,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "炒制"
+    },
+    {
+     "id": "L3B58A84F",
+     "code": "SC-JIANG",
+     "name": "老姜",
+     "kind": "raw",
+     "qty": 0.06,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "炒制"
+    },
+    {
+     "id": "L883D1A87",
+     "code": "SC-SUAN",
+     "name": "大蒜",
+     "kind": "raw",
+     "qty": 0.05,
+     "unit": "kg",
+     "scrap": 8,
+     "op": "炒制"
+    },
+    {
+     "id": "LDCAD3C2C",
+     "code": "SC-BT",
+     "name": "冰糖",
+     "kind": "raw",
+     "qty": 0.03,
+     "unit": "kg",
+     "op": "炒制"
+    },
+    {
+     "id": "LD6D09E40",
+     "code": "GD-XLB-01",
+     "name": "火锅香料包",
+     "kind": "make",
+     "qty": 0.02,
+     "unit": "kg",
+     "op": "炒制"
+    },
+    {
+     "id": "L6935F5CE",
+     "code": "BC-ZKD-L",
+     "name": "锅底真空袋",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "真空包装"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-11-19T10:48:03.777+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-11-19T10:48:03.777+08:00",
+   "updated": "2026-11-19T10:48:03.777+08:00"
+  },
+  {
+   "id": "B2F1573EB",
+   "part": "GD-XLB-01",
+   "name": "火锅香料包",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-19",
+   "unit": "kg",
+   "lines": [
+    {
+     "id": "LEBDA9B3D",
+     "code": "SC-BJ",
+     "name": "八角",
+     "kind": "raw",
+     "qty": 0.25,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "L14AC13A5",
+     "code": "SC-GG",
+     "name": "桂皮",
+     "kind": "raw",
+     "qty": 0.18,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "L6D90E556",
+     "code": "SC-XY",
+     "name": "香叶",
+     "kind": "raw",
+     "qty": 0.1,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "L8522BD70",
+     "code": "SC-CG",
+     "name": "草果",
+     "kind": "raw",
+     "qty": 0.15,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "LD2DD3E9D",
+     "code": "SC-XH",
+     "name": "小茴香",
+     "kind": "raw",
+     "qty": 0.12,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "LEC192078",
+     "code": "SC-DX",
+     "name": "丁香",
+     "kind": "raw",
+     "qty": 0.05,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "L9037313D",
+     "code": "SC-SR",
+     "name": "砂仁",
+     "kind": "raw",
+     "qty": 0.05,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "LDA1C7A20",
+     "code": "SC-BK",
+     "name": "白蔻",
+     "kind": "raw",
+     "qty": 0.05,
+     "unit": "kg",
+     "op": "配料"
+    },
+    {
+     "id": "L859F1129",
+     "code": "SC-SN",
+     "name": "山奈",
+     "kind": "raw",
+     "qty": 0.05,
+     "unit": "kg",
+     "op": "配料"
+    }
+   ],
+   "note": "每 1 kg 香料包的配比，粗粉后分装",
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-10-19T10:48:03.775226+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-10-19T10:48:03.775226+08:00",
+   "updated": "2026-10-19T10:48:03.775226+08:00"
+  },
+  {
+   "id": "BB88BEAB0",
+   "part": "WH-XH-250",
+   "name": "虾滑（250 g/盒）",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-23",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L3D5D0C4E",
+     "code": "SC-XR",
+     "name": "虾仁",
+     "kind": "raw",
+     "qty": 0.17,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "打浆"
+    },
+    {
+     "id": "LE43EF61F",
+     "code": "SC-DF",
+     "name": "木薯淀粉",
+     "kind": "raw",
+     "qty": 0.025,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L58E4493C",
+     "code": "SC-DQ",
+     "name": "蛋清液",
+     "kind": "raw",
+     "qty": 0.03,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L11B6935A",
+     "code": "SC-YAN",
+     "name": "食盐",
+     "kind": "raw",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L57832BE0",
+     "code": "FL-LJ",
+     "name": "料酒",
+     "kind": "aux",
+     "qty": 0.006,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L6E24E437",
+     "code": "BC-HE",
+     "name": "虾滑保鲜盒",
+     "kind": "buy",
+     "spec": "250 g",
+     "qty": 1,
+     "unit": "件",
+     "op": "装盒"
+    },
+    {
+     "id": "L00104F38",
+     "code": "BC-MM",
+     "name": "盒盖膜",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "封膜"
+    }
+   ],
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "released": "2026-10-23T10:48:03.776219+08:00",
+   "releasedBy": "行政总厨 冉红军",
+   "created": "2026-10-23T10:48:03.776219+08:00",
+   "updated": "2026-10-23T10:48:03.776219+08:00"
+  },
+  {
+   "id": "B4453BCF6",
+   "part": "WH-XH-250",
+   "name": "虾滑（250 g/盒）",
+   "rev": "B",
+   "drawing": "A",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L3D5D0C4E",
+     "code": "SC-XR",
+     "name": "虾仁",
+     "kind": "raw",
+     "qty": 0.18,
+     "unit": "kg",
+     "scrap": 2,
+     "op": "打浆"
+    },
+    {
+     "id": "LE43EF61F",
+     "code": "SC-DF",
+     "name": "木薯淀粉",
+     "kind": "raw",
+     "qty": 0.025,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L58E4493C",
+     "code": "SC-DQ",
+     "name": "蛋清液",
+     "kind": "raw",
+     "qty": 0.03,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L11B6935A",
+     "code": "SC-YAN",
+     "name": "食盐",
+     "kind": "raw",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L57832BE0",
+     "code": "FL-LJ",
+     "name": "料酒",
+     "kind": "aux",
+     "qty": 0.006,
+     "unit": "kg",
+     "op": "打浆"
+    },
+    {
+     "id": "L6E24E437",
+     "code": "BC-HE",
+     "name": "虾滑保鲜盒",
+     "kind": "buy",
+     "spec": "250 g",
+     "qty": 1,
+     "unit": "件",
+     "op": "装盒"
+    },
+    {
+     "id": "L00104F38",
+     "code": "BC-MM",
+     "name": "盒盖膜",
+     "kind": "buy",
+     "qty": 1,
+     "unit": "件",
+     "op": "封膜"
+    }
+   ],
+   "note": "由 A 版复制",
+   "source": "手工",
+   "by": "出品部 曾师傅",
+   "created": "2026-11-20T10:48:03.777605+08:00",
+   "updated": "2026-11-20T10:48:03.777605+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECO9D77C30C",
+   "part": "GD-NY-1500",
+   "name": "牛油锅底（1.5 kg/块）",
+   "from": "A",
+   "to": "B",
+   "bom": "BE2AEF6FB",
+   "drawingFrom": "B",
+   "drawingTo": "B",
+   "changes": [
+    "二荆条干辣椒 用量 0.12 kg → 0.1 kg",
+    "汉源花椒 用量 0.04 kg → 0.045 kg"
+   ],
+   "why": "口味调整：少辣多麻，干辣椒减 20 g，花椒加 5 g",
+   "by": "行政总厨 冉红军",
+   "at": "2026-11-19T10:48:03.777+08:00"
+  },
+  {
+   "id": "ECOCDAD4B01",
+   "part": "CC-OP-10",
+   "name": "藕片串（10 签/份）",
+   "from": "A",
+   "to": "B",
+   "bom": "BA646C118",
+   "drawingFrom": "A",
+   "drawingTo": "A",
+   "changes": [
+    "莲藕 损耗 18% → 14%"
+   ],
+   "why": "改用去皮机，莲藕去皮损耗由 18% 降到 14%",
+   "by": "行政总厨 冉红军",
+   "at": "2026-11-18T10:48:03.776491+08:00"
+  },
+  {
+   "id": "ECOB5065CAB",
+   "part": "WH-XH-250",
+   "name": "虾滑（250 g/盒）",
+   "to": "A",
+   "bom": "BB88BEAB0",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，7 行物料"
+   ],
+   "why": "首次发布",
+   "by": "行政总厨 冉红军",
+   "at": "2026-10-23T10:48:03.776219+08:00"
+  },
+  {
+   "id": "ECO512F5C0E",
+   "part": "CC-OP-10",
+   "name": "藕片串（10 签/份）",
+   "to": "A",
+   "bom": "B87DA04DF",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，4 行物料"
+   ],
+   "why": "首次发布",
+   "by": "行政总厨 冉红军",
+   "at": "2026-10-22T10:48:03.775961+08:00"
+  },
+  {
+   "id": "ECO90B1D2CC",
+   "part": "CC-NR-10",
+   "name": "麻辣牛肉串（10 签/份）",
+   "to": "A",
+   "bom": "BA8C4CE64",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，4 行物料"
+   ],
+   "why": "首次发布",
+   "by": "行政总厨 冉红军",
+   "at": "2026-10-21T10:48:03.775717+08:00"
+  },
+  {
+   "id": "ECO2B249C17",
+   "part": "GD-NY-1500",
+   "name": "牛油锅底（1.5 kg/块）",
+   "to": "A",
+   "bom": "BD0A878BE",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "行政总厨 冉红军",
+   "at": "2026-10-20T10:48:03.775469+08:00"
+  },
+  {
+   "id": "ECO99AE3CB6",
+   "part": "GD-XLB-01",
+   "name": "火锅香料包",
+   "to": "A",
+   "bom": "B2F1573EB",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "行政总厨 冉红军",
+   "at": "2026-10-19T10:48:03.775226+08:00"
+  }
+ ]
+}

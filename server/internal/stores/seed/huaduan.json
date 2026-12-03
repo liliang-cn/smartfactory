@@ -1,0 +1,1870 @@
+{
+ "categories": [
+  {
+   "key": "bar",
+   "label": "棒料",
+   "kind": "other",
+   "unit": "t",
+   "fields": [
+    "牌号",
+    "规格"
+   ]
+  },
+  {
+   "key": "part",
+   "label": "标准件",
+   "kind": "part",
+   "unit": "件",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  },
+  {
+   "key": "product",
+   "label": "成品",
+   "kind": "product",
+   "unit": "件",
+   "fields": [
+    "零件号"
+   ]
+  },
+  {
+   "key": "aux",
+   "label": "辅料",
+   "kind": "other",
+   "unit": "kg",
+   "fields": [
+    "规格",
+    "用在"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "I61040306",
+   "cat": "aux",
+   "code": "FL-GRAPH",
+   "name": "水基石墨脱模剂",
+   "attrs": {
+    "用在": "热模锻喷涂",
+    "规格": "固含量 18%"
+   },
+   "unit": "kg",
+   "safety": 200,
+   "place": "辅料库 E2",
+   "low": false,
+   "stock": 650
+  },
+  {
+   "id": "I337D62A2",
+   "cat": "aux",
+   "code": "FL-OIL",
+   "name": "防锈油",
+   "attrs": {
+    "用在": "成品包装",
+    "规格": "薄层型"
+   },
+   "unit": "kg",
+   "safety": 100,
+   "place": "辅料库 E3",
+   "low": false,
+   "stock": 320
+  },
+  {
+   "id": "I36FA406A",
+   "cat": "aux",
+   "code": "FL-S330",
+   "name": "抛丸钢丸",
+   "attrs": {
+    "用在": "抛丸机",
+    "规格": "S330"
+   },
+   "unit": "kg",
+   "safety": 500,
+   "place": "辅料库 E1",
+   "low": false,
+   "stock": 2400
+  },
+  {
+   "id": "I32A2FE29",
+   "cat": "bar",
+   "code": "GB-40Cr-90",
+   "name": "40Cr 圆钢 φ90",
+   "attrs": {
+    "牌号": "40Cr",
+    "规格": "φ90"
+   },
+   "unit": "t",
+   "safety": 1,
+   "place": "原料库 A9 区",
+   "low": false,
+   "stock": 0.8
+  },
+  {
+   "id": "IC2E14ADF",
+   "cat": "bar",
+   "code": "GB-42CrMo-80",
+   "name": "42CrMo 圆钢 φ80",
+   "attrs": {
+    "牌号": "42CrMo",
+    "规格": "φ80"
+   },
+   "unit": "t",
+   "safety": 25,
+   "place": "原料库 A1 区",
+   "low": false,
+   "stock": 79
+  },
+  {
+   "id": "I2CC96420",
+   "cat": "bar",
+   "code": "GB-42CrMo4-200",
+   "name": "42CrMo4 圆钢 φ200",
+   "attrs": {
+    "牌号": "42CrMo4",
+    "规格": "φ200"
+   },
+   "unit": "t",
+   "safety": 25,
+   "place": "原料库 A5 区",
+   "low": false,
+   "stock": 42
+  },
+  {
+   "id": "I1F471B6D",
+   "cat": "bar",
+   "code": "GB-5CrNiMo-80",
+   "name": "5CrNiMo 圆钢 φ80",
+   "attrs": {
+    "牌号": "5CrNiMo",
+    "规格": "φ80"
+   },
+   "unit": "t",
+   "safety": 25,
+   "place": "原料库 A6 区",
+   "low": false,
+   "stock": 43
+  },
+  {
+   "id": "IAB614F11",
+   "cat": "bar",
+   "code": "GB-C70S6-65",
+   "name": "C70S6 圆钢 φ65",
+   "attrs": {
+    "牌号": "C70S6",
+    "规格": "φ65"
+   },
+   "unit": "t",
+   "safety": 25,
+   "place": "原料库 A2 区",
+   "low": false,
+   "stock": 39
+  },
+  {
+   "id": "I950A2AB3",
+   "cat": "bar",
+   "code": "GB-GCr15-90",
+   "name": "GCr15 圆钢 φ90",
+   "attrs": {
+    "牌号": "GCr15",
+    "规格": "φ90"
+   },
+   "unit": "t",
+   "safety": 25,
+   "place": "原料库 A4 区",
+   "low": false,
+   "stock": 41
+  },
+  {
+   "id": "I2DAB51DF",
+   "cat": "bar",
+   "code": "GB-Q355NE-120",
+   "name": "Q355NE 圆钢 φ120",
+   "attrs": {
+    "牌号": "Q355NE",
+    "规格": "φ120"
+   },
+   "unit": "t",
+   "safety": 25,
+   "place": "原料库 A3 区",
+   "low": false,
+   "stock": 40
+  },
+  {
+   "id": "I19F7C2DC",
+   "cat": "part",
+   "code": "BZ-4WE10",
+   "name": "电磁换向阀",
+   "attrs": {
+    "用在": "压力机液压站",
+    "规格": "4WE10E"
+   },
+   "unit": "件",
+   "safety": 2,
+   "place": "备件库 B4",
+   "low": false,
+   "stock": 3
+  },
+  {
+   "id": "ID263D5F5",
+   "cat": "part",
+   "code": "BZ-6316",
+   "name": "深沟球轴承",
+   "attrs": {
+    "用在": "辊锻机主轴",
+    "规格": "6316-2RS"
+   },
+   "unit": "件",
+   "safety": 6,
+   "place": "备件库 B2",
+   "low": false,
+   "stock": 10
+  },
+  {
+   "id": "IE61EA2BC",
+   "cat": "part",
+   "code": "BZ-BOLT-M9",
+   "name": "连杆螺栓",
+   "attrs": {
+    "用在": "连杆大头",
+    "规格": "M9×1×52 10.9 级"
+   },
+   "unit": "件",
+   "safety": 2000,
+   "place": "标准件库 D4",
+   "low": false,
+   "stock": 9000
+  },
+  {
+   "id": "I40D6E15F",
+   "cat": "part",
+   "code": "BZ-KEY-5x7.5",
+   "name": "半圆键",
+   "attrs": {
+    "用在": "曲轴正时齿轮",
+    "规格": "GB/T 1099.1 5×7.5"
+   },
+   "unit": "件",
+   "safety": 500,
+   "place": "标准件库 D1",
+   "low": false,
+   "stock": 2400
+  },
+  {
+   "id": "IE9E14FF1",
+   "cat": "part",
+   "code": "BZ-M24-120",
+   "name": "高强度螺栓",
+   "attrs": {
+    "用在": "模座紧固",
+    "规格": "M24×120 10.9 级"
+   },
+   "unit": "件",
+   "safety": 40,
+   "place": "备件库 B1",
+   "low": false,
+   "stock": 12
+  },
+  {
+   "id": "I5EB8469C",
+   "cat": "part",
+   "code": "BZ-MF-200",
+   "name": "液压缸密封圈",
+   "attrs": {
+    "用在": "压力机主缸",
+    "规格": "Φ200 聚氨酯"
+   },
+   "unit": "套",
+   "safety": 10,
+   "place": "备件库 B3",
+   "low": false,
+   "stock": 16
+  },
+  {
+   "id": "I9BE9E209",
+   "cat": "part",
+   "code": "BZ-PIN-8x16",
+   "name": "圆柱定位销",
+   "attrs": {
+    "用在": "曲轴飞轮端",
+    "规格": "GB/T 119.2 8×16"
+   },
+   "unit": "件",
+   "safety": 800,
+   "place": "标准件库 D3",
+   "low": false,
+   "stock": 5200
+  },
+  {
+   "id": "IA0737EB3",
+   "cat": "part",
+   "code": "BZ-PLUG-M10",
+   "name": "油道螺塞",
+   "attrs": {
+    "用在": "曲轴油道",
+    "规格": "M10×1 GB/T 3"
+   },
+   "unit": "件",
+   "safety": 1000,
+   "place": "标准件库 D2",
+   "low": false,
+   "stock": 2600
+  },
+  {
+   "id": "I6F68CCB9",
+   "cat": "part",
+   "code": "BZ-TQ-30",
+   "name": "感应圈",
+   "attrs": {
+    "用在": "中频加热炉",
+    "规格": "Φ90 曲轴坯用"
+   },
+   "unit": "个",
+   "safety": 2,
+   "place": "备件库 B5",
+   "low": false,
+   "stock": 4
+  },
+  {
+   "id": "IA9C40E88",
+   "cat": "part",
+   "code": "WG-BUSH-22",
+   "name": "连杆小头衬套",
+   "attrs": {
+    "用在": "连杆小头",
+    "规格": "CuSn8 φ22×26"
+   },
+   "unit": "件",
+   "safety": 1000,
+   "place": "标准件库 D5",
+   "low": false,
+   "stock": 1500
+  },
+  {
+   "id": "I03B1562F",
+   "cat": "product",
+   "code": "CP-L1-1",
+   "name": "发动机曲轴",
+   "unit": "件",
+   "safety": 0,
+   "place": "成品库 C1",
+   "low": false,
+   "stock": 360
+  },
+  {
+   "id": "I4A62D9BF",
+   "cat": "product",
+   "code": "CP-L2-2",
+   "name": "发动机曲轴",
+   "unit": "件",
+   "safety": 0,
+   "place": "成品库 C2",
+   "low": false,
+   "stock": 500
+  }
+ ],
+ "boms": [
+  {
+   "id": "BFF6D8F36",
+   "part": "FL-1150-Q355",
+   "name": "Φ1150 风电塔筒法兰",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-16",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "FL-1150-Q355-DJ",
+     "name": "Φ1150 风电塔筒法兰锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L66E45778",
+     "parent": "F",
+     "code": "GB-Q355NE-120",
+     "name": "Q355NE 圆钢 φ120",
+     "kind": "raw",
+     "spec": "φ120",
+     "grade": "Q355NE",
+     "qty": 327,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L362B7112",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 1.14,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L9671AE78",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 1.72,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "LD82AC897",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.429,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-16T10:48:03.602523+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-16T10:48:03.602523+08:00",
+   "updated": "2026-10-16T10:48:03.602523+08:00"
+  },
+  {
+   "id": "B131AC70D",
+   "part": "FL-1200-Q355",
+   "name": "Φ1200 风电塔筒法兰",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-15",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "FL-1200-Q355-DJ",
+     "name": "Φ1200 风电塔筒法兰锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "LDD000EE7",
+     "parent": "F",
+     "code": "GB-Q355NE-120",
+     "name": "Q355NE 圆钢 φ120",
+     "kind": "raw",
+     "spec": "φ120",
+     "grade": "Q355NE",
+     "qty": 356,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L76385D72",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 1.25,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L27D3C9FB",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 1.87,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L6DD4C301",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.468,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-15T10:48:03.602082+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-15T10:48:03.602082+08:00",
+   "updated": "2026-10-15T10:48:03.602082+08:00"
+  },
+  {
+   "id": "B1461F7F3",
+   "part": "LG-B15",
+   "name": "1.5L 连杆",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-12",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "LG-B15-DJ",
+     "name": "1.5L 连杆锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L71BAD03D",
+     "parent": "F",
+     "code": "GB-C70S6-65",
+     "name": "C70S6 圆钢 φ65",
+     "kind": "raw",
+     "spec": "φ65",
+     "grade": "C70S6",
+     "qty": 0.62,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L8B025F64",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.00208,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L8F9F08C5",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.00312,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L32E88416",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.00078,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "LDDEAF672",
+     "code": "BZ-BOLT-M9",
+     "name": "连杆螺栓",
+     "kind": "std",
+     "spec": "M9×1×52 10.9 级",
+     "qty": 2,
+     "unit": "件",
+     "op": "胀断装配"
+    },
+    {
+     "id": "LBEFC3C51",
+     "code": "WG-BUSH-22",
+     "name": "连杆小头衬套",
+     "kind": "buy",
+     "spec": "CuSn8 φ22×26",
+     "qty": 1,
+     "unit": "件",
+     "op": "压衬套"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-12T10:48:03.600726+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-12T10:48:03.600726+08:00",
+   "updated": "2026-10-12T10:48:03.600726+08:00"
+  },
+  {
+   "id": "BCFC9F5A5",
+   "part": "LG-B20",
+   "name": "2.0T 连杆",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-13",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "LG-B20-DJ",
+     "name": "2.0T 连杆锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "LF8F89671",
+     "parent": "F",
+     "code": "GB-C70S6-65",
+     "name": "C70S6 圆钢 φ65",
+     "kind": "raw",
+     "spec": "φ65",
+     "grade": "C70S6",
+     "qty": 0.74,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L53577F01",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.00248,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L2A83BCA9",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.00372,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L52C1C14D",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.00093,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "L8E7A6536",
+     "code": "BZ-BOLT-M9",
+     "name": "连杆螺栓",
+     "kind": "std",
+     "spec": "M9×1×52 10.9 级",
+     "qty": 2,
+     "unit": "件",
+     "op": "胀断装配"
+    },
+    {
+     "id": "L6087AC1B",
+     "code": "WG-BUSH-22",
+     "name": "连杆小头衬套",
+     "kind": "buy",
+     "spec": "CuSn8 φ22×26",
+     "qty": 1,
+     "unit": "件",
+     "op": "压衬套"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-13T10:48:03.601184+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-13T10:48:03.601184+08:00",
+   "updated": "2026-10-13T10:48:03.601184+08:00"
+  },
+  {
+   "id": "BF651617D",
+   "part": "LG-V30",
+   "name": "3.0T 连杆",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-14",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "LG-V30-DJ",
+     "name": "3.0T 连杆锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "LF1573541",
+     "parent": "F",
+     "code": "GB-C70S6-65",
+     "name": "C70S6 圆钢 φ65",
+     "kind": "raw",
+     "spec": "φ65",
+     "grade": "C70S6",
+     "qty": 0.85,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L6BF441BA",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.00284,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "LBA388F3F",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.00426,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "LC57E2AF9",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.00107,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "LB3A542D1",
+     "code": "BZ-BOLT-M9",
+     "name": "连杆螺栓",
+     "kind": "std",
+     "spec": "M9×1×52 10.9 级",
+     "qty": 2,
+     "unit": "件",
+     "op": "胀断装配"
+    },
+    {
+     "id": "L8A2B01E5",
+     "code": "WG-BUSH-22",
+     "name": "连杆小头衬套",
+     "kind": "buy",
+     "spec": "CuSn8 φ22×26",
+     "qty": 1,
+     "unit": "件",
+     "op": "压衬套"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-14T10:48:03.601672+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-14T10:48:03.601672+08:00",
+   "updated": "2026-10-14T10:48:03.601672+08:00"
+  },
+  {
+   "id": "B23A6D683",
+   "part": "MK-5CrNiMo",
+   "name": "模具模块",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-20",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "MK-5CrNiMo-DJ",
+     "name": "模具模块锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "LDADB5E32",
+     "parent": "F",
+     "code": "GB-5CrNiMo-80",
+     "name": "5CrNiMo 圆钢 φ80",
+     "kind": "raw",
+     "spec": "φ80",
+     "grade": "5CrNiMo",
+     "qty": 4300,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L57FF9D8C",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 12.8,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L713BFE42",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 19.2,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L8B8A798D",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 4.8,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-20T10:48:03.604953+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-20T10:48:03.604953+08:00",
+   "updated": "2026-10-20T10:48:03.604953+08:00"
+  },
+  {
+   "id": "B411C0B1B",
+   "part": "QZ-B15-4",
+   "name": "1.5L 四缸曲轴",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-09",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "QZ-B15-4-DJ",
+     "name": "1.5L 四缸曲轴锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "LB56FD1DB",
+     "parent": "F",
+     "code": "GB-42CrMo-80",
+     "name": "42CrMo 圆钢 φ80",
+     "kind": "raw",
+     "spec": "φ80",
+     "grade": "42CrMo",
+     "qty": 22.6,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "LDDE59D1E",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.0712,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L9EBCFF72",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.107,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "LE3124948",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0267,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "L4A2DDB1C",
+     "code": "ZSCL-28T",
+     "name": "曲轴正时齿轮 28 齿",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L8E6336A7",
+     "code": "BZ-KEY-5x7.5",
+     "name": "半圆键",
+     "kind": "std",
+     "spec": "GB/T 1099.1 5×7.5",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L7940379B",
+     "code": "BZ-PLUG-M10",
+     "name": "油道螺塞",
+     "kind": "std",
+     "spec": "M10×1 GB/T 3",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L732B6382",
+     "code": "BZ-PIN-8x16",
+     "name": "圆柱定位销",
+     "kind": "std",
+     "spec": "GB/T 119.2 8×16",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-09T10:48:03.598958+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-09T10:48:03.598958+08:00",
+   "updated": "2026-10-09T10:48:03.598958+08:00"
+  },
+  {
+   "id": "B0D839AB7",
+   "part": "QZ-B20-4",
+   "name": "2.0T 四缸曲轴",
+   "rev": "A",
+   "drawing": "B",
+   "status": "停用",
+   "effective": "2026-10-10",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "QZ-B20-4-DJ",
+     "name": "2.0T 四缸曲轴锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L180F4013",
+     "parent": "F",
+     "code": "GB-42CrMo-80",
+     "name": "42CrMo 圆钢 φ80",
+     "kind": "raw",
+     "spec": "φ80",
+     "grade": "42CrMo",
+     "qty": 27.4,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L2A2D3864",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.0864,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L16AD53F1",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.13,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L8087E139",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0324,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "L71708CFB",
+     "code": "ZSCL-28T",
+     "name": "曲轴正时齿轮 28 齿",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L9733141C",
+     "code": "BZ-KEY-5x7.5",
+     "name": "半圆键",
+     "kind": "std",
+     "spec": "GB/T 1099.1 5×7.5",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L81CFC2C6",
+     "code": "BZ-PLUG-M10",
+     "name": "油道螺塞",
+     "kind": "std",
+     "spec": "M10×1 GB/T 3",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L8F79A6FA",
+     "code": "BZ-PIN-8x16",
+     "name": "圆柱定位销",
+     "kind": "std",
+     "spec": "GB/T 119.2 8×16",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-10T10:48:03.59937+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-10T10:48:03.59937+08:00",
+   "updated": "2026-11-18T10:48:03.600013+08:00"
+  },
+  {
+   "id": "B06D3669D",
+   "part": "QZ-B20-4",
+   "name": "2.0T 四缸曲轴",
+   "rev": "B",
+   "drawing": "C",
+   "status": "生效",
+   "effective": "2026-11-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "QZ-B20-4-DJ",
+     "name": "2.0T 四缸曲轴锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L180F4013",
+     "parent": "F",
+     "code": "GB-42CrMo-80",
+     "name": "42CrMo 圆钢 φ80",
+     "kind": "raw",
+     "spec": "φ80",
+     "grade": "42CrMo",
+     "qty": 27.4,
+     "unit": "kg",
+     "scrap": 1.2,
+     "op": "下料"
+    },
+    {
+     "id": "L2A2D3864",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.0864,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L16AD53F1",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.108,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L8087E139",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0324,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "L71708CFB",
+     "code": "ZSCL-28T",
+     "name": "曲轴正时齿轮 28 齿",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L9733141C",
+     "code": "BZ-KEY-5x7.5",
+     "name": "半圆键",
+     "kind": "std",
+     "spec": "GB/T 1099.1 5×7.5",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L81CFC2C6",
+     "code": "BZ-PLUG-M10",
+     "name": "油道螺塞",
+     "kind": "std",
+     "spec": "M10×1 GB/T 3",
+     "qty": 3,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L8F79A6FA",
+     "code": "BZ-PIN-8x16",
+     "name": "圆柱定位销",
+     "kind": "std",
+     "spec": "GB/T 119.2 8×16",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    }
+   ],
+   "note": "客户图纸 C 版：加一条斜油道",
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-11-18T10:48:03.600013+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-11-16T10:48:03.599737+08:00",
+   "updated": "2026-11-18T10:48:03.600013+08:00"
+  },
+  {
+   "id": "BC4630A5F",
+   "part": "QZ-V30-6",
+   "name": "3.0T V6 曲轴",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-11",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "QZ-V30-6-DJ",
+     "name": "3.0T V6 曲轴锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L7D32ECD3",
+     "parent": "F",
+     "code": "GB-42CrMo-80",
+     "name": "42CrMo 圆钢 φ80",
+     "kind": "raw",
+     "spec": "φ80",
+     "grade": "42CrMo",
+     "qty": 35.9,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "LDBF636C2",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.114,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "LA0C188CF",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.17,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L428201AF",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0426,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "LF7AD4018",
+     "code": "ZSCL-28T",
+     "name": "曲轴正时齿轮 28 齿",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L93CE71BD",
+     "code": "BZ-KEY-5x7.5",
+     "name": "半圆键",
+     "kind": "std",
+     "spec": "GB/T 1099.1 5×7.5",
+     "qty": 1,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "LFAFBEC39",
+     "code": "BZ-PLUG-M10",
+     "name": "油道螺塞",
+     "kind": "std",
+     "spec": "M10×1 GB/T 3",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    },
+    {
+     "id": "L93F93FEE",
+     "code": "BZ-PIN-8x16",
+     "name": "圆柱定位销",
+     "kind": "std",
+     "spec": "GB/T 119.2 8×16",
+     "qty": 2,
+     "unit": "件",
+     "op": "装配"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-11T10:48:03.600334+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-11T10:48:03.600334+08:00",
+   "updated": "2026-10-11T10:48:03.600334+08:00"
+  },
+  {
+   "id": "B09FE168E",
+   "part": "TQ-300-N",
+   "name": "Φ300 内圈",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-18",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "TQ-300-N-DJ",
+     "name": "Φ300 内圈锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L3DE717F2",
+     "parent": "F",
+     "code": "GB-GCr15-90",
+     "name": "GCr15 圆钢 φ90",
+     "kind": "raw",
+     "spec": "φ90",
+     "grade": "GCr15",
+     "qty": 12,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L81A73B1E",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.0436,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "LDE9D1A9D",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.0654,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L2CA030F1",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0164,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-18T10:48:03.603498+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-18T10:48:03.603498+08:00",
+   "updated": "2026-10-18T10:48:03.603498+08:00"
+  },
+  {
+   "id": "B81B037B7",
+   "part": "TQ-320-W",
+   "name": "Φ320 外圈",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-17",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "TQ-320-W-DJ",
+     "name": "Φ320 外圈锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L804E8091",
+     "parent": "F",
+     "code": "GB-GCr15-90",
+     "name": "GCr15 圆钢 φ90",
+     "kind": "raw",
+     "spec": "φ90",
+     "grade": "GCr15",
+     "qty": 14.1,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "LFE1CBB4F",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.0512,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "LAD124740",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.0768,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L02806BE8",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0192,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-17T10:48:03.603014+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-17T10:48:03.603014+08:00",
+   "updated": "2026-10-17T10:48:03.603014+08:00"
+  },
+  {
+   "id": "B00C3CEA5",
+   "part": "ZSCL-28T",
+   "name": "曲轴正时齿轮 28 齿",
+   "rev": "A",
+   "drawing": "A",
+   "status": "生效",
+   "effective": "2026-10-01",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "L8520D0D4",
+     "code": "GB-40Cr-90",
+     "name": "40Cr 圆钢",
+     "kind": "raw",
+     "spec": "φ90",
+     "grade": "40Cr",
+     "qty": 1.25,
+     "unit": "kg",
+     "scrap": 3,
+     "op": "下料"
+    },
+    {
+     "id": "LC15DFC53",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.004,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "note": "调质 + 高频淬火，齿面 50–55 HRC",
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-01T10:48:03.598505+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-01T10:48:03.598505+08:00",
+   "updated": "2026-10-01T10:48:03.598505+08:00"
+  },
+  {
+   "id": "B4E3B570D",
+   "part": "ZXJ-2201",
+   "name": "新能源车转向节",
+   "rev": "A",
+   "drawing": "B",
+   "status": "草稿",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "LEE628480",
+     "code": "GB-42CrMo-80",
+     "name": "42CrMo 圆钢 φ80",
+     "kind": "raw",
+     "spec": "φ80",
+     "grade": "42CrMo",
+     "qty": 8.1,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料",
+     "note": "第二次试锻后坯料加了 0.2 kg"
+    },
+    {
+     "id": "LC0B1649F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 0.0272,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "LC23C78FF",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 0.0408,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "L95AB2496",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 0.0102,
+     "unit": "kg",
+     "op": "包装"
+    },
+    {
+     "id": "LE0899AAC",
+     "code": "BZ-BUSH-ZXJ",
+     "name": "转向节衬套",
+     "kind": "buy",
+     "spec": "φ38×42",
+     "qty": 2,
+     "unit": "件",
+     "op": "压装",
+     "note": "供应商样件在送检"
+    }
+   ],
+   "note": "由研发项目起的草稿",
+   "source": "研发",
+   "project": "RD2992D7FE",
+   "by": "技术部 陈工",
+   "created": "2026-11-23T10:48:03.605571+08:00",
+   "updated": "2026-11-23T10:48:03.605571+08:00"
+  },
+  {
+   "id": "B2019A1C5",
+   "part": "ZZ-3.6MW",
+   "name": "风电主轴",
+   "rev": "A",
+   "drawing": "B",
+   "status": "生效",
+   "effective": "2026-10-19",
+   "unit": "件",
+   "lines": [
+    {
+     "id": "F",
+     "code": "ZZ-3.6MW-DJ",
+     "name": "风电主轴锻件",
+     "kind": "make",
+     "qty": 1,
+     "unit": "件",
+     "op": "热模锻"
+    },
+    {
+     "id": "L7939AF17",
+     "parent": "F",
+     "code": "GB-42CrMo4-200",
+     "name": "42CrMo4 圆钢 φ200",
+     "kind": "raw",
+     "spec": "φ200",
+     "grade": "42CrMo4",
+     "qty": 18500,
+     "unit": "kg",
+     "scrap": 1.5,
+     "op": "下料"
+    },
+    {
+     "id": "L70D5CDA9",
+     "parent": "F",
+     "code": "FL-GRAPH",
+     "name": "水基石墨脱模剂",
+     "kind": "aux",
+     "qty": 50.4,
+     "unit": "kg",
+     "op": "热模锻"
+    },
+    {
+     "id": "L8D4FFC70",
+     "parent": "F",
+     "code": "FL-S330",
+     "name": "抛丸钢丸",
+     "kind": "aux",
+     "spec": "S330",
+     "qty": 75.6,
+     "unit": "kg",
+     "op": "抛丸"
+    },
+    {
+     "id": "LA174322F",
+     "code": "FL-OIL",
+     "name": "防锈油",
+     "kind": "aux",
+     "qty": 18.9,
+     "unit": "kg",
+     "op": "包装"
+    }
+   ],
+   "source": "手工",
+   "by": "技术部 陈工",
+   "released": "2026-10-19T10:48:03.604421+08:00",
+   "releasedBy": "总工 刘海涛",
+   "created": "2026-10-19T10:48:03.604421+08:00",
+   "updated": "2026-10-19T10:48:03.604421+08:00"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "ECO37C90EF8",
+   "part": "QZ-B20-4",
+   "name": "2.0T 四缸曲轴",
+   "from": "A",
+   "to": "B",
+   "bom": "B06D3669D",
+   "drawingFrom": "B",
+   "drawingTo": "C",
+   "changes": [
+    "图纸 B → C 版",
+    "42CrMo 圆钢 φ80 损耗 1.5% → 1.2%",
+    "抛丸钢丸 S330 用量 0.13 kg → 0.108 kg",
+    "油道螺塞 M10×1 GB/T 3 用量 2 件 → 3 件"
+   ],
+   "why": "远岳动力图纸 C 版加了一条斜油道，螺塞由 2 个改 3 个；抛丸改用新机，钢丸消耗降下来；下料改带锯后损耗按 1.2% 算",
+   "by": "总工 刘海涛",
+   "at": "2026-11-18T10:48:03.600013+08:00"
+  },
+  {
+   "id": "ECO2F010A06",
+   "part": "MK-5CrNiMo",
+   "name": "模具模块",
+   "to": "A",
+   "bom": "B23A6D683",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-20T10:48:03.604953+08:00"
+  },
+  {
+   "id": "ECO666FB6B1",
+   "part": "ZZ-3.6MW",
+   "name": "风电主轴",
+   "to": "A",
+   "bom": "B2019A1C5",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-19T10:48:03.604421+08:00"
+  },
+  {
+   "id": "ECOFD5CAB21",
+   "part": "TQ-300-N",
+   "name": "Φ300 内圈",
+   "to": "A",
+   "bom": "B09FE168E",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-18T10:48:03.603498+08:00"
+  },
+  {
+   "id": "ECO5CEBEA37",
+   "part": "TQ-320-W",
+   "name": "Φ320 外圈",
+   "to": "A",
+   "bom": "B81B037B7",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-17T10:48:03.603014+08:00"
+  },
+  {
+   "id": "ECOE198FCE0",
+   "part": "FL-1150-Q355",
+   "name": "Φ1150 风电塔筒法兰",
+   "to": "A",
+   "bom": "BFF6D8F36",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-16T10:48:03.602523+08:00"
+  },
+  {
+   "id": "ECO7CF2DB97",
+   "part": "FL-1200-Q355",
+   "name": "Φ1200 风电塔筒法兰",
+   "to": "A",
+   "bom": "B131AC70D",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，5 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-15T10:48:03.602082+08:00"
+  },
+  {
+   "id": "ECOC6C10DE0",
+   "part": "LG-V30",
+   "name": "3.0T 连杆",
+   "to": "A",
+   "bom": "BF651617D",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，7 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-14T10:48:03.601672+08:00"
+  },
+  {
+   "id": "ECO05CEEDE6",
+   "part": "LG-B20",
+   "name": "2.0T 连杆",
+   "to": "A",
+   "bom": "BCFC9F5A5",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，7 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-13T10:48:03.601184+08:00"
+  },
+  {
+   "id": "ECO43952A52",
+   "part": "LG-B15",
+   "name": "1.5L 连杆",
+   "to": "A",
+   "bom": "B1461F7F3",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，7 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-12T10:48:03.600726+08:00"
+  },
+  {
+   "id": "ECO12D0C962",
+   "part": "QZ-V30-6",
+   "name": "3.0T V6 曲轴",
+   "to": "A",
+   "bom": "BC4630A5F",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-11T10:48:03.600334+08:00"
+  },
+  {
+   "id": "ECOC68248A8",
+   "part": "QZ-B20-4",
+   "name": "2.0T 四缸曲轴",
+   "to": "A",
+   "bom": "B0D839AB7",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-10T10:48:03.59937+08:00"
+  },
+  {
+   "id": "ECO01B73380",
+   "part": "QZ-B15-4",
+   "name": "1.5L 四缸曲轴",
+   "to": "A",
+   "bom": "B411C0B1B",
+   "drawingTo": "B",
+   "changes": [
+    "按图纸 B 版，9 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-09T10:48:03.598958+08:00"
+  },
+  {
+   "id": "ECO8B31A08C",
+   "part": "ZSCL-28T",
+   "name": "曲轴正时齿轮 28 齿",
+   "to": "A",
+   "bom": "B00C3CEA5",
+   "drawingTo": "A",
+   "changes": [
+    "按图纸 A 版，2 行物料"
+   ],
+   "why": "首次发布",
+   "by": "总工 刘海涛",
+   "at": "2026-10-01T10:48:03.598505+08:00"
+  }
+ ],
+ "purchases": [
+  {
+   "id": "PO6DD113C8",
+   "ref": "CG-26-0412",
+   "item": "IE61EA2BC",
+   "itemName": "BZ-BOLT-M9 连杆螺栓",
+   "unit": "件",
+   "qty": 30000,
+   "got": 0,
+   "expected": "2026-11-29T06:48:03.60649+08:00",
+   "supplier": "宁波紧固件厂",
+   "status": "open",
+   "created": "2026-11-28T10:48:03.606789+08:00",
+   "who": "采购 周敏",
+   "expectedIn": 20
+  },
+  {
+   "id": "PO7E79458F",
+   "ref": "CG-26-0415",
+   "item": "IA9C40E88",
+   "itemName": "WG-BUSH-22 连杆小头衬套",
+   "unit": "件",
+   "qty": 12000,
+   "got": 0,
+   "expected": "2026-11-30T02:48:03.60649+08:00",
+   "supplier": "常州精工衬套",
+   "status": "open",
+   "created": "2026-11-28T10:48:03.609083+08:00",
+   "who": "采购 周敏",
+   "expectedIn": 40
+  },
+  {
+   "id": "PO4C8D3A18",
+   "ref": "CG-26-0420",
+   "item": "I36FA406A",
+   "itemName": "FL-S330 抛丸钢丸",
+   "unit": "kg",
+   "qty": 2000,
+   "got": 0,
+   "expected": "2026-12-01T10:48:03.60649+08:00",
+   "supplier": "洛阳磨料",
+   "status": "open",
+   "created": "2026-11-28T10:48:03.609838+08:00",
+   "who": "采购 周敏",
+   "expectedIn": 72
+  },
+  {
+   "id": "POFDF4BDBD",
+   "ref": "CG-26-0431",
+   "item": "IA9C40E88",
+   "itemName": "WG-BUSH-22 连杆小头衬套",
+   "unit": "件",
+   "qty": 12000,
+   "got": 0,
+   "expected": "2026-12-03T10:48:03.60649+08:00",
+   "supplier": "常州精工衬套",
+   "status": "open",
+   "created": "2026-11-28T10:48:03.60946+08:00",
+   "who": "采购 周敏",
+   "expectedIn": 120
+  }
+ ]
+}

@@ -37,9 +37,9 @@ func TestOntologyChecked(t *testing.T) {
 	}
 
 	for _, c := range []struct {
-		name  string
+		name   string
 		break_ func(o map[string]any)
-		want  string
+		want   string
 	}{
 		{"unknown superclass", func(o map[string]any) {
 			o["classes"].(map[string]any)["毛肚"] = map[string]any{"sub": []any{"荤菜", "内脏"}}

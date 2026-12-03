@@ -14,9 +14,9 @@ func TestPurchaseArrivals(t *testing.T) {
 	plug, _ := s.SaveItem("acme", Item{Cat: "part", Code: "PLUG", Name: "油道螺塞", Unit: "件"})
 	s.Record("acme", "王", MoveInput{Item: plug.ID, Kind: In, Qty: 100})
 	bar, _ := s.SaveItem("acme", Item{Cat: "bar", Code: "GB-42CrMo-80", Name: "42CrMo 圆钢 φ80", Attrs: map[string]string{"牌号": "42CrMo", "规格": "Φ80"}, Unit: "t"})
-	s.Record("acme", "王", MoveInput{Item: bar.ID, Kind: In, Qty: 40, Heat: "H1", Mill: "华东特钢"})
+	s.Record("acme", "王", MoveInput{Item: bar.ID, Kind: In, Qty: 40, Lot: "H1", Supplier: "华东特钢"})
 	bar2, _ := s.SaveItem("acme", Item{Cat: "bar", Code: "GB-40Cr-90", Name: "40Cr 圆钢 φ90", Attrs: map[string]string{"牌号": "40Cr", "规格": "φ90"}, Unit: "t"})
-	s.Record("acme", "王", MoveInput{Item: bar2.ID, Kind: In, Qty: 40, Heat: "H2", Mill: "华东特钢"})
+	s.Record("acme", "王", MoveInput{Item: bar2.ID, Kind: In, Qty: 40, Lot: "H2", Supplier: "华东特钢"})
 	now := time.Now()
 	h := func(n float64) time.Time { return now.Add(time.Duration(n * float64(time.Hour))) }
 
