@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -378,6 +379,7 @@ func (r *Runner) Ask(ctx context.Context, a Agent, conv, text string, who auth.W
 	if answer == "" {
 		answer = cmp.Or(strings.TrimSpace(blocked), partial)
 	}
+	answer = unwrap(answer)
 	status := "done"
 	switch {
 	case ctx.Err() != nil:
@@ -396,6 +398,17 @@ func (r *Runner) Ask(ctx context.Context, a Agent, conv, text string, who auth.W
 		emit(Event{Kind: "complete", Text: answer})
 	}
 	return nil
+}
+
+// Some models (DeepSeek) write the closing task_complete call into the text instead of making
+// it: <result name="task_complete">the answer</result>. The answer is what is inside.
+var resultTag = regexp.MustCompile(`(?s)^\s*<result(?:\s+name="[^"]*")?>\s*(.*?)\s*(?:</result>)?\s*$`)
+
+func unwrap(answer string) string {
+	if m := resultTag.FindStringSubmatch(answer); m != nil {
+		return m[1]
+	}
+	return answer
 }
 
 // compact keeps a tool result small enough to send to a browser and keep.

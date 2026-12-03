@@ -224,7 +224,7 @@ export function ErpDb({ company }: { company: string }) {
                             ) : <b className={cn('text-[12.5px]', ACTION[c.action].tone)}>{ACTION[c.action].label}</b>}
                             {c.by && c.reason && !c.reason.startsWith('rule') && <div className="truncate text-[11.5px] text-muted-foreground" title={c.reason}>{c.by}：{c.reason}</div>}
                           </TableCell>
-                          <TableCell className="max-w-[220px] truncate font-mono text-[12px] text-muted-foreground max-md:hidden" title={c.enters}>{c.action === 'drop' ? '' : c.enters}</TableCell>
+                          <TableCell className="max-w-[220px] truncate font-mono text-[12px] text-muted-foreground max-md:hidden" title={c.action === 'keep' && c.kind ? undefined : c.enters}>{c.action === 'drop' ? '' : c.action === 'keep' && c.kind ? <span className="font-sans opacity-70">原值</span> : c.enters}</TableCell>
                         </TableRow>
                       );
                     })}
