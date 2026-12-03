@@ -17,14 +17,7 @@ import (
 
 func newEngine(t *testing.T) *Engine {
 	t.Helper()
-	if _, err := os.Stat("js/engine.js"); err != nil {
-		t.Skip("engine bundle not built (npm run build:engine)")
-	}
-	e, err := New(slog.New(slog.NewTextHandler(io.Discard, nil)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return e
+	return seeded(t)
 }
 
 func TestEngineRuns(t *testing.T) {

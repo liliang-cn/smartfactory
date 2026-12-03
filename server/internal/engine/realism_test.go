@@ -2,7 +2,6 @@ package engine
 
 import (
 	"encoding/json"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -143,13 +142,7 @@ func logOf(t *testing.T, e *Engine, c, plant string) []string {
 
 func offline(t *testing.T, companies ...string) *Engine {
 	t.Helper()
-	if _, err := os.Stat("js/engine.js"); err != nil {
-		t.Skip("engine bundle not built (npm run build:engine)")
-	}
-	e, err := NewOffline(discard())
-	if err != nil {
-		t.Fatal(err)
-	}
+	e := seededOffline(t)
 	if err := e.Only(companies); err != nil {
 		t.Fatal(err)
 	}

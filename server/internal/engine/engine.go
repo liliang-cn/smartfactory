@@ -91,7 +91,10 @@ func NewOffline(log *slog.Logger) (*Engine, error) {
 	return e, err
 }
 
-func New(log *slog.Logger) (*Engine, error) {
+func New(log *slog.Logger) (*Engine, error) { return build(log, nil) }
+
+// build loads the engine; prep, when given, runs in the runtime before the bundle does.
+func build(log *slog.Logger, prep func(vm *goja.Runtime) error) (*Engine, error) {
 	src, err := files.ReadFile("js/engine.js")
 	if err != nil {
 		return nil, errors.New("engine bundle missing: run `npm run build:engine` in web/ (scripts/build.sh does)")
@@ -117,6 +120,11 @@ func New(log *slog.Logger) (*Engine, error) {
 	host.Set("log", jsLog(slog.LevelWarn))
 	vm.Set("host", host)
 
+	if prep != nil {
+		if err := prep(vm); err != nil {
+			return nil, err
+		}
+	}
 	if _, err := vm.RunScript("engine.js", string(src)); err != nil {
 		return nil, fmt.Errorf("load engine: %w", err)
 	}

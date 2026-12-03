@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The 串串香 chain: its kitchen and shops lay out and run, the cold rooms and fridges hold
@@ -18,11 +19,9 @@ func TestChuanchuan(t *testing.T) {
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}
-	e, err := NewOffline(discard())
-	if err != nil {
-		t.Fatal(err)
-	}
 	const c = "qianyu"
+	e := seededOffline(t)
+	at(t, e, c, time.Date(2026, 12, 1, 10, 0, 0, 0, shanghai))
 	if !strings.Contains(strings.Join(e.CompanyIDs(), " "), c) {
 		t.Fatalf("%s not loaded: %v", c, e.CompanyIDs())
 	}

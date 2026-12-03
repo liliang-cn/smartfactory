@@ -2,9 +2,6 @@ package engine
 
 import (
 	"encoding/json"
-	"io"
-	"log/slog"
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -32,14 +29,7 @@ type areaModel struct {
 
 func offlineEngine(t *testing.T) *Engine {
 	t.Helper()
-	if _, err := os.Stat("js/engine.js"); err != nil {
-		t.Skip("engine bundle not built (npm run build:engine)")
-	}
-	e, err := NewOffline(slog.New(slog.NewTextHandler(io.Discard, nil)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return e
+	return seededOffline(t)
 }
 
 // A plant that lists no areas has one, named after its hall, holding every line: every built-in
