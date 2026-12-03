@@ -205,8 +205,8 @@ github.com/liliang-cn/alchemy v0.7.9 h1:/Omyzgfc1WzCcl7Or5gIRk19a/WlVkZmM4+zIvNf
 github.com/liliang-cn/alchemy v0.7.9/go.mod h1:n3N0sfAj7pP10GvB70FiEPb3YhZ3cQqcfL6EZ9/SeK8=
 github.com/liliang-cn/alchemy/connectors v0.7.9 h1:ZsGcCwLXGSXe5s0bDLFsLqkyWSU+M333aGWFbtcxSEA=
 github.com/liliang-cn/alchemy/connectors v0.7.9/go.mod h1:jHShhSaDw6Cn00WneYcL+oXJefhzKIMbiW7hFcrGQdU=
-github.com/liliang-cn/athanor v0.2.0 h1:/2N/SohJPHlkfjh4mrREc6u6r71UerMvzdPd/7UXePw=
-github.com/liliang-cn/athanor v0.2.0/go.mod h1:21momtdQ0W7qQmw3lGM9NYjk32rnEV1vX/PVfk+sJO0=
+github.com/liliang-cn/athanor v0.3.0 h1:KW74oLh3c7SlxtAICYwCT2qZtCGviC/Hd8LEsHEQVY4=
+github.com/liliang-cn/athanor v0.3.0/go.mod h1:21momtdQ0W7qQmw3lGM9NYjk32rnEV1vX/PVfk+sJO0=
 github.com/liliang-cn/cortexdb/v2 v2.179.0 h1:HYEy7qdZSiriIWKVkIAs71AhyTV06P1X9d57siYXU7g=
 github.com/liliang-cn/cortexdb/v2 v2.179.0/go.mod h1:StaQbxeBEzjmqwjupApn0et2WHPyrDjWcMx1Ii4xaos=
 github.com/liliang-cn/mcp-swagger-server v1.3.0 h1:PFnm9mSbjVoFv4AelRzmHuxuuJXI8QRUYVeYmjkpsPw=

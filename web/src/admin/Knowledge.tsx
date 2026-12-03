@@ -15,6 +15,7 @@ import * as api from './api';
 import { GraphView, KIND, type Drawn } from './GraphView';
 import { OntologyCard, OntologyView } from './Ontology';
 import { Library } from './Library';
+import { ErpDb } from './ErpDb';
 
 const REL: Record<string, [string, string]> = {
   has_plant: ['有工厂', '属于公司'], has_area: ['有车间', '属于工厂'], has_line: ['有产线', '属于'], makes: ['生产', '由这条线生产'],
@@ -211,6 +212,8 @@ function Ask({ company, onPick }: { company: string; onPick(name: string): void 
 }
 
 export default function Knowledge({ company, admin }: { company: string; admin: boolean }) {
+  const [governedOn, setGovernedOn] = useState(false);
+  useEffect(() => { api.governance(company).then((g) => setGovernedOn(g.enabled), () => setGovernedOn(false)); }, [company]);
   const [st, setSt] = useState<api.KnowledgeOverview | null>(null);
   const [graph, setGraph] = useState<api.KnowledgeGraph | null>(null);
   const [error, setError] = useState<string>();
@@ -336,6 +339,7 @@ export default function Knowledge({ company, admin }: { company: string; admin: 
       </div>
 
       <Library company={company} admin={admin} onChange={load} />
+      {admin && governedOn && <ErpDb company={company} />}
 
       <AlertDialog open={rebuilding === 'ask'} onOpenChange={(o) => !o && setRebuilding(null)}>
         <AlertDialogContent>

@@ -21,6 +21,17 @@ const KIND: Record<api.Doc['kind'], { label: string; tone: string }> = {
   text: { label: '文本', tone: 'bg-surface text-muted-foreground' },
 };
 
+/** Where a document stands in Athanor, against the version the library has. */
+function governed(d: api.Doc, g?: api.GovernedDoc): { label: string; tone: string; title?: string; spin?: boolean } {
+  if (!g || g.version < d.version) return { label: '排队', tone: 'text-muted-foreground', spin: true };
+  switch (g.state) {
+    case 'loaded': return { label: g.relations ? `已入库 ${g.relations} 条` : '已入库', tone: 'text-success' };
+    case 'held': return { label: '待审核', tone: 'text-warning' };
+    case 'failed': return { label: '没读成', tone: 'text-destructive', title: g.error };
+    default: return { label: '在读', tone: 'text-primary', spin: true };
+  }
+}
+
 const bytes = (n?: number) => (!n ? '' : n >= 1 << 20 ? `${(n / (1 << 20)).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);
 const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
 
@@ -66,8 +77,19 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
   const [removing, setRemoving] = useState<api.Doc | null>(null);
   const pick = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
-  const load = useCallback(() => { api.docs(company).then(setDocs, (e: Error) => setError(e.message)); }, [company]);
+  const [gov, setGov] = useState<api.Governance | null>(null);
+  const load = useCallback(() => {
+    api.docs(company).then(setDocs, (e: Error) => setError(e.message));
+    api.governance(company).then(setGov, () => setGov(null));
+  }, [company]);
   useEffect(load, [load]);
+  const byID = new Map((gov?.enabled ? gov.docs : []).map((g) => [g.id, g]));
+  const settling = !!gov?.enabled && !!docs?.some((d) => governed(d, byID.get(d.id)).spin);
+  useEffect(() => {
+    if (!settling) return;
+    const t = setInterval(() => api.governance(company).then(setGov, () => {}), 15_000);
+    return () => clearInterval(t);
+  }, [company, settling]);
 
   // one file at a time: each is read and indexed before the next goes
   const run = useCallback(async (queue: Sending[]) => {
@@ -97,7 +119,8 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
 
   return (
     <Panel
-      title={<span className="flex items-center gap-2">资料库{docs && <span className="text-[12.5px] font-semibold text-muted-foreground tabular-nums">{docs.length} 篇</span>}</span>}
+      title={<span className="flex items-center gap-2">资料库{docs && <span className="text-[12.5px] font-semibold text-muted-foreground tabular-nums">{docs.length} 篇</span>}
+        {gov?.enabled && gov.vocabulary && <span className="rounded-md bg-surface px-1.5 py-px font-mono text-[11px] font-bold text-muted-foreground" title="Athanor 词表">{gov.vocabulary}</span>}</span>}
       aside={admin && <Button size="sm" className="rounded-lg font-bold" onClick={() => pick.current?.click()}><UploadIcon />上传资料</Button>}
       className={cn('relative transition-shadow', over && 'ring-2 ring-primary')}
     >
@@ -156,7 +179,8 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
             <TableHeader>
               <TableRow className="text-[12px]">
                 <TableHead>资料</TableHead><TableHead className="text-right">段落</TableHead><TableHead className="text-right max-sm:hidden">大小</TableHead>
-                <TableHead className="max-md:hidden">版本</TableHead><TableHead className="max-md:hidden">上传</TableHead><TableHead className="w-20" />
+                <TableHead className="max-md:hidden">版本</TableHead><TableHead className="max-md:hidden">上传</TableHead>
+                {gov?.enabled && <TableHead>核对</TableHead>}<TableHead className="w-20" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -180,6 +204,14 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
                       </button>
                     </TableCell>
                     <TableCell className="text-muted-foreground max-md:hidden">{d.by}，{day(d.updated)}</TableCell>
+                    {gov?.enabled && (() => {
+                      const g = governed(d, byID.get(d.id));
+                      return (
+                        <TableCell className={cn('whitespace-nowrap text-[12.5px] font-bold', g.tone)} title={g.title}>
+                          <span className="inline-flex items-center gap-1">{g.spin && <LoaderCircleIcon className="size-3.5 animate-spin" />}{g.label}</span>
+                        </TableCell>
+                      );
+                    })()}
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-0.5">
                         <Button variant="ghost" size="icon" className="size-8 rounded-lg text-muted-foreground" title="下载" aria-label={`下载 ${d.title}`}
@@ -192,7 +224,7 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
                     </TableCell>
                   </TableRow>
                   {open === d.id && (
-                    <TableRow className="hover:bg-transparent"><TableCell colSpan={6} className="bg-surface/50"><Versions company={company} doc={d} /></TableCell></TableRow>
+                    <TableRow className="hover:bg-transparent"><TableCell colSpan={gov?.enabled ? 7 : 6} className="bg-surface/50"><Versions company={company} doc={d} /></TableCell></TableRow>
                   )}
                 </Fragment>
               ))}

@@ -374,6 +374,40 @@ export const docs = (c: string) => call<Doc[]>('GET', `${libPath(c)}/docs`);
 export const docVersions = (c: string, id: string) => call<DocVersion[]>('GET', `${libPath(c)}/docs/${encodeURIComponent(id)}/versions`);
 export const deleteDoc = (c: string, id: string) => call<{ ok: true }>('DELETE', `${libPath(c)}/docs/${encodeURIComponent(id)}`);
 
+/** Where one document of the library stands in Athanor. */
+export interface GovernedDoc {
+  id: string; title: string; version: number; state: 'running' | 'held' | 'loaded' | 'failed';
+  error?: string; entities?: number; relations?: number; updated: string;
+}
+export type Governance = { enabled: false } | { enabled: true; vocabulary: string; docs: GovernedDoc[] };
+export const governance = (c: string) => call<Governance>('GET', `${libPath(c)}/governance`);
+
+export type ERPAction = 'keep' | 'mask' | 'hash' | 'redact' | 'generalize' | 'pseudonymize' | 'drop';
+export interface ERPColumn {
+  table: string; column: string; type?: string; kind?: string; sensitivity: number;
+  action: ERPAction; reason?: string; by?: string; enters?: string;
+}
+export interface ERPPlan {
+  id: string; state: 'draft' | 'signed' | 'superseded'; hash: string; source: string;
+  signedBy?: string; signedAt?: string; columns: ERPColumn[];
+}
+export interface ERPRun {
+  id: string; rows: number; facts: number; retracted?: number; drift?: string[]; gone?: string[];
+  errors?: string[]; started: string; ended: string; dryRun?: boolean;
+}
+export interface ERPStatus {
+  connected: boolean; driver?: 'postgres' | 'mysql'; schema?: string; every?: number;
+  plan?: ERPPlan; signed?: string; runs?: ERPRun[]; lastError?: string;
+}
+export interface ERPChange { table: string; column: string; action: ERPAction; reason?: string }
+export const erpdb = (c: string) => call<ERPStatus>('GET', `${libPath(c)}/erpdb`);
+export const connectERP = (c: string, driver: string, dsn: string, schema: string) => call<ERPStatus>('POST', `${libPath(c)}/erpdb`, { driver, dsn, schema });
+export const amendERP = (c: string, changes: ERPChange[]) => call<ERPStatus>('PATCH', `${libPath(c)}/erpdb/plan`, { changes });
+export const signERP = (c: string, hash: string) => call<ERPStatus>('POST', `${libPath(c)}/erpdb/sign`, { hash });
+export const runERP = (c: string, dry = false) => call<ERPRun>('POST', `${libPath(c)}/erpdb/run`, { dry });
+export const everyERP = (c: string, minutes: number) => call<ERPStatus>('PUT', `${libPath(c)}/erpdb/every`, { minutes });
+export const disconnectERP = (c: string) => call<{ ok: boolean }>('DELETE', `${libPath(c)}/erpdb`);
+
 /** Uploads one file to the library, reporting how much of it has gone (0–1). */
 export function uploadDoc(c: string, file: File, onProgress: (f: number) => void, signal?: AbortSignal): Promise<UploadResult> {
   return new Promise((resolve, reject) => {

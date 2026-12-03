@@ -78,7 +78,7 @@ macOS、Windows：`smartfactory -config smartfactory.json`，不带配置时数�
 | 位置 | |
 |---|---|
 | `/etc/smartfactory/smartfactory.json` | `http` 监听地址，`mqtt.users` 设备账号，`sources` Modbus / OPC UA / MQTT 数据源 |
-| `/etc/smartfactory/env` | `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`（OpenAI 兼容接口），`HTTPS_PROXY`；可选 `CORTEXDB_EMBED_BASE_URL`、`CORTEXDB_EMBED_MODEL`、`CORTEXDB_EMBED_DIM`（向量模型，资料按意思检索）；可选 `ATHANOR_ADDR`、`ATHANOR_KEY_FILE`（同机部署的 [Athanor](https://github.com/liliang-cn/athanor)，走 gRPC：公司本体和资料室按本体抽取，文档之间有冲突时等人审核，每条事实都带出处），`ATHANOR_LLM_*` 是抽取用的模型（默认用 `LLM_*`），`ATHANOR_EMBED_*` 是它的向量模型 |
+| `/etc/smartfactory/env` | `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`（OpenAI 兼容接口），`HTTPS_PROXY`；可选 `CORTEXDB_EMBED_BASE_URL`、`CORTEXDB_EMBED_MODEL`、`CORTEXDB_EMBED_DIM`（向量模型，资料按意思检索）；可选 `ATHANOR_ADDR`、`ATHANOR_KEY_FILE`（同机部署的 [Athanor](https://github.com/liliang-cn/athanor)，走 gRPC：公司本体和资料室按本体抽取，文档之间有冲突时等人审核，每条事实都带出处），`ATHANOR_LLM_*` 是抽取用的模型（默认用 `LLM_*`），`ATHANOR_EMBED_*` 是它的向量模型。接了 Athanor，「知识」页能看到每份资料的核对情况，还能接公司的 ERP 数据库（PostgreSQL 或 MySQL）：管理员逐列定哪些读、哪些脱敏，签字后才读，助手回答时注明出自 ERP 哪一行 |
 | `/var/lib/smartfactory` | 全部数据，备份它 |
 
 改完 `sudo systemctl restart smartfactory`。

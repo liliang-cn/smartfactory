@@ -104,6 +104,8 @@ type Server struct {
 	Objects *objects.Service
 	// Plans are the companies' production plans (nil without data).
 	Plans *plan.Service
+	// Governance is Athanor beside the installation (nil when ATHANOR_ADDR is unset).
+	Governance Governor
 	// Health is the server's own vitals (nil: the 运行状况 page says it is off); Model names the
 	// language model the assistants use, false when none is set.
 	Health *health.Sampler
@@ -201,6 +203,7 @@ func (s *Server) Handler() http.Handler {
 	s.scopeRoutes(mux)
 	s.advisorRoutes(mux)
 	s.agentRoutes(mux)
+	s.governedRoutes(mux)
 	s.healthRoutes(mux)
 	s.sessionRoutes(mux)
 	mux.Handle("/", s.static())

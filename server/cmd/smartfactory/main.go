@@ -409,6 +409,7 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 	}
 	// the governed knowledge beside the installation (Athanor): each company's vocabulary and its
 	// library, extracted under it and kept with where every fact came from
+	var governance sfweb.Governor
 	if kb != nil && assistants != nil {
 		if acfg, ok, err := athanor.ConfigFromEnv(); err != nil {
 			return fmt.Errorf("athanor: %w", err)
@@ -453,6 +454,7 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 				gov.Changed(c)
 			}
 			go gov.Run(ctx)
+			governance = gov
 			log.Info("athanor: governing the libraries", "addr", acfg.Addr, "model", acfg.LLM.Name, "embedder", acfg.Embedder.Name)
 		}
 	}
@@ -634,7 +636,7 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 	}
 	ws := &sfweb.Server{
 		Hub: hub, Engine: eng, Keys: keys, Audit: trail, Knowledge: kb, Version: version, Saved: saved, Production: production, Calib: calibration, Series: readings, Guard: cmds, Devices: devs, MQTT: mq, Checks: manual, Hints: hints, Static: web.Dist(), Log: log, Advisors: advisors, AdvisorAPI: advisorAPI, Prefix: cfg.MQTT.Prefix, Agents: assistants,
-		History: plants, Stores: store, Objects: objs, Plans: plans, Models: catalogue,
+		History: plants, Stores: store, Objects: objs, Plans: plans, Models: catalogue, Governance: governance,
 		// The server usually listens on loopback behind a reverse proxy, which the SDK's DNS
 		// rebinding check mistakes for a local-only server; /mcp requires the bearer token anyway.
 		MCP: mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return ms }, &mcp.StreamableHTTPOptions{

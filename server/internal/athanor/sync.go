@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -90,6 +91,10 @@ type Sync struct {
 	// once (the model or its key may be what was fixed), one that failed since waits retryAfter
 	started time.Time
 
+	// erpRunning is set while the due ERP runs are under way, so a slow database never holds up
+	// the libraries and two passes never overlap
+	erpRunning atomic.Bool
+
 	mu     sync.Mutex
 	dirty  map[string]bool
 	active map[string]bool
@@ -130,6 +135,12 @@ func (s *Sync) Run(ctx context.Context) {
 			return
 		case <-s.kick:
 		case <-t.C:
+			if s.erpRunning.CompareAndSwap(false, true) {
+				go func() {
+					defer s.erpRunning.Store(false)
+					s.runDueERP(ctx)
+				}()
+			}
 		}
 		s.mu.Lock()
 		todo := map[string]bool{}

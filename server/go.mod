@@ -14,7 +14,7 @@ require (
 	github.com/ledongthuc/pdf v0.0.0-20261125152515-e8918f005efa
 	github.com/liliang-cn/agent-go/v3 v3.85.0
 	github.com/liliang-cn/alchemy v0.7.9
-	github.com/liliang-cn/athanor v0.2.0
+	github.com/liliang-cn/athanor v0.3.0
 	github.com/liliang-cn/cortexdb/v2 v2.179.0
 	github.com/liliang-cn/semantic-go v0.2.2
 	github.com/mochi-mqtt/server/v2 v2.7.9

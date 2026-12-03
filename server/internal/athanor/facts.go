@@ -2,13 +2,9 @@ package athanor
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"sort"
 	"strconv"
 	"strings"
-
-	cortexv1 "github.com/liliang-cn/cortexdb/v2/pkg/rpc/v1"
 )
 
 // Reading the brain back. Every fact a load wrote carries where it came from (the document, the
@@ -50,7 +46,6 @@ LIMIT 40`
 // Facts is what the brain holds about each name (a substring of either end of a relation) from
 // the company's own documents, the checked facts before the unchecked ones.
 func (c *Client) Facts(ctx context.Context, company string, names []string) ([]Fact, error) {
-	tools := cortexv1.NewToolsServiceClient(c.conn)
 	run := LoadName(company, "") // smartfactory.<company>.doc.
 	seen := map[string]bool{}
 	var out []Fact
@@ -59,23 +54,11 @@ func (c *Client) Facts(ctx context.Context, company string, names []string) ([]F
 		if name == "" {
 			continue
 		}
-		args, _ := json.Marshal(map[string]any{"query": factsQuery, "params": map[string]any{
-			"name": name, "run": run, "refused": "refused", "held": "held"}})
-		res, err := tools.CallTool(c.auth(ctx), &cortexv1.CallToolRequest{Name: "graph_cypher_query", ArgsJson: string(args)})
+		rows, err := c.cypher(ctx, factsQuery, map[string]any{"name": name, "run": run, "refused": "refused", "held": "held"})
 		if err != nil {
-			return nil, fmt.Errorf("athanor brain: %w", err)
+			return nil, err
 		}
-		var r struct {
-			Rows  [][]any `json:"rows"`
-			Error string  `json:"error"`
-		}
-		if err := json.Unmarshal([]byte(res.GetResultJson()), &r); err != nil {
-			return nil, fmt.Errorf("athanor brain: %w", err)
-		}
-		if r.Error != "" {
-			return nil, fmt.Errorf("athanor brain: %s", r.Error)
-		}
-		for _, row := range r.Rows {
+		for _, row := range rows {
 			f := factOf(row)
 			key := f.Subject + "\x00" + f.Relation + "\x00" + f.Object + "\x00" + f.Document + "\x00" + strconv.Itoa(f.Passage)
 			if f.Subject == "" || f.Object == "" || seen[key] {
@@ -111,11 +94,13 @@ func factOf(row []any) Fact {
 		Model: s(9), Vocabulary: s(10), Confidence: conf}
 }
 
-// Reading is what an assistant is given: the facts, and the documents whose facts are not in
-// them yet because a person has still to answer what they were held for.
+// Reading is what an assistant is given: the facts, the documents whose facts are not in them
+// yet because a person has still to answer what they were held for, and the rows of the
+// company's own database (its ERP) that mention the names.
 type Reading struct {
-	Facts []Fact   `json:"facts"`
-	Held  []string `json:"held,omitempty"`
+	Facts []Fact      `json:"facts"`
+	Held  []string    `json:"held,omitempty"`
+	ERP   []ERPRecord `json:"erp,omitempty"`
 }
 
 // Read is the facts about names from the company's documents, with the documents still held.
@@ -132,6 +117,11 @@ func (s *Sync) Read(ctx context.Context, company string, names []string) (Readin
 	for _, d := range docs {
 		if d.State == StateHeld {
 			r.Held = append(r.Held, d.Title)
+		}
+	}
+	if conn, err := s.erpLoad(company); err == nil && conn != nil && conn.Signed != "" {
+		if r.ERP, err = s.c.Records(ctx, conn.Signed, names); err != nil {
+			return Reading{}, err
 		}
 	}
 	return r, nil
