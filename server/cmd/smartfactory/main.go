@@ -40,6 +40,7 @@ import (
 	"smartfactory/internal/adapters"
 	"smartfactory/internal/agents"
 	"smartfactory/internal/anomaly"
+	"smartfactory/internal/athanor"
 	"smartfactory/internal/audit"
 	"smartfactory/internal/auth"
 	"smartfactory/internal/calib"
@@ -405,6 +406,55 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 				}
 			}
 		}()
+	}
+	// the governed knowledge beside the installation (Athanor): each company's vocabulary and its
+	// library, extracted under it and kept with where every fact came from
+	if kb != nil && assistants != nil {
+		if acfg, ok, err := athanor.ConfigFromEnv(); err != nil {
+			return fmt.Errorf("athanor: %w", err)
+		} else if ok {
+			ac, err := athanor.Dial(acfg)
+			if err != nil {
+				return err
+			}
+			defer ac.Close()
+			lib := athanor.Library{
+				Docs: func(company string) ([]athanor.DocRef, error) {
+					docs, err := assistants.Store.Docs(company)
+					out := make([]athanor.DocRef, len(docs))
+					for i, d := range docs {
+						out[i] = athanor.DocRef{ID: d.ID, Title: d.Title, Version: d.Version}
+					}
+					return out, err
+				},
+				Text: func(company, id string) (string, error) {
+					_, text, err := assistants.DocText(company, id)
+					return text, err
+				},
+			}
+			gov, err := athanor.NewSync(ac, kb.Schema, lib, filepath.Join(cfg.Data, "athanor"), log)
+			if err != nil {
+				return fmt.Errorf("athanor: %w", err)
+			}
+			assistants.DocsChanged = gov.Changed
+			assistants.Governed = func(ctx context.Context, company string, names []string) (any, error) {
+				return gov.Read(ctx, company, names)
+			}
+			governed := eng.OnChange
+			eng.OnChange = func(company string, deleted bool) {
+				if governed != nil {
+					governed(company, deleted)
+				}
+				if !deleted {
+					gov.Changed(company)
+				}
+			}
+			for _, c := range eng.CompanyIDs() {
+				gov.Changed(c)
+			}
+			go gov.Run(ctx)
+			log.Info("athanor: governing the libraries", "addr", acfg.Addr, "model", acfg.LLM.Name, "embedder", acfg.Embedder.Name)
+		}
 	}
 	// templates saved or imported on this installation
 	var saved *templates.Store

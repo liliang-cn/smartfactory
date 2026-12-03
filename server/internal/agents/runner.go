@@ -70,6 +70,12 @@ type Runner struct {
 	Plans *plan.Service
 	// Models is the catalogue of ready-made 3D models the shape drawer may search and place.
 	Models *models.Catalog
+	// DocsChanged is told when a company's library changed (a document added, replaced or
+	// removed); nil tells no one.
+	DocsChanged func(company string)
+	// Governed, when set, reads back what the governed brain (Athanor) holds about some names
+	// from the company's own documents, each fact with the document and passage it came from.
+	Governed func(ctx context.Context, company string, names []string) (any, error)
 
 	dir string
 	llm domain.Generator
@@ -203,6 +209,10 @@ func (r *Runner) service(a Agent) (*agentpkg.Service, error) {
 	}
 	if r.Hints != nil {
 		t := anomalyTool(r.Hints, a.Company)
+		all[t.name] = t
+	}
+	if r.Governed != nil {
+		t := governedTool(r.Governed, a.Company)
 		all[t.name] = t
 	}
 	if r.Series != nil {

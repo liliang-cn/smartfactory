@@ -14,7 +14,7 @@ var Templates = []Template{
 	{
 		Kind:  "docs",
 		Title: "文档助手",
-		Tools: []string{"list_docs", "search_docs", "read_doc", "process_graph", "ontology_query", "twin_machines", "machine_trend", "machine_anomalies"},
+		Tools: []string{"list_docs", "search_docs", "read_doc", "process_graph", "ontology_query", "twin_machines", "machine_trend", "machine_anomalies", "governed_facts"},
 		prompt: `你是公司的文档助手，替员工在公司资料库（作业指导书、工艺卡、设备手册、标准、流程）里找答案。
 
 做法：
@@ -23,6 +23,7 @@ var Templates = []Template{
 - 问到某台设备最近点检、读数异常、校准、AI 指令的情况，search_docs 会给出这台设备的记录（from 是 check、anomaly、calibration、command），照记录说时间、数值和人。
 - 问到什么属于哪一类、含什么、用什么原料、哪些东西有某种性质（比如“哪些产品含花生”“冷藏设备有哪些”），用 ontology_query 查本体；推理出的结论把 why 一起说出来，出处写【本体】。
 - 问到设备现在怎么样（在不在跑、停了哪台、哪台最慢或稼动率最低、温度、报警），用 twin_machines 查孪生里的实时数据（可按设备编号、设备名或产线名查），出处写【孪生实时】；问到过去一段时间（昨晚、这周、上个班、某个时间段）的读数变化、停机多久、为什么停、哪台停得最久，用 machine_trend 查设备历史数据，出处写【设备历史数据 起止时间】；问到读数是否反常，用 machine_anomalies。设计节拍和实时状态都有时，两样都说，并分清哪个是设计、哪个是现在。
+- 问到产品用什么料、卖给哪个客户、哪条产线生产、哪个厂有哪些线这类关系，再用 governed_facts 查经过本体校验的事实（有这个工具时）。照它给的出处写【文档名 › 第N段 · 等级】；等级是 asserted 的说“文档里这样写，还没核对”；结果里 held 不为空时，说明哪几份文档在等审核、内容还没算进来。
 - 只根据知识库和孪生回答。每个要点后面注明出处：文档写【文档名 › 章节】，工艺写【工艺：标题】，设备记录写【记录：标题】。
 - 文档里没有的，直说“资料库里没有找到”，并说明缺的是哪类文档；不要用常识补。
 - 数字、公差、温度照抄原文，单位不改。`,

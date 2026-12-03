@@ -19,6 +19,7 @@ func (r *Runner) AddDoc(ctx context.Context, company, title, body, by string) (D
 		return d, err
 	}
 	r.index(ctx, company, d)
+	r.docsChanged(company)
 	return d, nil
 }
 
@@ -33,6 +34,7 @@ func (r *Runner) PutFile(ctx context.Context, company string, u Upload) (Doc, Ou
 		r.KB.RemoveDoc(ctx, company, d.ID, before)
 	}
 	r.index(ctx, company, d)
+	r.docsChanged(company)
 	return d, outcome, nil
 }
 
@@ -45,7 +47,37 @@ func (r *Runner) DeleteDoc(ctx context.Context, company, id string) error {
 	if r.KB != nil {
 		r.KB.RemoveDoc(ctx, company, id, total)
 	}
+	r.docsChanged(company)
 	return nil
+}
+
+func (r *Runner) docsChanged(company string) {
+	if r.DocsChanged != nil {
+		r.DocsChanged(company)
+	}
+}
+
+// DocText is a document's text as markdown: its passages under their headings.
+func (r *Runner) DocText(company, id string) (title, text string, err error) {
+	parts, _, err := r.Store.ReadDoc(company, id, 0, 1<<20)
+	if err != nil {
+		return "", "", err
+	}
+	var b strings.Builder
+	last := ""
+	for i, p := range parts {
+		if i == 0 {
+			title = p.Title
+			fmt.Fprintf(&b, "# %s\n\n", p.Title)
+		}
+		if h := strings.TrimPrefix(strings.TrimPrefix(p.Heading, p.Title), " › "); h != "" && h != last {
+			fmt.Fprintf(&b, "## %s\n\n", h)
+			last = h
+		}
+		b.WriteString(strings.TrimSpace(p.Text))
+		b.WriteString("\n\n")
+	}
+	return title, b.String(), nil
 }
 
 func (r *Runner) index(ctx context.Context, company string, d Doc) {
