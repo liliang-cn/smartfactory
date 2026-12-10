@@ -4,118 +4,25 @@
 
 import type { History } from './history';
 import { Depot } from './depot';
-import { kpiValues } from './kpis';
+import { stepAgv as runAgv, stepTruck as runTruck, type LogisticsHost } from './logistics';
+import { buildSnapshot, exportPlantState, importPlantState, plantFingerprint, restorePlantState, savePlantState, type StateHost } from './state';
+import { ingestField, stepTelemetry as runTelemetry, type TelemetryHost } from './telemetry';
+import {
+  AMBIENT, BUILTIN, HIST_LEN, STATE_LABEL, clamp, cools, countSpan, isMachineSpec, liveFields,
+  machineSpec, pick, pickShare, rand, type SavedPlant,
+} from './util';
 import { intensity, reported, Venue } from './venue';
-import type { MachineCfg } from '@/config/schema';
 import type { PlantLayout } from '@/core/layout';
-import type { PlantState, ProductTuple } from '@/protocol/sfp';
+import type { PlantState } from '@/protocol/sfp';
 import type {
-  AgvState, Alarm, Asset, AssetState, AssetType, Calibration, Command, CommandResult, Delivery, ExtOrder, InventoryState, Job, Later, Kpis, Line, LineKpi, LiveValues, LogEntry, Lot, MachineSpec, OrderFeed,
-  Product, ProductKind, SimEvent, TruckState, TypeSpec,
+  AgvState, Alarm, Asset, AssetState, Calibration, Command, CommandResult, Delivery, ExtOrder, InventoryState, Job, Later, Kpis, Line, LineKpi, LogEntry, OrderFeed,
+  Product, ProductKind, SimEvent, TruckState,
 } from './types';
 
-export const AMBIENT = 22;
-
-// Behaviour of the equipment every plant has, by convention.
-const BUILTIN: Partial<Record<AssetType, TypeSpec>> = {
-  conveyor: { label: '输送线', idleRise: 4, runRise: 14, warn: 50, trip: 60, pIdle: 0.3, pRun: 3.2, vib: 0.9, faults: ['皮带打滑', '驱动电机过流'] },
-  agv: { label: 'AGV 小车', pIdle: 0.15, pRun: 1.8, faults: ['激光雷达检测到障碍', '导航磁条丢失', '驱动轮过流'] },
-  truck: { label: '货车', faults: ['车门传感器异常', '司机未签到'] },
-  buffer: { label: '上料缓存' },
-  outfeed: { label: '成品托盘' },
-  warehouse: { label: '立体仓库' },
-  fgzone: { label: '成品库' },
-  table: { label: '餐桌' },
-};
-
-const machineSpec = (m: MachineCfg): MachineSpec => ({
-  label: m.label, idleRise: m.thermal.idle, runRise: m.thermal.run, warn: m.thermal.warn, trip: m.thermal.trip, tau: m.thermal.tau, wear: m.thermal.wear,
-  pIdle: m.power.idle, pRun: m.power.run, vib: m.vibration, faults: m.faults,
-});
-
-export const isMachineSpec = (s: TypeSpec | undefined): s is MachineSpec => s?.runRise !== undefined;
-
-/**
- * A machine that runs below ambient (a fridge, a cold room): it does not trip on temperature, and
- * a broken one is repaired without waiting for it to cool (stopped, it only warms up).
- */
-const cools = (s: TypeSpec | undefined) => (s?.runRise ?? 0) < 0;
-
-const HIST_LEN = 240;
-/** How long a value from equipment stays authoritative after it arrives. */
-const LIVE_TTL_MS = 20_000;
-
-/** Live field values of an asset if its equipment reported recently. */
-export const liveFields = (a: Asset): LiveValues['f'] | null =>
-  a.live && Date.now() - a.live.at < LIVE_TTL_MS ? a.live.f : null;
-
-const truthy = (v: unknown) => v === true || v === 1 || (typeof v === 'string' && /^(1|true|on|yes|run|running)$/i.test(v));
-const falsy = (v: unknown) => v === false || v === 0 || (typeof v === 'string' && /^(0|false|off|no|stop|stopped|)$/i.test(v));
-const hhmm = (sec: number) => {
-  const m = Math.floor(sec / 60) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-};
-const r2 = (v: number) => Math.round(v * 100) / 100;
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
-const ema = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
-
-export const STATE_LABEL: Record<AssetState, string> = {
-  running: '运行', idle: '待料', blocked: '阻塞', stopped: '停机', fault: '故障', maint: '维护', changeover: '换模',
-  moving: '行驶', waiting: '等待', handling: '装卸', away: '在途', ok: '正常', empty: '缺料', low: '低位', full: '满载',
-  free: '空闲', occupied: '有客', reserved: '已预订', cleaning: '清台',
-};
+export { AMBIENT, STATE_LABEL, countSpan, isMachineSpec, liveFields };
+export type { PlantState, SavedPlant };
 
 type AssetInit = Partial<Asset> & Pick<Asset, 'id' | 'name' | 'type'>;
-
-
-/** A plant as written to disk by the server. */
-export interface SavedPlant {
-  fp: string;
-  state: PlantState;
-  /** completion times within each line's counting window, in layout order */
-  done: number[][];
-  /** the windows they were kept for, in seconds (an hour when missing) */
-  spans?: number[];
-  meas: [string, number[]][];
-  repair: [string, number][];
-  /** tools out for reconditioning: [inventory key, elapsed when back] */
-  recond?: [string, number, number?][];
-  /** shipments on their way, complaints still to come */
-  later?: Later[];
-  /** each line's steel heat, work order and planning state, in layout order */
-  lines?: { lot?: Lot; job?: Job; last?: Job; pmWeek?: number; planEff?: number; pauses?: [number, number | null][]; shiftMark?: { good: number; scrap: number }; noJobUntil?: number }[];
-  /** what each unit on each line carries besides its place (its material lot, flaw, group …), in layout and line order */
-  wip?: Partial<Product>[][];
-  /** guests at the door, delivery orders, the business day, the weather; places' clearing times */
-  venue?: { queue: Venue['queue']; orders: Venue['orders']; counter: number[]; day: Venue['day']; rain: boolean; clear: [string, number][] };
-  /** a depot's store, samples, delivery record and next departures */
-  depot?: { batches: Depot['batches']; samples: Depot['samples']; otif: boolean[]; wasted: number; wastedDay: number; next: Record<string, number> };
-  incoming?: Delivery[];
-  inbound?: PlantSim['inbound'];
-  rhythm?: { shift: string; handoverUntil: number; pause: string; pauseUntil: number; paused: string[]; cold: [number, number]; costToday: number; today: number };
-  /** the last purchase / shipment / complaint number */
-  seq?: number;
-}
-
-/** A plant's replicated state, as sent from the server to browsers: defined by the protocol. */
-export type { PlantState };
-
-/** One of several by their `share` (weight). */
-function pickShare<T extends { share?: number }>(xs: T[]): T | undefined {
-  if (!xs.length) return undefined;
-  let r = Math.random() * xs.reduce((s, x) => s + (x.share ?? 1), 0);
-  return xs.find((x) => (r -= x.share ?? 1) <= 0) ?? xs[xs.length - 1];
-}
-
-/**
- * Seconds of finished parts output and OEE are counted over: the last hour, or four cycles of the
- * slowest machine where one part takes hours (an open-die shaft), so a single part does not swing it.
- */
-export function countSpan(line: Line) {
-  return Math.max(3600, 4 * Math.max(...line.stations.map((s) => s.cycle)));
-}
 
 export class PlantSim {
   readonly layout: PlantLayout;
@@ -1318,404 +1225,53 @@ export class PlantSim {
     while (line.doneTimes.length && line.doneTimes[0] < this.elapsed - span) line.doneTimes.shift();
   }
 
+  private readonly logisticsHost: LogisticsHost = {
+    ready: (a) => this.ready(a),
+    trip: (a, text) => this.trip(a, text),
+    unload: (d, by) => this.unload(d, by),
+    refill: (truck) => this.refill(truck),
+    planInbound: (after) => this.planInbound(after),
+    lowConsumable: () => this.lowConsumable,
+  };
+
+  private readonly telemetryHost: TelemetryHost = {
+    crew: (a) => this.crew(a),
+    stepTool: (a, dt) => this.stepTool(a, dt),
+    ready: (a) => this.ready(a),
+    trip: (a, text) => this.trip(a, text),
+    record: (a, v, quiet, measured) => this.record(a, v, quiet, measured),
+    inv: (key) => this.inv(key),
+    isNight: () => this.night,
+  };
+
+  private readonly stateHost: StateHost = {
+    getAlarmSeq: () => this.alarmSeq,
+    setAlarmSeq: (v) => { this.alarmSeq = v; },
+    getRaised: () => this.raised,
+    setRaised: (v) => { this.raised = v; },
+    getRepairs: () => this.repairs,
+    setRepairs: (v) => { this.repairs = v; },
+    getLater: () => this.later,
+    setLater: (v) => { this.later = v; },
+    getSeq: () => this.seq,
+    setSeq: (v) => { this.seq = v; },
+    getToday: () => this.today,
+    setToday: (v) => { this.today = v; },
+    pretendDone: (line, from, to) => this.pretendDone(line, from, to),
+    deliveryLoad: (every) => this.deliveryLoad(every),
+    inv: (key) => this.inv(key),
+  };
+
   private stepAgv(g: AgvState, dt: number) {
-    const a = g.asset;
-    const spec = a.spec!;
-    a.vel = 0;
-    // A located vehicle (GPS / UWB / the fleet system) drives to where it was reported.
-    const lv = liveFields(a);
-    if (lv && typeof lv.x === 'number' && typeof lv.z === 'number') {
-      const dx = lv.x - g.x;
-      const dz = lv.z - g.z;
-      const dist = Math.hypot(dx, dz);
-      const k = 1 - Math.exp(-dt * 2.5);
-      g.x += dx * k;
-      g.z += dz * k;
-      if (dist > 0.05) g.heading = typeof lv.heading === 'number' ? lv.heading : Math.atan2(dz, dx);
-      a.vel = (dist * k) / Math.max(dt, 1e-3);
-      a.state = a.vel > 0.1 ? 'moving' : 'waiting';
-      a.power = a.vel > 0.1 ? spec.pRun! : spec.pIdle!;
-      if (!this.follower) this.leftDock(g, lv.x, lv.z);
-      return;
-    }
-    if (!this.ready(a)) {
-      a.state = a.fault ? 'fault' : a.maint > 0 ? 'maint' : 'stopped';
-      a.power = a.maint > 0 ? 0 : 0.05;
-      return;
-    }
-
-    if (g.mode === 'dwell') {
-      g.dwell -= dt;
-      a.battery = Math.min(100, a.battery + dt * 0.3); // opportunity charging at docks
-      a.state = g.waiting ? 'waiting' : 'handling';
-      a.power = spec.pIdle!;
-      if (g.dwell <= 0) {
-        if (g.waiting) this.agvAct(g);
-        else { g.mode = 'move'; g.idx = (g.idx + 1) % g.route.length; }
-      }
-      return;
-    }
-
-    const wp = g.route[g.idx];
-    const dx = wp.x - g.x;
-    const dz = wp.z - g.z;
-    const dist = Math.hypot(dx, dz);
-    a.state = 'moving';
-    a.power = spec.pIdle!;
-    if (dist < 0.01) {
-      g.x = wp.x;
-      g.z = wp.z;
-      if (wp.act) {
-        g.waitedT = 0;
-        this.agvAct(g);
-      } else g.idx = (g.idx + 1) % g.route.length;
-      return;
-    }
-
-    // Pivot on the spot, then drive straight: how tape-guided AGVs actually move.
-    const want = Math.atan2(dz, dx);
-    const diff = Math.atan2(Math.sin(want - g.heading), Math.cos(want - g.heading));
-    const turn = 1.8 * a.speed * dt;
-    if (Math.abs(diff) > 0.02) {
-      g.heading += clamp(diff, -turn, turn);
-      a.power = spec.pIdle! + 0.6;
-      if (Math.abs(diff) > 0.15) return;
-    }
-    const vmax = 1.3 * a.speed;
-    const vel = Math.min(vmax, dist * 1.4 + 0.15);
-    const d = Math.min(dist, vel * dt);
-    g.x += (dx / dist) * d;
-    g.z += (dz / dist) * d;
-    a.vel = vel;
-    a.power = spec.pIdle! + spec.pRun! * (vel / vmax);
-    a.battery = Math.max(0, a.battery - dt * 0.045 * a.speed);
-    g.task = this.agvTask(g);
-    a.task = g.task;
-
-    if (Math.random() < dt / 5200) this.trip(a, pick(spec.faults!));
-    if (a.battery < 5) this.trip(a, '电量耗尽');
+    runAgv(this, g, dt, this.logisticsHost);
   }
 
   private stepTruck(t: TruckState, dt: number) {
-    const a = t.asset;
-    a.vel = 0;
-    if (!this.ready(a)) {
-      a.state = a.fault ? 'fault' : a.maint > 0 ? 'maint' : 'stopped';
-      return;
-    }
-    const w = this.layout.words;
-    if (t.phase === 'away') {
-      a.state = 'away';
-      t.wait -= dt;
-      if (this.follower) return;
-      let needed: boolean;
-      let idle: string;
-      if (t.vehicle === 'rider') {
-        needed = this.fg.count > 0;
-        idle = '等单';
-      } else if (t.kind === 'in' && this.supplier) {
-        // the depot's van: comes when a delivery round is due here
-        const d = this.incoming[0];
-        needed = !!d && d.eta - 25_000 <= this.wall();
-        idle = d ? `${d.no} 预计 ${hhmm(((d.eta + 8 * 3600_000) % 86_400_000) / 1000)} 到店` : '没有在途配送';
-      } else if (t.kind === 'out' && this.depot) {
-        needed = !!t.go;
-        idle = '等下一趟配送';
-      } else if (t.kind === 'in' && this.inbound) {
-        needed = this.wall() >= this.inbound.at;
-        idle = `下一车${w.raw}预计 ${hhmm(((this.inbound.at + 8 * 3600_000) % 86_400_000) / 1000)} 到`;
-      } else {
-        // material in: when the store has room, or a consumable runs low (charcoal, meat sets …)
-        needed = t.kind === 'in'
-          ? this.wh.stock < this.wh.cap - 500 || this.lowConsumable
-          : this.fg.count >= 30;
-        idle = t.kind === 'in' ? `待命：${w.raw}库位已满` : `待命：${w.goods}不足 30 ${this.layout.unit}`;
-      }
-      // a vehicle sent by a schedule says when that is; the others count down to their next round
-      const scheduled = t.vehicle === 'rider' || (t.kind === 'in' && this.supplier) || (t.kind === 'out' && this.depot) || (t.kind === 'in' && this.inbound);
-      a.task = needed ? '' : scheduled || t.wait <= 0 ? idle : `预计 ${Math.ceil(t.wait)} 秒后到达`;
-      if (t.wait <= 0 && needed) {
-        t.phase = 'drive';
-        t.idx = 1;
-        t.x = t.route[0].x;
-        t.z = t.route[0].z;
-        t.heading = Math.atan2(t.route[1].z - t.z, t.route[1].x - t.x);
-        t.load = t.kind === 'in' ? (this.inbound?.load ?? 400) : 0;
-      }
-      return;
-    }
-    if (t.phase === 'dock') {
-      a.state = 'handling';
-      t.dock += dt;
-      if (this.follower) return;
-      if (t.vehicle === 'rider') {
-        if (!t.load) t.load = this.venue?.pickUp(3) ?? 0;
-        a.task = `取走 ${t.load} 单外卖`;
-        if (t.dock > 12) {
-          this.truckDone(t, `取走 ${t.load} 单外卖`);
-          t.load = 0;
-        }
-      } else if (t.kind === 'in' && this.supplier) {
-        a.task = '卸货上架';
-        if (t.dock > 20) {
-          const d = this.incoming.shift();
-          if (d) this.unload(d, a);
-          this.truckDone(t, '卸货完成');
-        }
-      } else if (t.kind === 'out' && this.depot) {
-        a.task = '冷链装车';
-        if (t.dock > 30) {
-          t.go = false;
-          this.truckDone(t, '装车完成，出发配送');
-        }
-      } else if (t.kind === 'in') {
-        // a truck is emptied in about 20 s however much it brought (a 400-piece one in 22)
-        const n = Math.min(t.load, Math.max(0, this.wh.cap - this.wh.stock), Math.ceil(Math.max(400 / 22, (this.inbound?.load ?? 0) / 20) * dt));
-        this.wh.stock += n;
-        t.load -= n;
-        a.task = `卸货入库，剩余 ${t.load} 件`;
-        if (t.load <= 0 || t.dock > 30) {
-          this.truckDone(t, `卸货完成，${w.raw}入库`);
-          this.refill(t.asset);
-          if (this.inbound) this.planInbound(this.inbound.due);
-        }
-      } else {
-        const n = Math.min(this.fg.count, Math.ceil((120 / 22) * dt), 120 - t.load);
-        this.fg.count -= n;
-        t.load += n;
-        a.task = `装车 ${t.load} ${this.layout.unit}`;
-        if (t.load >= 120 || this.fg.count === 0 || t.dock > 30) this.truckDone(t, `装车 ${t.load} ${this.layout.unit}，发运`);
-      }
-      return;
-    }
-
-    const wp = t.route[t.idx];
-    const dx = wp.x - t.x;
-    const dz = wp.z - t.z;
-    const dist = Math.hypot(dx, dz);
-    a.state = 'moving';
-    a.task = t.phase === 'leave' ? '离开' : t.vehicle === 'rider' ? '来取外卖' : t.kind === 'in' ? (this.supplier ? '配送到店' : `进厂送${w.raw}`) : '进场提货';
-    if (dist < 0.3) {
-      if (wp.act === 'dock' && t.phase === 'drive') {
-        t.phase = 'dock';
-        t.dock = 0;
-        this.note(a, '到达卸货口', 'info');
-        return;
-      }
-      t.idx++;
-      if (t.idx >= t.route.length) {
-        t.phase = 'away';
-        t.wait = t.vehicle === 'rider' ? rand(20, 150) : t.kind === 'in' ? 140 : 110;
-      }
-      return;
-    }
-    const want = Math.atan2(dz, dx);
-    const diff = Math.atan2(Math.sin(want - t.heading), Math.cos(want - t.heading));
-    t.heading += clamp(diff, -1, 1) * Math.min(1, dt * 2.2);
-    const v = Math.min(9 * a.speed, dist * 0.9 + 1.5) * (Math.abs(diff) > 0.6 ? 0.4 : 1);
-    // Within one step of the waypoint: arrive. With coarse steps (an unwatched plant, a backfill)
-    // the heading lag would otherwise keep the truck circling a waypoint it never quite reaches.
-    if (dist <= v * dt) {
-      t.x = wp.x;
-      t.z = wp.z;
-      t.heading = want;
-      a.vel = v;
-      return;
-    }
-    const d = Math.min(dist, v * dt);
-    t.x += Math.cos(t.heading) * d;
-    t.z += Math.sin(t.heading) * d;
-    // Pull back onto the path so heading lag never lets the truck drift off the road.
-    t.x += (dx / dist) * d * 0.15;
-    t.z += (dz / dist) * d * 0.15;
-    a.vel = v;
-  }
-
-  private truckDone(t: TruckState, text: string) {
-    this.note(t.asset, text, 'info');
-    t.phase = 'leave';
-    t.idx++;
-  }
-
-  private agvTask(g: AgvState): string {
-    const wp = g.route[g.idx];
-    const line = wp.line ? this.lineById[wp.line] : null;
-    if (wp.act === 'load') return '回库取料';
-    if (wp.act === 'drop') return `送料至 ${line!.infeed.id}`;
-    if (wp.act === 'pick') return `前往 ${line!.outfeed.id} 取货`;
-    if (wp.act === 'deliver') return g.cargo ? `${this.layout.words.goods}送至 ${this.fg.id}` : '返回待命点';
-    return g.task;
-  }
-
-  /**
-   * The material a located vehicle handled at a dock moves in the twin when it drives off: the
-   * twin's lines still draw from and fill their own buffers.
-   */
-  private leftDock(g: AgvState, x: number, z: number) {
-    const at = g.route.findIndex((wp) => wp.act && Math.hypot(wp.x - x, wp.z - z) < 0.4);
-    const was = g.dock ?? -1;
-    if (at === was) return;
-    g.dock = at;
-    if (was < 0) return;
-    const wp = g.route[was];
-    const line = wp.line ? this.lineById[wp.line] : null;
-    if (wp.act === 'load' && !g.cargo && this.wh.stock >= 20) {
-      this.wh.stock -= 20;
-      g.cargo = { kind: 'raw', n: 20 };
-    } else if (wp.act === 'drop' && g.cargo?.kind === 'raw') {
-      line!.infeed.stock = Math.min(line!.infeed.cap, line!.infeed.stock + g.cargo.n);
-      g.cargo = null;
-    } else if (wp.act === 'pick' && !g.cargo && line!.outfeed.count > 0) {
-      g.cargo = { kind: 'fg', n: line!.outfeed.count };
-      line!.outfeed.count = 0;
-    } else if (wp.act === 'deliver' && g.cargo?.kind === 'fg') {
-      this.fg.count += g.cargo.n;
-      g.cargo = null;
-    }
-  }
-
-  private agvAct(g: AgvState) {
-    const wp = g.route[g.idx];
-    const line = wp.line ? this.lineById[wp.line] : null;
-    const set = (task: string) => { g.task = task; g.asset.task = task; };
-    const wait = (s: number, task: string) => { g.mode = 'dwell'; g.waiting = true; g.dwell = s; g.waitedT += s; set(task); };
-    const work = (s: number, task: string) => { g.mode = 'dwell'; g.waiting = false; g.dwell = s; set(task); };
-
-    switch (wp.act) {
-      case 'load':
-        if (g.cargo) return work(0.1, '');
-        if (line!.infeed.stock + 20 > line!.infeed.cap) return wait(2, `待命：${line!.infeed.id} 库存充足`);
-        if (this.wh.stock < 20) return wait(2, `待命：${this.layout.words.raw}库存不足`);
-        this.wh.stock -= 20;
-        g.cargo = { kind: 'raw', n: 20 };
-        return work(4, `装载${this.layout.words.raw}`);
-      case 'drop':
-        if (g.cargo) line!.infeed.stock += g.cargo.n;
-        g.cargo = null;
-        return work(3, `卸料至 ${line!.infeed.id}`);
-      case 'pick': {
-        const n = line!.outfeed.count;
-        if (n < Math.min(8, line!.outfeed.cap) && !(g.waitedT > 40 && n > 0)) return wait(2, `等待 ${line!.outfeed.id} ${this.layout.words.goods}`);
-        line!.outfeed.count = 0;
-        g.cargo = { kind: 'fg', n };
-        return work(4, `取走 ${n} ${this.layout.unit}${this.layout.words.goods}`);
-      }
-      case 'deliver': {
-        const had = g.cargo;
-        if (had) this.fg.count += had.n;
-        g.cargo = null;
-        return work(had ? 3 : 0.1, had ? `卸下 ${had.n} ${this.layout.unit}${this.layout.words.goods}` : '');
-      }
-      default:
-        return work(0.1, '');
-    }
+    runTruck(this, t, dt, this.logisticsHost);
   }
 
   private stepTelemetry(a: Asset, dt: number) {
-    this.crew(a);
-    if (a.tool) this.stepTool(a, dt);
-    const s = a.spec;
-    if (a.maint > 0) {
-      a.maint -= dt;
-      a.health = Math.min(1, a.health + dt * 0.03);
-      if (a.maint <= 0) {
-        a.maint = 0;
-        a.health = 1;
-        this.note(a, '维护完成，健康度恢复至 100%', 'op');
-      }
-    }
-
-    if (a.type === 'agv') {
-      if (a.battery < 18) this.raise(a, 'battery', 3, `电量低 ${a.battery.toFixed(0)}%`);
-      else if (a.battery > 25) this.clear(a, 'battery');
-      return;
-    }
-    if (a.type === 'warehouse') {
-      a.state = a.stock < 300 ? 'low' : 'ok';
-      if (a.stock < 300) this.raise(a, 'low', 3, `${this.layout.words.raw}库存低于 300 件，当前 ${a.stock}`);
-      else this.clear(a, 'low');
-      return;
-    }
-    if (!isMachineSpec(s)) return;
-
-    const running = a.state === 'running';
-    const on = this.ready(a);
-    // a station with slots works as hard as it is full (cookers on at the tables that have guests)
-    const load = a.slots ? Math.min(1, a.count / a.slots) : 1;
-    let target = AMBIENT;
-    if (on) target += (running ? s.idleRise + (s.runRise - s.idleRise) * load : s.idleRise) * (0.6 + 0.4 * a.speed) + (1 - a.health) * (s.wear ?? 18);
-    const k = ema(dt, s.tau ?? 40);
-    a.temp += (target - a.temp) * k;
-    // the model without its noise: what it predicts, to hold against what was measured
-    const vibModel = running ? s.vib * (0.7 + 0.3 * a.speed) * (1 + (1 - a.health) * 2.5) : on ? s.vib * 0.06 : 0;
-    const powerModel = on ? s.pIdle + (running ? s.pRun * a.speed * load : 0) : a.maint > 0 ? 0 : 0.1;
-    // the same draws as always, so a seeded run (what-if) plays out as before
-    a.vib = running ? vibModel * rand(0.9, 1.1) : on ? vibModel * rand(0.8, 1.2) : 0;
-    a.power = on ? powerModel * rand(0.96, 1.04) : powerModel;
-    // Measured values win over the model; alarms and wear below then run on the real numbers.
-    const lv = liveFields(a);
-    if (lv) {
-      // The model's prediction for what the machine says it is doing (its state word, when it
-      // sends one): the parameters are judged, not the twin's guess of when a part is there.
-      const ds = typeof lv.state === 'string' ? lv.state : undefined;
-      const mRun = ds !== undefined ? ds === 'running' : running;
-      const mOn = ds !== undefined ? ds === 'running' || ds === 'idle' || ds === 'blocked' : on;
-      let mTarget = AMBIENT;
-      if (mOn) mTarget += (mRun ? s.runRise : s.idleRise) * (0.6 + 0.4 * a.speed) + (1 - a.health) * (s.wear ?? 18);
-      const mPower = mOn ? s.pIdle + (mRun ? s.pRun * a.speed : 0) : ds === 'maint' ? 0 : 0.1;
-      const mVib = mRun ? s.vib * (0.7 + 0.3 * a.speed) * (1 + (1 - a.health) * 2.5) : mOn ? s.vib * 0.06 : 0;
-      // the model keeps its own temperature alongside, from where the machine first reported
-      const measured = typeof lv.temp === 'number' ? lv.temp : undefined;
-      a.shadow ??= { temp: measured ?? a.temp };
-      a.shadow.temp += (mTarget - a.shadow.temp) * k;
-      if (!this.headless) {
-        const tol = { temp: Math.max(2, 0.05 * (s.runRise || 10)), power: Math.max(0.5, 0.1 * (s.pIdle + s.pRun)), vib: Math.max(0.3, 0.15 * s.vib) };
-        const add = (f: 'temp' | 'power' | 'vib', model: number, v: unknown) => {
-          if (typeof v !== 'number' || !Number.isFinite(v)) return;
-          const e = model - v;
-          const r = ((a.resid ??= {})[f] ??= { s: 0, sum: 0, abs: 0, ok: 0 });
-          r.s += dt;
-          r.sum += e * dt;
-          r.abs += Math.abs(e) * dt;
-          if (Math.abs(e) <= tol[f]) r.ok += dt;
-        };
-        add('temp', a.shadow.temp, lv.temp);
-        add('power', mPower, lv.power);
-        add('vib', mVib, lv.vib);
-      }
-      if (typeof lv.temp === 'number') a.temp = lv.temp;
-      if (typeof lv.power === 'number') a.power = lv.power;
-      if (typeof lv.vib === 'number') a.vib = lv.vib;
-    } else {
-      a.shadow = undefined;
-    }
-    a.util += ((running ? 1 : 0) - a.util) * ema(dt, 300);
-    a.avail += ((on ? 1 : 0) - a.avail) * ema(dt, 600);
-
-    const up = a.machine?.upkeep;
-    if (running) {
-      const over = Math.max(0, a.temp - s.warn) / 10;
-      // health falls from 100 % to the 45 % that calls for maintenance over `pm` running hours
-      const wear = up ? 0.55 / (up.pm * 3600) : 5e-5;
-      a.health = Math.max(0.05, a.health - dt * wear * a.speed * a.speed * (1 + over));
-    }
-
-    if (on && a.temp > s.warn) this.raise(a, 'temp', 2, `温度高 ${a.temp.toFixed(0)}°C，报警值 ${s.warn}°C`);
-    else if (a.temp < s.warn - 2) this.clear(a, 'temp');
-    if (!a.fault && a.temp > s.trip && !cools(s)) this.trip(a, `温度超限 ${a.temp.toFixed(0)}°C，自动停机`);
-
-    if (a.health < 0.35) this.raise(a, 'health', 3, `健康度 ${(a.health * 100).toFixed(0)}%，建议安排维护`);
-    else if (a.health > 0.4) this.clear(a, 'health');
-
-    if (running && !a.fault && !lv) {
-      const rate = (1 / ((a.calib?.mtbf ?? up?.mtbf ?? 3.33) * 3600)) * (1 + (1 - a.health) * 6) * a.speed * a.speed;
-      if (Math.random() < rate * dt) this.trip(a, pick(s.faults));
-      else if (up?.stops && Math.random() < (up.stops.perHour / 3600) * dt * (this.night ? this.layout.calendar?.night?.stops ?? 1 : 1)) {
-        // a short stop: the operator clears it, no crew needed
-        this.trip(a, `短停：${pick(up.stops.reasons)}`);
-        a.repairAt = this.elapsed + rand(up.stops.secs[0], up.stops.secs[1]);
-      }
-    }
+    runTelemetry(this, a, dt, this.telemetryHost);
   }
 
   // ---------- inventory ----------
@@ -2072,122 +1628,7 @@ export class PlantSim {
    * the simulated ones while fresh; state changes go through the same paths operators use.
    */
   ingest(id: string, field: string, value: number | string | boolean, src: string): boolean {
-    const a = this.assets.get(id);
-    if (!a) return false;
-    // a person's reading (a form filled in on a phone): a measured unit for the quality chart and
-    // nothing more; the machine is not reporting on its own, so the simulation keeps running it
-    if (src === 'manual') {
-      const v = typeof value === 'number' ? value : Number(value);
-      if (field === 'measure' && a.measure && Number.isFinite(v)) this.record(a, v, false, true);
-      return true;
-    }
-    a.live ??= { src, at: 0, f: {} };
-    const prev = a.live.f[field];
-    a.live.src = src;
-    a.live.at = Date.now();
-    a.live.f[field] = value;
-    const num = typeof value === 'number' ? value : Number(value);
-    // inventory counts from a stock / booking system: inv.<key> available, cap.<key> capacity
-    if (field.startsWith('inv.') || field.startsWith('cap.')) {
-      const it = this.inv(field.slice(4));
-      if (it && Number.isFinite(num)) {
-        if (field.startsWith('inv.')) it.avail = Math.max(0, Math.round(num));
-        else it.cap = Math.max(0, Math.round(num));
-      }
-      return true;
-    }
-    // vehicles report position and task; their state words are not machine states
-    if (a.type === 'agv' || a.type === 'truck') {
-      if (field === 'battery' && Number.isFinite(num)) a.battery = num;
-      if (field === 'task' && typeof value === 'string') a.task = value;
-      return true;
-    }
-    switch (field) {
-      case 'running':
-        if (truthy(value)) a.enabled = true;
-        else if (falsy(value)) a.enabled = false;
-        break;
-      case 'state':
-        this.deviceState(a, String(value), src);
-        break;
-      case 'fault':
-        if (falsy(value)) this.deviceRecovered(a, src);
-        else this.deviceFault(a, typeof value === 'string' ? value : '');
-        break;
-      case 'faultCode':
-        if (num === 0) this.deviceRecovered(a, src);
-        else if (Number.isFinite(num)) this.deviceFault(a, a.spec?.faults?.[num - 1] ?? `故障代码 ${num}`);
-        break;
-      case 'health':
-        if (Number.isFinite(num)) a.health = clamp(num, 0, 1);
-        break;
-      case 'toolUsed':
-        if (a.tool && Number.isFinite(num)) a.tool.used = Math.max(0, Math.round(num));
-        break;
-      case 'toolLife':
-        if (a.tool && num > 0) a.tool.life = Math.round(num);
-        break;
-      case 'speed':
-        if (Number.isFinite(num)) a.speed = clamp(num > 5 ? num / 100 : num, 0.5, 1.5);
-        break;
-      case 'measure':
-        // one message per measured unit (MQTT)
-        if (a.measure && Number.isFinite(num)) this.record(a, num, false, true);
-        break;
-      case 'mcount': {
-        // polled protocols: a new unit was measured when the counter moved
-        const last = a.live.f.lastMeasure;
-        if (a.measure && prev !== undefined && Number(prev) !== num && typeof last === 'number') this.record(a, last, false, true);
-        break;
-      }
-      case 'stock':
-        if (Number.isFinite(num)) a.stock = num;
-        break;
-      case 'count':
-        if (Number.isFinite(num)) a.count = num;
-        break;
-      case 'cycles':
-        // a machine's own part counter: kept for calibration, the twin counts its own units
-        break;
-      case 'battery':
-        if (Number.isFinite(num)) a.battery = num;
-        break;
-    }
-    return true;
-  }
-
-  /** running / idle / blocked / stopped / fault / maint as the machine reports it. */
-  private deviceState(a: Asset, v: string, src: string) {
-    if (v === 'fault') {
-      const f = a.live?.f;
-      const code = Number(f?.faultCode);
-      this.deviceFault(a, typeof f?.fault === 'string' && f.fault ? f.fault : code > 0 ? a.spec?.faults?.[code - 1] ?? '' : '');
-      return;
-    }
-    this.deviceRecovered(a, src);
-    if (v === 'changeover') {
-      // the machine is changing its tool; keep the twin in changeover while it says so
-      a.changing = Math.max(a.changing, 5);
-      return;
-    }
-    if (v === 'maint') a.maint = Math.max(a.maint, 5);
-    else a.maint = 0;
-    if (v === 'stopped') a.enabled = false;
-    else if (v !== 'maint') a.enabled = true;
-  }
-
-  private deviceFault(a: Asset, text: string) {
-    const t = text || `设备上报故障（${a.live?.src ?? '设备'}）`;
-    if (!a.fault) this.trip(a, t);
-    else if (text && a.fault.text !== text) a.fault.text = text;
-  }
-
-  private deviceRecovered(a: Asset, src: string) {
-    if (!a.fault) return;
-    a.fault = null;
-    a.repairAt = undefined;
-    this.clear(a, 'fault');
-    this.note(a, `设备已恢复运行（${src}）`, 'op');
+    return ingestField(this, id, field, value, src, this.telemetryHost);
   }
 
   // ---------- running as the equipment (device emulator) ----------
@@ -2233,111 +1674,21 @@ export class PlantSim {
 
   /** A compact picture of the plant for the server (MCP tools read it). */
   snapshot() {
-    const k = this.kpis();
-    const L = this.layout;
-    const areaName = new Map(L.areas.map((a) => [a.code, a.name]));
-    return {
-      id: L.id, name: L.name, hall: L.hall, unit: L.unit,
-      areas: L.areas.map((a) => ({ code: a.code, name: a.name, lines: a.lines })),
-      kpis: {
-        oee: r2(k.oee), avail: r2(k.avail), perf: r2(k.perf), quality: r2(k.quality),
-        throughputPerHour: r2(k.tp), good: k.good, scrap: k.scrap, powerKW: r2(k.power), energyKWh: r2(k.energy), clock: hhmm(this.clock),
-        // share of the stations whose readings come from the equipment, the rest simulated
-        measuredShare: r2(k.measured),
-        electricityCostToday: r2(k.cost), pricePerKWh: r2(k.price),
-      },
-      // the pack's own figures, as the twin shows them (翻台率, 准时配送率 …)
-      figures: kpiValues(this).map((x) => ({ id: x.id, label: x.label, value: r2(x.value), text: x.text, sub: x.sub, measuredShare: r2(x.measured) })),
-      shift: this.shift || undefined, pause: this.pause || undefined,
-      places: this.places.length ? this.places.map((a) => ({
-        id: a.id, area: a.place!.area, seats: a.place!.seats, state: a.state, people: a.count,
-        minutes: Math.round((this.elapsed - (a.since ?? 0)) / 60), source: reported(a) ? a.live!.src : 'sim',
-      })) : undefined,
-      queue: this.venue ? this.venue.queue.map((g) => ({ people: g.n, minutes: Math.round((this.elapsed - g.at) / 60) })) : undefined,
-      venue: this.venue ? { ...this.venue.figures(), day: this.venue.day } : undefined,
-      depot: this.depot ? {
-        ...this.depot.figures(),
-        batches: this.depot.batches.map((b) => ({ no: b.no, product: b.product, qty: b.qty, made: hhmm(((b.made + 8 * 3600_000) % 86_400_000) / 1000), hoursLeft: Math.round((b.expires - this.wall()) / 360_000) / 10 })),
-      } : undefined,
-      incoming: this.supplier ? this.incoming.map((d) => ({ no: d.no, from: d.from, items: d.items, eta: hhmm(((d.eta + 8 * 3600_000) % 86_400_000) / 1000) })) : undefined,
-      inbound: this.inbound ? { supplier: this.inbound.supplier, due: hhmm(((this.inbound.due + 8 * 3600_000) % 86_400_000) / 1000), late: this.inbound.late && this.wall() >= this.inbound.due } : undefined,
-      coldChain: this.cold[1] ? r2(this.cold[0] / this.cold[1]) : undefined,
-      lines: this.lines.map((l, i) => ({
-        id: l.id, name: l.name, area: areaName.get(l.layout.area), product: l.layout.product.name, oee: r2(k.lines[i].oee), throughputPerHour: r2(k.lines[i].tp), measuredShare: r2(k.lines[i].measured),
-        good: l.good, scrap: l.scrap,
-      })),
-      alarms: this.alarms.slice(0, 60).map((x) => ({ asset: x.asset, text: x.text, prio: x.prio, at: hhmm(x.at), active: x.active, acked: x.acked })),
-      inventory: this.inventory.map((i) => ({
-        key: i.key, label: i.label, unit: i.unit, kind: i.kind === 'lend' ? '借用（会归还）' : '消耗（需补货）',
-        capacity: i.cap, available: i.avail, inUse: i.kind === 'lend' ? i.cap - i.avail : undefined,
-      })),
-      assets: [...this.assets.values()].map((a) => ({
-        id: a.id, name: a.name, type: a.type, line: a.line?.name, area: a.line ? areaName.get(a.line.layout.area) : undefined, state: a.fault ? 'fault' : a.state, fault: a.fault?.text,
-        temp: r2(a.temp), power: r2(a.power), vib: r2(a.vib), health: r2(a.health), util: r2(a.util), speed: r2(a.speed),
-        // the machine's own body-temperature limits, so a reader can tell what the reading means
-        tempWarn: a.spec?.warn, tempTrip: a.spec?.trip,
-        live: liveFields(a) ? a.live!.src : undefined,
-        tool: a.tool ? `${a.tool.label} ${a.tool.used}/${a.tool.life} 次（${Math.round((a.tool.used / a.tool.life) * 100)}%）${a.changing > 0 ? '，更换中' : ''}` : undefined,
-      })),
-    };
+    return buildSnapshot(this);
   }
 
   // ---------- replication (server → browsers) ----------
 
   /** Everything a follower needs to match this plant; drains the event queue unless told not to. */
   exportState(drain = true): PlantState {
-    const p3 = (v: number) => Math.round(v * 1000) / 1000;
-    return {
-      clock: p3(this.clock), elapsed: p3(this.elapsed), energy: p3(this.energyKWh), power: p3(this.powerKW), alarmSeq: this.alarmSeq,
-      assets: [...this.assets.values()].map((a) => ({
-        id: a.id, enabled: a.enabled, speed: a.speed, fault: a.fault, maint: p3(a.maint), state: a.state,
-        temp: p3(a.temp), vib: p3(a.vib), power: p3(a.power), health: p3(a.health), util: p3(a.util), avail: p3(a.avail),
-        cycles: a.cycles, progress: p3(a.progress), busy: a.busy?.id ?? null, reading: a.reading ?? null, rejects: a.rejects,
-        verdict: a.verdict ?? null, stock: a.stock, count: a.count, battery: p3(a.battery), vel: p3(a.vel), task: a.task, live: a.live ?? null,
-        toolUsed: a.tool?.used, toolLimit: a.tool?.limit, toolLife: a.tool?.life, changing: a.changing ? p3(a.changing) : undefined,
-        since: a.place ? p3(a.since ?? 0) : undefined,
-      })),
-      lines: this.lines.map((l) => ({
-        id: l.id, spawnT: p3(l.spawnT), pid: l.pid, good: l.good, scrap: l.scrap, tp: l.doneTimes.length,
-        lot: l.lot ? [l.lot.no, l.lot.supplier] as [string, string] : undefined,
-        job: l.job ? [l.job.no, l.job.name, l.job.qty, l.job.good, l.job.issued] as [string, string, number, number, number] : undefined,
-        products: l.products.map((x) => [x.id, p3(x.s), x.done, x.proc, p3(x.t), x.kind, p3(x.stall), x.held ?? null] as ProductTuple),
-        groups: l.gate !== undefined ? l.products.map((x) => x.n ?? 0) : undefined,
-        slots: l.gate !== undefined ? l.products.map((x) => x.slot ?? -1) : undefined,
-      })),
-      agvs: this.agvs.map((g) => ({
-        id: g.asset.id, idx: g.idx, x: p3(g.x), z: p3(g.z), heading: p3(g.heading), cargo: g.cargo, mode: g.mode,
-        dwell: p3(g.dwell), waiting: g.waiting, waitedT: p3(g.waitedT), task: g.task,
-      })),
-      trucks: this.trucks.map((t) => ({
-        id: t.asset.id, idx: t.idx, x: p3(t.x), z: p3(t.z), heading: p3(t.heading), phase: t.phase, wait: p3(t.wait), dock: p3(t.dock), load: t.load,
-      })),
-      alarms: this.alarms.slice(0, 80),
-      log: this.log.slice(0, 60),
-      inventory: this.inventory.map((i) => [i.key, i.avail, i.cap] as [string, number, number]),
-      venue: this.venue ? {
-        q: this.venue.queue.map((g) => [g.n, p3(g.at)] as [number, number]), day: { ...this.venue.day }, rain: this.venue.rain,
-        orders: this.venue.orders.length, counter: this.venue.counter.length,
-      } : undefined,
-      depot: this.depot ? {
-        batches: this.depot.batches.map((b) => [b.no, b.product, b.qty, b.made, b.expires] as [string, string, number, number, number]),
-        samples: this.depot.samples.length, otif: [this.depot.otif.filter(Boolean).length, this.depot.otif.length], wasted: this.depot.wasted,
-      } : undefined,
-      incoming: this.supplier ? this.incoming.map((d) => [d.no, d.from, d.eta, d.items] as [string, string, number, Record<string, number>]) : undefined,
-      cold: this.cold[1] ? [this.cold[0], this.cold[1]] : undefined,
-      rhythm: { shift: this.shift, handover: this.handoverUntil > this.elapsed, pause: this.pause, cost: Math.round(this.costToday * 100) / 100, price: this.price() },
-      // whether it is late is only known once it was due
-      inbound: this.inbound ? { due: this.inbound.due, at: this.wall() >= this.inbound.due ? this.inbound.at : this.inbound.due, load: this.inbound.load, supplier: this.inbound.supplier, late: this.inbound.late && this.wall() >= this.inbound.due } : undefined,
-      events: drain ? this.events.splice(0) : [],
-    };
+    return exportPlantState(this, this.stateHost, drain);
   }
 
   // ---------- persistence (server restarts) ----------
 
   /** Identifies the plant's structure; saved state only applies to the same structure. */
   fingerprint(): string {
-    const lines = this.lines.map((l) => `${l.id}:${l.stations.map((a) => a.id).join(',')}`).join(';');
-    return `${lines}|${this.agvs.map((g) => g.asset.id).join(',')}|${this.trucks.map((t) => t.asset.id).join(',')}`;
+    return plantFingerprint(this);
   }
 
   /**
@@ -2345,58 +1696,7 @@ export class PlantSim {
    * refill within minutes); SPC readings, which take much longer to accumulate, are kept.
    */
   saveState(): SavedPlant {
-    const r = (v: number) => Math.round(v * 1000) / 1000;
-    const assets = [...this.assets.values()];
-    return {
-      fp: this.fingerprint(),
-      state: this.exportState(false),
-      done: this.lines.map((l) => l.doneTimes.map(r)),
-      spans: this.lines.map(countSpan),
-      meas: assets.filter((a) => a.hist.meas.length).map((a) => [a.id, a.hist.meas.map(r)]),
-      repair: assets.filter((a) => a.repairAt !== undefined).map((a) => [a.id, a.repairAt!]),
-      recond: this.repairs,
-      later: this.later,
-      lines: this.lines.map((l) => ({
-        lot: l.lot, job: l.job, last: l.last, pmWeek: l.pmWeek, planEff: l.planEff,
-        // JSON has no Infinity: a stop still going on is saved open-ended
-        pauses: l.pauses.map(([a, b]) => [a, Number.isFinite(b) ? b : null] as [number, number | null]), shiftMark: l.shiftMark, noJobUntil: l.noJobUntil,
-      })),
-      wip: this.lines.map((l) => l.products.map((p) => {
-        const { id: _i, s: _s, done: _d, proc: _p, t: _t, kind: _k, stall: _st, held: _h, ...rest } = p;
-        return rest;
-      })),
-      venue: this.venue ? {
-        queue: this.venue.queue, orders: this.venue.orders, counter: this.venue.counter, day: this.venue.day, rain: this.venue.rain,
-        clear: this.places.filter((a) => a.clear !== undefined).map((a) => [a.id, a.clear!] as [string, number]),
-      } : undefined,
-      depot: this.depot ? { batches: this.depot.batches, samples: this.depot.samples, otif: this.depot.otif, wasted: this.depot.wasted, wastedDay: this.depot.wastedDay, next: this.depot.next } : undefined,
-      incoming: this.incoming,
-      inbound: this.inbound,
-      rhythm: {
-        shift: this.shift, handoverUntil: this.handoverUntil, pause: this.pause, pauseUntil: this.pauseUntil,
-        paused: [...this.assets.values()].filter((a) => a.pause).map((a) => a.id), cold: this.cold, costToday: this.costToday, today: this.today,
-      },
-      seq: this.seq,
-    };
-  }
-
-  /** Points stations with slots and places at the units they hold, from the units' own records. */
-  private relink() {
-    for (const line of this.lines) {
-      if (line.gate === undefined) continue;
-      for (const a of line.stations) {
-        if (!a.slots) continue;
-        a.count = 0;
-        a.busy = null;
-      }
-      for (const p of line.products) {
-        const a = p.proc >= 0 ? line.stations[p.proc] : null;
-        if (!a?.slots) continue;
-        a.count++;
-        a.busy ??= p;
-      }
-      for (const pl of this.places) if (pl.place!.line === line.id) pl.busy = line.products.find((p) => p.slot === pl.place!.slot) ?? null;
-    }
+    return savePlantState(this, this.stateHost);
   }
 
   /**
@@ -2422,172 +1722,12 @@ export class PlantSim {
 
   /** Carries on from a saved state; false (and nothing changed) if the plant's structure differs. */
   restoreState(saved: SavedPlant): boolean {
-    if (saved.fp !== this.fingerprint()) return false;
-    this.importState(saved.state);
-    this.lines.forEach((l, i) => {
-      if (saved.done[i]) l.doneTimes = saved.done[i];
-      // kept for a shorter window than the line counts over now: the older part is taken at its usual pace
-      const had = saved.spans?.[i] ?? 3600;
-      if (had < countSpan(l)) this.pretendDone(l, this.elapsed - countSpan(l), this.elapsed - had);
-    });
-    for (const [id, m] of saved.meas) {
-      const a = this.assets.get(id);
-      if (a) a.hist.meas = m;
-    }
-    for (const [id, t] of saved.repair) {
-      const a = this.assets.get(id);
-      if (a) a.repairAt = t;
-    }
-    this.repairs = saved.recond ?? [];
-    this.later = saved.later ?? [];
-    this.lines.forEach((l, i) => {
-      const x = saved.lines?.[i];
-      if (x) {
-        Object.assign(l, { lot: x.lot, job: this.ownOrder(l, x.job), last: this.ownOrder(l, x.last), pmWeek: x.pmWeek, planEff: x.planEff, shiftMark: x.shiftMark, noJobUntil: x.noJobUntil });
-        l.pauses = (x.pauses ?? []).map(([a, b]) => [a, b ?? Infinity]);
-      }
-      // what the units carried: their lot, flaw, the time they need here, the group and its place
-      const wip = saved.wip?.[i];
-      if (wip) l.products.forEach((p, k) => Object.assign(p, wip[k] ?? {}));
-    });
-    this.relink();
-    const v = saved.venue;
-    if (v && this.venue) {
-      Object.assign(this.venue, { queue: v.queue, orders: v.orders, counter: v.counter, day: { ...this.venue.day, ...v.day }, rain: v.rain });
-      for (const [id, c] of v.clear) {
-        const a = this.assets.get(id);
-        if (a) a.clear = c;
-      }
-    }
-    const d = saved.depot;
-    if (d && this.depot) Object.assign(this.depot, { batches: d.batches, samples: d.samples, otif: d.otif, wasted: d.wasted, wastedDay: d.wastedDay, next: d.next });
-    if (saved.incoming) this.incoming = saved.incoming;
-    if (saved.inbound) {
-      this.inbound = saved.inbound;
-      // a delivery sized when the lines were starved (saved by an earlier version) brings what they need
-      const every = this.layout.logistics.inbound.every;
-      if (every) this.inbound.load = Math.max(this.inbound.load, this.deliveryLoad(every));
-    }
-    const r = saved.rhythm;
-    if (r) {
-      Object.assign(this, { shift: r.shift, handoverUntil: r.handoverUntil, pause: r.pause, pauseUntil: r.pauseUntil, cold: r.cold, costToday: r.costToday, today: r.today });
-      for (const id of r.paused) {
-        const a = this.assets.get(id);
-        if (a) a.pause = r.pause || undefined;
-      }
-    }
-    this.seq = saved.seq ?? this.seq;
-    // carry on in the present: the plant's wall clock is now
-    this.epoch = Date.now() - this.elapsed * 1000;
-    return true;
-  }
-
-  /**
-   * An order from a saved state as this line can carry on with it: its part number found again in
-   * the line's own list (the place it had there may have moved), or none when the line no longer
-   * makes that part (the company was changed under it: another product).
-   */
-  private ownOrder(line: Line, job: Job | undefined): Job | undefined {
-    if (!job) return undefined;
-    const k = this.variants(line).findIndex((v) => v.partNo === job.partNo);
-    return k < 0 ? undefined : { ...job, variant: k };
+    return restorePlantState(this, saved, this.stateHost);
   }
 
   /** Adopts the server's state; local motion continues from here until the next frame. */
   importState(s: PlantState) {
-    this.clock = s.clock;
-    this.elapsed = s.elapsed;
-    this.energyKWh = s.energy;
-    this.powerKW = s.power;
-    this.alarmSeq = s.alarmSeq;
-    const busy: [Asset, string][] = [];
-    for (const x of s.assets) {
-      const a = this.assets.get(x.id);
-      if (!a) continue;
-      if (x.reading && x.reading.at !== a.reading?.at) {
-        a.hist.meas.push(x.reading.v);
-        if (a.hist.meas.length > 60) a.hist.meas.shift();
-      }
-      Object.assign(a, {
-        enabled: x.enabled, speed: x.speed, fault: x.fault, maint: x.maint, state: x.state, temp: x.temp, vib: x.vib, power: x.power,
-        health: x.health, util: x.util, avail: x.avail, cycles: x.cycles, progress: x.progress, reading: x.reading ?? undefined,
-        rejects: x.rejects, verdict: x.verdict ?? undefined, stock: x.stock, count: x.count, battery: x.battery, vel: x.vel, task: x.task,
-        live: x.live ?? undefined, busy: null, changing: x.changing ?? 0, since: x.since ?? a.since,
-      });
-      if (a.tool && x.toolUsed !== undefined) a.tool.used = x.toolUsed;
-      if (a.tool && x.toolLimit !== undefined) a.tool.limit = x.toolLimit;
-      if (a.tool && x.toolLife) a.tool.life = x.toolLife;
-      if (x.busy) busy.push([a, x.busy]);
-    }
-    const byId = new Map<string, Product>();
-    for (const x of s.lines) {
-      const l = this.lineById[x.id];
-      if (!l) continue;
-      l.spawnT = x.spawnT;
-      l.pid = x.pid;
-      // a follower shows the order the server is running; the server keeps its own
-      if (x.job && this.follower) l.job = { ...(l.job ?? ({} as Job)), no: x.job[0], name: x.job[1], qty: x.job[2], good: x.job[3], issued: x.job[4] };
-      if (x.lot) l.lot = { no: x.lot[0], supplier: x.lot[1], factor: l.lot?.factor ?? 1, left: l.lot?.no === x.lot[0] ? l.lot.left : 0 };
-      l.good = x.good;
-      l.scrap = x.scrap;
-      // Only the count of the last hour's completions matters locally (throughput KPI).
-      if (l.doneTimes.length !== x.tp) l.doneTimes = new Array(x.tp).fill(this.elapsed);
-      l.products = x.products.map(([id, ps, done, proc, t, kind, stall, held]) => {
-        const p: Product = { id, s: ps, done, proc, t, kind, stall, held: held ?? undefined };
-        byId.set(id, p);
-        return p;
-      });
-    }
-    for (const [a, id] of busy) a.busy = byId.get(id) ?? null;
-    // the groups on walk-flow lines and the places they hold
-    for (const x of s.lines) {
-      const l = this.lineById[x.id];
-      if (!l || (!x.groups && !x.slots)) continue;
-      l.products.forEach((p, k) => {
-        if (x.groups?.[k]) p.n = x.groups[k];
-        if (x.slots && x.slots[k] >= 0) p.slot = x.slots[k];
-      });
-    }
-    this.relink();
-    const v = s.venue;
-    if (v && this.venue && this.follower) {
-      this.venue.queue = v.q.map(([n, at]) => ({ n, at, until: Infinity }));
-      Object.assign(this.venue.day, v.day);
-      this.venue.rain = v.rain;
-      this.venue.counter.length = v.counter;
-    }
-    if (s.depot && this.depot && this.follower) {
-      this.depot.batches = s.depot.batches.map(([no, product, qty, made, expires]) => ({ no, product, qty, made, expires }));
-      this.depot.wasted = s.depot.wasted;
-      this.depot.otif = [...Array(s.depot.otif[1])].map((_, i) => i < s.depot!.otif[0]);
-      this.depot.samples = Array.from({ length: s.depot.samples }, () => ['', '', 0] as [string, string, number]);
-    }
-    if (s.incoming && this.follower) this.incoming = s.incoming.map(([no, from, eta, items]) => ({ no, from, to: this.layout.id, items, departed: 0, eta, planned: eta, full: true }));
-    if (s.cold) this.cold = [s.cold[0], s.cold[1]];
-    if (s.inbound && this.follower) this.inbound = { ...s.inbound };
-    if (s.rhythm && this.follower) {
-      this.shift = s.rhythm.shift;
-      this.pause = s.rhythm.pause;
-      this.handoverUntil = s.rhythm.handover ? this.elapsed + 1 : 0;
-      this.costToday = s.rhythm.cost;
-    }
-    for (const x of s.agvs) {
-      const g = this.agvs.find((v) => v.asset.id === x.id);
-      if (g) Object.assign(g, { idx: x.idx, x: x.x, z: x.z, heading: x.heading, cargo: x.cargo, mode: x.mode, dwell: x.dwell, waiting: x.waiting, waitedT: x.waitedT, task: x.task });
-    }
-    for (const x of s.trucks) {
-      const t = this.trucks.find((v) => v.asset.id === x.id);
-      if (t) Object.assign(t, { idx: x.idx, x: x.x, z: x.z, heading: x.heading, phase: x.phase, wait: x.wait, dock: x.dock, load: x.load });
-    }
-    this.alarms = s.alarms;
-    this.raised = new Set(s.alarms.filter((x) => x.active).map((x) => `${x.asset} ${x.code}`));
-    this.log = s.log;
-    for (const [k, avail, cap] of s.inventory ?? []) {
-      const it = this.inv(k);
-      if (it) Object.assign(it, { avail, cap });
-    }
-    this.events.push(...s.events);
-    this.synced = true;
+    importPlantState(this, s, this.stateHost);
   }
 
   // ---------- derived ----------

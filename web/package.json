@@ -10,6 +10,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4719",
     "schema": "node scripts/schema.ts",
+    "test": "node --test src/sim/sim.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

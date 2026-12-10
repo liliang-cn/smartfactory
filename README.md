@@ -29,18 +29,16 @@ A smart factory a company runs on its own server: an admin console, a live 3D tw
 - Checks: patrol rounds, first-article checks and lab results filled in on a phone at the machine (from the code printed on it, offline too). Readings outside their limits are flagged on the spot, and overdue rounds are listed.
 - Commands: rules every command to a machine must pass, how far the AI may act alone, and AI commands waiting for an operator.
 
-### Materials and R&D
+### Materials and custom records
 - BOM: multi-level, in revisions, with a kit check for a quantity that flags shortages.
-- Stores: stock by heat or batch, receipts, issues, counts, safety stock, tracing, and purchase lines that give the plan its material arrival times.
-- Dies: each die's press, strokes against its design life, re-sinking and scrapping.
-- R&D: new part development, from drawing and die revisions through trial forgings and inspection to sign-off.
+- Stores: stock by lot or batch, receipts, issues, counts, safety stock, tracing, and purchase lines that give the plan its material arrival times.
+- Records: each company defines its own object types and fields in the console (such as dies, R&D trials, dining tables, or site assets) and manages their records over the UI, REST API, MCP, and AI assistants — with no industry-specific modules hardcoded in the server.
 
 ### Data
 - Connect: an embedded MQTT broker with a token or certificate per device, Modbus, OPC UA and MQTT sources, an edge gateway (`smartfactory edge`), a device emulator (`smartfactory devices`), ERP connections, and an optional PostgreSQL history database.
 - Anomalies: learns each machine's normal readings and gives a hint when one stays off.
 - Calibration: fits each machine's simulation to what it measured.
 - Value: what the twin and its AI did for the company over a period.
-- Restaurants: table status from a camera box, the POS or a waiter's phone (`/waiter`).
 
 ### AI
 Works with any OpenAI-compatible model. Without one, the assistants are off and everything else works, the knowledge base included.

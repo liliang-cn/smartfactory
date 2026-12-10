@@ -1,7 +1,7 @@
 // Every plant of the company on one site. Each plant keeps its own lot (hall, models, side
 // roads); the site adds the shared ground and front roads. A card over each plant shows its
 // figures; clicking the card or the plant flies there and opens the plant.
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import { runtime, useTick, useUI, type PlantRuntime } from '@/state/store';
 import type { Asset } from '@/sim/types';
 import { applyTint, buildModel, initTint, type ModelHandle } from '@/three/factory';
 import { P } from '@/three/kit';
+import { getSimReadyVersion, subscribeSimReady } from '@/three/simready';
 import { buildCampus, buildWorld } from '@/three/world';
 import { plantFigures, shortLabel } from '@/ui/group';
 import { rate } from '@/ui/status';
@@ -122,7 +123,8 @@ const CampusPlant = memo(function CampusPlant({ slot, plant, hovered, onHover, p
 }) {
 
   const L = slot.layout;
-  const world = useMemo(() => freeze(buildWorld(L, true)), [L]);
+  const srVer = useSyncExternalStore(subscribeSimReady, getSimReadyVersion);
+  const world = useMemo(() => freeze(buildWorld(L, true)), [L, srVer]);
   const models = useMemo(() => [...plant.sim.assets.values()].map((a) => {
     const m = buildModel(a, L);
     initTint(m);
@@ -137,7 +139,7 @@ const CampusPlant = memo(function CampusPlant({ slot, plant, hovered, onHover, p
       }
     });
     return { a, m };
-  }), [plant, L]);
+  }), [plant, L, srVer]);
   const { box } = L;
   const cx = (box.x0 + box.x1) / 2;
   const cz = (box.z0 + box.z1) / 2;

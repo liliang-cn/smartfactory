@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Typecheck & build web + simulation engine
+        working-directory: web
+        run: |
+          npm run typecheck
+          npm run build
+          npm run build:engine
+          npm test
+
+      - name: Prepare embedded web assets
+        run: |
+          rm -rf server/web/dist
+          mkdir -p server/web/dist
+          cp -R web/dist/. server/web/dist/
+          touch server/web/dist/.keep
+
+      - name: Go vet & test
+        working-directory: server
+        run: |
+          go vet ./...
+          go test -timeout 15m ./...

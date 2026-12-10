@@ -1,11 +1,12 @@
 // The 3D view: renderer setup, lights, static world, every asset, belt products, camera.
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { runtime, useUI, type PlantRuntime } from '@/state/store';
 import { P } from '@/three/kit';
+import { getSimReadyVersion, subscribeSimReady } from '@/three/simready';
 import { buildWorld } from '@/three/world';
 import { homeView } from '@/core/layout';
 import { AssetNode } from './AssetNode';
@@ -56,12 +57,13 @@ function areaCodeOf(o: THREE.Object3D | null): string | undefined {
 }
 
 function World({ plant }: { plant: PlantRuntime }) {
+  const srVer = useSyncExternalStore(subscribeSimReady, getSimReadyVersion);
   const world = useMemo(() => {
     const w = buildWorld(plant.layout);
     // only the area boards take clicks; the rest of the hall is not hit-tested
     w.traverse((o) => { if (!o.userData.areaCode) o.raycast = () => {}; });
     return w;
-  }, [plant]);
+  }, [plant, srVer]);
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     const code = areaCodeOf(e.object);
     if (!code || e.delta > 6) return;

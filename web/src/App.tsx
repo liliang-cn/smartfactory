@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -14,7 +14,7 @@ import { TopBar } from '@/ui/TopBar';
 import { useBiz } from '@/advisor/store';
 import { useAgents } from '@/agents/store';
 import { PerfOverlay } from '@/perf/PerfOverlay';
-import { SR_CREDIT, loadSimReady } from '@/three/simready';
+import { SR_CREDIT, loadSimReady, neededSimReady } from '@/three/simready';
 
 const Business = lazy(() => import('@/advisor/Business'));
 const Agents = lazy(() => import('@/agents/Agents'));
@@ -87,18 +87,15 @@ function useShortcuts() {
   }, []);
 }
 
-/** The 3D models load once (about 7 MB); the map is drawn when they are in. */
-function useModels() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => { loadSimReady().then(() => setReady(true)); }, []);
-  return ready;
-}
-
 export default function App() {
   useShortcuts();
-  const ready = useModels();
   const plant = usePlant();
   const campus = useCampus();
+  // Stream only the SimReady GLBs used by the visible plant(s); scenes paint immediately with fallbacks.
+  useEffect(() => {
+    const layouts = campus ? runtime().plants.map((p) => p.layout) : [plant.layout];
+    void loadSimReady(neededSimReady(layouts));
+  }, [plant, campus]);
   // the business view covers the map; the selected device stays selected for the way back
   const bizOpen = useBiz((s) => s.open);
   const agentsOpen = useAgents((s) => s.open);
@@ -106,9 +103,8 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={300}>
       <div className="fixed inset-0 overflow-hidden bg-stage">
-        {!ready ? <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">正在载入 3D 模型…</div>
-          : campus ? <CampusScene /> : <Scene key={plant.layout.id} plant={plant} />}
-        {ready && !campus && <Labels key={`labels-${plant.layout.id}`} />}
+        {campus ? <CampusScene /> : <Scene key={plant.layout.id} plant={plant} />}
+        {!campus && <Labels key={`labels-${plant.layout.id}`} />}
         <a href="/models/credits" target="_blank" rel="noreferrer" className="absolute bottom-1 left-2 z-10 text-[10px] text-muted-foreground/70 hover:underline">{SR_CREDIT}</a>
         <TopBar />
         <PerfOverlay />

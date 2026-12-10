@@ -167,25 +167,32 @@ func (s *Service) SetConfig(company string, in Config) (secret string, err error
 	}
 	in.normalize()
 	if in.Pull != nil {
-		if in.Pull.Fields == nil {
-			in.Pull.Fields = map[string]string{}
+		p := *in.Pull
+		p.Fields = maps.Clone(p.Fields)
+		if p.Fields == nil {
+			p.Fields = map[string]string{}
 		}
-		maps.DeleteFunc(in.Pull.Fields, func(_, v string) bool { return strings.TrimSpace(v) == "" })
-		for k, v := range in.Pull.Headers {
+		maps.DeleteFunc(p.Fields, func(_, v string) bool { return strings.TrimSpace(v) == "" })
+		p.Headers = maps.Clone(p.Headers)
+		for k, v := range p.Headers {
 			if v == "" && old.Pull != nil && old.Pull.Headers[k] != "" {
-				in.Pull.Headers[k] = old.Pull.Headers[k]
+				p.Headers[k] = old.Pull.Headers[k]
 			}
 		}
+		in.Pull = &p
 	}
 	if in.Notify != nil {
-		in.Notify.Secret = ""
+		prev := ""
 		if old.Notify != nil {
-			in.Notify.Secret = old.Notify.Secret
+			prev = old.Notify.Secret
 		}
-		if in.Notify.Secret == "" {
+		n := *in.Notify
+		n.Secret = prev
+		if n.Secret == "" {
 			secret = newSecret()
-			in.Notify.Secret = secret
+			n.Secret = secret
 		}
+		in.Notify = &n
 	}
 	if problems := in.Check(); len(problems) > 0 {
 		return "", &Problems{List: problems}

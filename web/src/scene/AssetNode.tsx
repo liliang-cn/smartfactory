@@ -1,21 +1,23 @@
 // One asset in the scene: its procedural model, picking, overlay tint, pins, footprint.
 // Its name tag is plain DOM in <Labels>, positioned by <LabelProjector>.
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import type { Asset } from '@/sim/types';
 import { models, useTick, useUI, type PlantRuntime } from '@/state/store';
 import { applyTint, buildModel, initTint, localBox } from '@/three/factory';
+import { getSimReadyVersion, subscribeSimReady } from '@/three/simready';
 import { P } from '@/three/kit';
 import { Footprint, Pin } from './Markers';
 
 let lastTap = { id: '', t: 0 };
 
 export const AssetNode = memo(function AssetNode({ asset, plant }: { asset: Asset; plant: PlantRuntime }) {
+  const srVer = useSyncExternalStore(subscribeSimReady, getSimReadyVersion);
   const model = useMemo(() => {
     const m = buildModel(asset, plant.layout);
     initTint(m);
     return m;
-  }, [asset, plant]);
+  }, [asset, plant, srVer]);
   const box = useMemo(() => localBox(model.root), [model]);
   useEffect(() => {
     models.set(asset.id, model);

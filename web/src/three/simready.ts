@@ -1,9 +1,10 @@
 // NVIDIA SimReady models (CC BY 4.0), reduced for the web by scripts/simready.mjs and served
-// from /simready/. They are loaded once before the twin draws; a model that failed to load
-// leaves its builder drawing the procedural one instead.
+// from /simready/. Loaded lazily per plant layout so the scene paints immediately with procedural
+// fallbacks and upgrades in place as the needed GLBs arrive.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import type { PlantLayout } from '@/core/layout';
 
 export const SR_NAMES = [
   'arm', 'amr', 'forklift', 'roller', 'rack', 'pallet', 'loaded', 'crate', 'bench', 'bins', 'tools',
@@ -11,19 +12,89 @@ export const SR_NAMES = [
 ] as const;
 export type SRName = (typeof SR_NAMES)[number];
 
+/** Subset of SimReady assets currently referenced by any 3D builder. */
+export const SR_USED_NAMES: readonly SRName[] = [
+  'arm', 'amr', 'forklift', 'roller', 'rack', 'loaded', 'bins', 'guard', 'extinguisher', 'column', 'fan', 'rail', 'firestand',
+];
+
 /** the credit line under the twin, a link to every model's attribution (/models/credits) */
 export const SR_CREDIT = '3D 模型：NVIDIA SimReady、Polyfork（CC BY 4.0）';
 
 const scenes = new Map<SRName, THREE.Group>();
 const boxes = new Map<SRName, THREE.Box3>();
-let loading: Promise<void> | null = null;
+const pending = new Map<SRName, Promise<boolean>>();
+const listeners = new Set<() => void>();
+let srVersion = 0;
+let sharedLoader: GLTFLoader | null = null;
 
-export function loadSimReady(): Promise<void> {
-  loading ??= (async () => {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    await Promise.all(SR_NAMES.map(async (n) => {
+function loader(): GLTFLoader {
+  return (sharedLoader ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+}
+
+export function subscribeSimReady(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
+export function getSimReadyVersion(): number {
+  return srVersion;
+}
+
+function notify() {
+  srVersion++;
+  for (const cb of listeners) cb();
+}
+
+/** Exact SimReady models referenced by the given plant layout(s). */
+export function neededSimReady(layouts: Iterable<PlantLayout>): SRName[] {
+  const need = new Set<SRName>();
+  for (const L of layouts) {
+    if (L.site !== 'outdoor' && L.site !== 'shop') {
+      need.add('column');
+      need.add('extinguisher');
+    }
+    if (L.flow !== 'walk' && L.lines.length > 0) {
+      need.add('roller');
+      need.add('guard');
+    }
+    if (L.logistics.store === 'racks') {
+      need.add('rack');
+      need.add('loaded');
+    }
+    if (L.logistics.outbound.vehicle !== 'rider') {
+      need.add('loaded');
+    }
+    if (L.logistics.internal === 'forklift') need.add('forklift');
+    else if (L.logistics.internal === 'agv') need.add('amr');
+
+    for (const line of L.lines) {
+      for (const st of line.stations) {
+        const arch = st.machine.look.archetype;
+        if (arch === 'robot') {
+          need.add('arm');
+          need.add('bins');
+        } else if (arch === 'manual' && st.machine.look.style !== 'plain') {
+          need.add('bins');
+        } else if (arch === 'press') {
+          need.add('rail');
+        }
+        if (st.machine.thermal.run > 80) {
+          need.add('fan');
+          need.add('firestand');
+        }
+      }
+    }
+  }
+  return [...need];
+}
+
+function loadOne(n: SRName): Promise<boolean> {
+  if (scenes.has(n)) return Promise.resolve(false);
+  let p = pending.get(n);
+  if (!p) {
+    p = (async () => {
       try {
-        const g = await loader.loadAsync(`/simready/${n}.glb`);
+        const g = await loader().loadAsync(`/simready/${n}.glb`);
         g.scene.traverse((o) => {
           const m = o as THREE.Mesh;
           if (!m.isMesh) return;
@@ -47,12 +118,24 @@ export function loadSimReady(): Promise<void> {
         g.scene.updateMatrixWorld(true);
         scenes.set(n, g.scene);
         boxes.set(n, new THREE.Box3().setFromObject(g.scene));
+        return true;
       } catch (e) {
         console.warn(`simready: ${n} not loaded`, e);
+        return false;
+      } finally {
+        pending.delete(n);
       }
-    }));
-  })();
-  return loading;
+    })();
+    pending.set(n, p);
+  }
+  return p;
+}
+
+export async function loadSimReady(names: Iterable<SRName> = SR_USED_NAMES): Promise<void> {
+  const todo = [...new Set(names)].filter((n) => !scenes.has(n));
+  if (todo.length === 0) return;
+  const loaded = await Promise.all(todo.map(loadOne));
+  if (loaded.some(Boolean)) notify();
 }
 
 export const hasSR = (n: SRName) => scenes.has(n);
