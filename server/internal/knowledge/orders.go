@@ -40,7 +40,7 @@ const (
 	keepDone = 300
 	keepDays = 90
 	// orderFormat changes whenever orderItem writes differently, so every order is written again.
-	orderFormat = "1"
+	orderFormat = "2"
 )
 
 // orderState is what was last written of a company's orders.
@@ -142,7 +142,9 @@ func orderItem(o OrderInfo, m *Model, n names, now time.Time) item {
 		it.rel(o.No, RRunsOn, line)
 		fmt.Fprintf(&b, "，在%s %s生产", o.PlantName, o.LineName)
 	}
-	fmt.Fprintf(&b, "。状态：%s", statusText[o.Status])
+	// Keep the status and due date on their own line so CortexDB's sentence-level event-time
+	// extractor does not mistake a future due date for valid_from on the order's relations.
+	fmt.Fprintf(&b, "。\n状态：%s", statusText[o.Status])
 	switch o.Status {
 	case "running":
 		fmt.Fprintf(&b, "，已做 %d 件（%d%%）", o.Good, o.Good*100/max(1, o.Qty))

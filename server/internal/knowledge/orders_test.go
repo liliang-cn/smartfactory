@@ -49,7 +49,7 @@ func TestOrders(t *testing.T) {
 	kb, ctx := base(t)
 	orders := []OrderInfo{
 		{No: "MO-1", PartNo: "QZ-B15-4", Customer: "远岳动力", Plant: "p1", PlantName: "一厂", Line: "L1", LineName: "曲轴 1 线", Status: "running", Qty: 120, Good: 30, Due: at(-time.Hour), Started: at(-2 * time.Hour), Updated: time.Now()},
-		{No: "MO-2", PartNo: "LG-B15", Customer: "衡川汽车", Plant: "p1", PlantName: "一厂", Line: "L5", LineName: "连杆 1 线", Status: "queued", Qty: 300, Updated: time.Now()},
+		{No: "MO-2", PartNo: "LG-B15", Customer: "衡川汽车", Plant: "p1", PlantName: "一厂", Line: "L5", LineName: "连杆 1 线", Status: "queued", Qty: 300, Due: at(7 * 24 * time.Hour), Updated: time.Now()},
 		{No: "MO-3", PartNo: "FL-1200-Q355", Customer: "新客户风机", Plant: "p2", PlantName: "二厂", Line: "L1", LineName: "法兰 1 线", Status: "done", Qty: 12, Good: 12, Finished: at(-24 * time.Hour), Updated: time.Now()},
 		{No: "MO-OLD", PartNo: "QZ-B15-4", Customer: "远岳动力", Plant: "p1", PlantName: "一厂", Line: "L1", LineName: "曲轴 1 线", Status: "done", Qty: 10, Good: 10, Finished: at(-100 * 24 * time.Hour), Updated: time.Now()},
 	}
@@ -71,6 +71,19 @@ func TestOrders(t *testing.T) {
 	}
 	if links[RForCustomer] != "远岳动力" || links[ROfProduct] != "发动机曲轴" || links[RRunsOn] != "曲轴 1 线" {
 		t.Errorf("MO-1 links: %+v", e.Links)
+	}
+	// An order whose due date is in the future must still expose its links now (its due date is
+	// a deadline, not a CortexDB valid_from event time).
+	e2, _ := kb.Lookup(ctx, "huaduan", "MO-2")
+	if e2 == nil || e2.Kind != TOrder {
+		t.Fatalf("MO-2: %+v", e2)
+	}
+	links2 := map[string]string{}
+	for _, l := range e2.Links {
+		links2[l.Type] = l.Name
+	}
+	if links2[RForCustomer] != "衡川汽车" || links2[ROfProduct] != "连杆" || links2[RRunsOn] != "连杆 1 线" {
+		t.Errorf("MO-2 future-due links: %+v", e2.Links)
 	}
 	if c, _ := kb.Lookup(ctx, "huaduan", "新客户风机"); c == nil || c.Kind != TCustomer {
 		t.Errorf("a customer only an order names: %+v", c)
