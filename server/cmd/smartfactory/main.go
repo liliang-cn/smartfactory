@@ -432,6 +432,26 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 					_, text, err := assistants.DocText(company, id)
 					return text, err
 				},
+				Original: func(company, id string) (string, []byte, string, bool) {
+					orig, err := assistants.Store.File(company, id, 0)
+					if err != nil || orig.Path == "" {
+						return "", nil, "", false
+					}
+					var media string
+					switch strings.ToLower(filepath.Ext(orig.Name)) {
+					case ".docx":
+						media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+					case ".pdf":
+						media = "application/pdf"
+					default:
+						return "", nil, "", false
+					}
+					data, err := os.ReadFile(orig.Path)
+					if err != nil || len(data) == 0 {
+						return "", nil, "", false
+					}
+					return orig.Name, data, media, true
+				},
 			}
 			gov, err := athanor.NewSync(ac, kb.Schema, lib, filepath.Join(cfg.Data, "athanor"), log)
 			if err != nil {

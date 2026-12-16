@@ -66,6 +66,16 @@ func (a args) list(k string) []string {
 	return out
 }
 
+func (a args) flag(k string) bool {
+	switch v := a[k].(type) {
+	case bool:
+		return v
+	case string:
+		return strings.EqualFold(strings.TrimSpace(v), "true") || strings.TrimSpace(v) == "1"
+	}
+	return false
+}
+
 func obj(props map[string]any, required ...string) map[string]any {
 	if required == nil {
 		required = []string{}

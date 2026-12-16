@@ -64,7 +64,6 @@ export function Approvals() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[380px] max-w-[calc(100vw-24px)] rounded-2xl p-3">
-        <p className="mb-2 px-1 text-[12.5px] text-muted-foreground">AI 发给真实设备的指令，批准后才会下发。</p>
         <ul className="grid max-h-[60dvh] gap-2 overflow-y-auto">
           {list.map((r) => (
             <li key={r.id} className="grid gap-1.5 rounded-xl border p-3">

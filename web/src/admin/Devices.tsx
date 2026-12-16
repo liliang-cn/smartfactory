@@ -44,10 +44,6 @@ export function PublishHelp({ prefix, company, plant, asset, host, port, user }:
   const copy = (t: string) => { navigator.clipboard.writeText(t).then(() => toast.success('已复制')); };
   return (
     <div className="grid gap-2 text-[12.5px]">
-      <p className="text-muted-foreground">
-        两种发法都行：一条 JSON 发到 <code className="font-mono">{base}</code>，字段名是下面这些；或者每个字段单独发到 <code className="font-mono">{base}/字段名</code>，内容就是数字。
-        {asset === '设备' && ' 「设备」换成设备编号，比如 HP-101。'}
-      </p>
       <table className="w-full text-left">
         <tbody>
           {FIELDS.map(([k, unit, label]) => (
@@ -65,15 +61,14 @@ export function PublishHelp({ prefix, company, plant, asset, host, port, user }:
           <span className="min-w-0 flex-1">{cmd}</span><CopyIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
         </button>
       ))}
-      <p className="text-muted-foreground">发上来几秒内，孪生里这台设备会标「实时」，读数换成你发的。其他字段（检测值、库存、车辆位置）见安装包里的 protocol/devices.md。</p>
     </div>
   );
 }
 
 type Kind = api.BrokerDevice['kind'];
 const KIND: Record<Kind, { label: string; note: string }> = {
-  token: { label: '令牌', note: '设备连 MQTT 时用令牌当密码。大多数设备用这个' },
-  cert: { label: '证书', note: '设备用自己的证书连 TLS 端口，不用密码。设备支持双向 TLS 时用' },
+  token: { label: '令牌', note: 'MQTT 密码鉴权' },
+  cert: { label: '证书', note: '双向 TLS' },
 };
 
 const port = (addr?: string) => addr?.slice(addr.lastIndexOf(':') + 1) ?? '';
@@ -104,29 +99,26 @@ export function DevicePanel({ c }: { c: api.Company }) {
       aside={b.listen && <Button size="sm" className="rounded-lg font-bold" onClick={() => setAdding(true)}><PlusIcon />登记设备</Button>}
     >
       <div className="grid gap-4">
-        <p className="text-[12.5px] leading-relaxed text-muted-foreground">
-          每台设备（或网关）一个自己的令牌或证书，只能发它负责的那几台设备的读数，只收它们的指令；发别的会被拒绝并记下来。撤销后立即断开。
-        </p>
         {!b.listen ? (
-          <p className="rounded-xl bg-surface px-3 py-2 text-[12.5px] text-muted-foreground">这台服务器没有开内置 MQTT broker（配置 mqtt.listen）。</p>
+          <p className="rounded-xl bg-surface px-3 py-2 text-[12.5px] text-muted-foreground">未启用内置 MQTT broker（mqtt.listen）</p>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
-            <span>MQTT 端口 <b className="font-mono">{port(b.listen)}</b></span>
-            {b.tls ? <span>TLS 端口 <b className="font-mono">{port(b.tls)}</b></span> : <span className="text-muted-foreground">没开 TLS 端口（配置 mqtt.tls），证书设备连不上</span>}
+            <span>MQTT <b className="font-mono">:{port(b.listen)}</b></span>
+            {b.tls ? <span>TLS <b className="font-mono">:{port(b.tls)}</b></span> : <span className="text-muted-foreground">TLS 未开</span>}
             <span>主题 <code className="font-mono">{b.prefix}/{c.id}/厂/设备/字段</code></span>
-            {b.local && <span className="flex items-center gap-1 text-warning"><CircleAlertIcon className="size-3.5" />现在只接受本机连接，登记第一台设备后对网络开放</span>}
+            {b.local && <span className="flex items-center gap-1 text-warning"><CircleAlertIcon className="size-3.5" />仅限本机</span>}
           </div>
         )}
         {b.listen && (
           <details className="rounded-xl border px-3 py-2">
-            <summary className="cursor-pointer text-[13px] font-bold">怎么发读数</summary>
+            <summary className="cursor-pointer text-[13px] font-bold">MQTT 协议参考</summary>
             <div className="mt-2">
               <PublishHelp prefix={b.prefix} company={c.id} plant={c.plants[0]?.id ?? '厂'} asset="设备" host={location.hostname} port={port(b.listen)} user="设备名" />
             </div>
           </details>
         )}
 
-        {live.length === 0 && !ov.shared.length && <p className="text-[13px] text-muted-foreground">还没有登记设备。</p>}
+        {live.length === 0 && !ov.shared.length && <p className="text-[13px] text-muted-foreground">暂无设备</p>}
         {live.length > 0 && (
           <ul className="grid gap-2">
             {live.map((d) => <DeviceRow key={d.id} d={d} c={c} onRenew={() => setRenewing(d)} onRevoke={() => setRevoking(d)} />)}
@@ -140,7 +132,7 @@ export function DevicePanel({ c }: { c: api.Company }) {
                 <UsersIcon className="size-4 shrink-0 text-warning" />
                 <b className="font-mono text-[13.5px]">{u}</b>
                 <span className="rounded-md bg-warning-soft px-1.5 py-px text-[11.5px] font-bold text-warning">共用账号</span>
-                <span className="text-[12.5px] text-muted-foreground">配置文件 mqtt.users 里的，谁拿到密码都能发、能订阅任何主题。设备都登记好以后，建议从配置里删掉。</span>
+                <span className="text-[12.5px] text-muted-foreground">mqtt.users</span>
               </li>
             ))}
           </ul>
@@ -192,7 +184,7 @@ export function DevicePanel({ c }: { c: api.Company }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>给 {renewing?.name} 换新{renewing && KIND[renewing.kind].label}？</AlertDialogTitle>
-            <AlertDialogDescription>旧的立即失效，设备会断开，换上新的才能再连。{renewing && KIND[renewing.kind].label}丢了或泄露了就这么做。</AlertDialogDescription>
+            <AlertDialogDescription>旧凭据立即失效。</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>不换</AlertDialogCancel>
@@ -272,11 +264,10 @@ function Register({ c, open, onOpenChange, onDone }: { c: api.Company; open: boo
       <DialogContent className="max-w-[540px] rounded-[20px]">
         <DialogHeader>
           <DialogTitle className="text-[17px] font-extrabold">登记设备</DialogTitle>
-          <DialogDescription>令牌或证书只在登记的这一刻给一次，服务器只存令牌的指纹，不存证书私钥。</DialogDescription>
         </DialogHeader>
         <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); if (name.trim() && plant && list.length) submit(); }}>
           <div className="grid gap-1.5">
-            <Label htmlFor="dev-name" className="text-[13px] font-bold">设备名 <small className="font-normal text-muted-foreground">也是它连 MQTT 的 client id 和用户名</small></Label>
+            <Label htmlFor="dev-name" className="text-[13px] font-bold">设备名</Label>
             <Input id="dev-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="如 rf-line1、plc-hp101" className="h-10 rounded-xl font-mono" autoFocus maxLength={64} />
           </div>
           <div className="grid gap-1.5">

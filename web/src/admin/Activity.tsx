@@ -125,7 +125,7 @@ export function ActivityList({ company: fixed }: { company?: string }) {
 export default function Activity() {
   return (
     <>
-      <PageHead title="操作记录" sub="设备指令、倍速、场景、资料、助手、令牌的每一次改动，谁做的、从哪里做的" />
+      <PageHead title="操作记录" />
       <ActivityList />
     </>
   );

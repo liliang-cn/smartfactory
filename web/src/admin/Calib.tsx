@@ -190,7 +190,7 @@ export function Calibration({ c }: { c: api.Company }) {
       {error && <p className="text-[13px] text-destructive">{error}</p>}
       {list && !shown.length && (
         <div className="grid justify-items-center gap-2 py-8 text-center">
-          <p className="max-w-md text-[13px] text-muted-foreground">还没有设备上报实测数据。接了数据的设备会在这里对比模型和实测，并按实测校准它的温升、功率、节拍和故障率。</p>
+          <p className="text-[13px] text-muted-foreground">暂无实测设备</p>
           <Button variant="outline" size="sm" className="rounded-lg font-bold" onClick={() => go(`${location.pathname}?tab=connect`, true)}>去接设备</Button>
         </div>
       )}

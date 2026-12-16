@@ -33,7 +33,7 @@ async function signedInOrAsk(): Promise<void> {
   const a = await fetchAuthState();
   if (!a?.mustLogin || a.me) return;
   await new Promise<void>((done) => {
-    root.render(<SignInPage title="SmartFactory" sub="这个工厂只给自己人看，先登录。" onDone={() => done()} />);
+    root.render(<SignInPage title="SmartFactory" onDone={() => done()} />);
   });
 }
 

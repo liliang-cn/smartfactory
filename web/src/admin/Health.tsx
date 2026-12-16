@@ -169,17 +169,17 @@ export function HealthPanel() {
         )}
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Tile label="CPU" value={p.cpu < 0 ? '—' : pct(p.cpu)} tone={p.cpu > cores * 80 ? 'bad' : undefined}
-            note={p.cpu < 0 ? '这个系统不提供' : `最近一分钟；100% 是一个核占满，这台机器 ${cores} 个核`} />
+            note={p.cpu < 0 ? '—' : `${cores} 核`} />
           <Tile label="内存" value={bytes(p.rss)}
-            note={h.host.memTotal ? `机器共 ${bytes(h.host.memTotal)}${memUsed !== null ? `，已用 ${pct(memUsed)}` : ''}` : undefined} />
-          <Tile label="仿真每步" value={`${e.stepMs.toFixed(1)} ms`} tone={stepShare > 80 ? 'bad' : stepShare > 50 ? 'watch' : undefined}
-            note={`每 ${e.budgetMs} ms 走一步，用了 ${pct(stepShare)}；${e.machines} 台设备`} />
+            note={h.host.memTotal ? `/ ${bytes(h.host.memTotal)}${memUsed !== null ? ` (${pct(memUsed)})` : ''}` : undefined} />
+          <Tile label="仿真步耗" value={`${e.stepMs.toFixed(1)} ms`} tone={stepShare > 80 ? 'bad' : stepShare > 50 ? 'watch' : undefined}
+            note={`${pct(stepShare)} / ${e.budgetMs} ms · ${e.machines} 台`} />
           <Tile label="磁盘剩余" value={h.disk.size ? bytes(h.disk.free) : '—'} tone={h.disk.size && h.disk.free / h.disk.size < 0.1 ? 'bad' : undefined}
-            note={`数据占 ${bytes(h.disk.total)}`} />
-          <Tile label="在看孪生" value={h.viewers} note={b.count ? `${b.count} 个页面报了帧率，中位 ${Math.round(b.medianFps)} 帧/秒` : '还没有页面报过帧率'} />
-          <Tile label="在线设备" value={h.devices} note="通过 MQTT 连着的" />
-          <Tile label="大模型" value={h.model.configured ? (h.model.callsHour ?? 0) : '没配'}
-            note={h.model.configured ? `近一小时的请求，${h.model.name}` : '助手和 AI 搭建用不了：在 /etc/smartfactory/env 填 LLM_ 开头的三项'} />
+            note={`数据 ${bytes(h.disk.total)}`} />
+          <Tile label="在看孪生" value={h.viewers} note={b.count ? `${b.count} 页 · ${Math.round(b.medianFps)} fps` : undefined} />
+          <Tile label="在线设备" value={h.devices} note="MQTT" />
+          <Tile label="大模型" value={h.model.configured ? (h.model.callsHour ?? 0) : '未配'}
+            note={h.model.configured ? `${h.model.name} · 近 1h` : undefined} />
           <Tile label="已运行" value={since(h.started)} note={`${h.version} · ${h.host.os}`} />
         </ul>
       </Panel>
@@ -196,8 +196,7 @@ export function HealthPanel() {
         <Panel title="数据占了多少">
           <DiskUse d={h.disk} />
         </Panel>
-        <Panel title="仿真算的是什么">
-          <p className="mb-3 text-[12.5px] text-muted-foreground">所有工厂一起每 {e.budgetMs} ms 算一步，设备越多越花时间。</p>
+        <Panel title="仿真负载">
           <table className="w-full text-[13px]">
             <thead><tr className="text-left text-[12px] text-muted-foreground"><th className="pb-1.5 font-bold">工厂</th><th className="pb-1.5 text-right font-bold">产线</th><th className="pb-1.5 text-right font-bold">设备</th><th className="pb-1.5 text-right font-bold">在看这家公司</th></tr></thead>
             <tbody>
@@ -215,16 +214,16 @@ export function HealthPanel() {
         </Panel>
       </div>
 
-      <Panel title="看孪生的电脑和手机">
+      <Panel title="客户端性能">
         {b.count === 0 ? (
-          <p className="text-[13px] text-muted-foreground">打开孪生的页面每分钟报一次画得多快、占多少内存，这里就会有数。只报这些，不报是谁在看。</p>
+          <p className="text-[13px] text-muted-foreground">暂无上报</p>
         ) : (
           <div className="grid gap-3">
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Tile label="页面" value={b.count} note={b.mobile ? `其中手机 ${b.mobile} 个` : '都是电脑'} />
-              <Tile label="中位帧率" value={`${Math.round(b.medianFps)}`} tone={b.medianFps < 24 ? 'watch' : undefined} note="帧/秒，30 以上就流畅" />
-              <Tile label="中位内存" value={b.medianHeapMB ? `${Math.round(b.medianHeapMB)} MB` : '—'} note="页面的 JavaScript 内存" />
-              <Tile label="卡的" value={b.slow.length} tone={b.slow.length ? 'watch' : undefined} note="帧率低于 24" />
+              <Tile label="页面" value={b.count} note={b.mobile ? `手机 ${b.mobile}` : '桌面'} />
+              <Tile label="中位帧率" value={`${Math.round(b.medianFps)}`} tone={b.medianFps < 24 ? 'watch' : undefined} note="fps" />
+              <Tile label="中位内存" value={b.medianHeapMB ? `${Math.round(b.medianHeapMB)} MB` : '—'} note="JS 堆" />
+              <Tile label="卡顿" value={b.slow.length} tone={b.slow.length ? 'watch' : undefined} note="< 24 fps" />
             </ul>
             {b.slow.length > 0 && (
               <ul className="grid gap-1 text-[12.5px]">

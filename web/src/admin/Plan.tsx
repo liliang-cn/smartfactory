@@ -133,16 +133,15 @@ export function PlanPanel({ c }: { c: Company }) {
             <span className="min-w-0">{(ov.suggest ?? []).join('；')}</span>
           </div>
         )}
-        {ov.draft && ov.diff && <p className="mb-3 text-[12.5px] text-muted-foreground">草稿：{ov.draft.note}（{ov.draft.by}，{when(ov.draft.created)}）。{ov.diff.text}</p>}
-        {!ov.draft && ov.published && <p className="mb-3 text-[12.5px] text-muted-foreground">产线在按这份计划做：{ov.published.by} {when(ov.published.published)} 发布（{GOAL[ov.published.goal]}）。下面是按现在的情况重新算的时间。</p>}
-        {!ov.draft && !ov.published && !empty && <p className="mb-3 text-[12.5px] text-muted-foreground">还没排过计划，这是各线按交期先后排队的样子。{ov.edit ? '点「重新排」排一份更好的。' : ''}</p>}
+        {ov.draft && ov.diff && <p className="mb-3 text-[12.5px] text-muted-foreground">草稿 · {ov.draft.by} · {when(ov.draft.created)} · {ov.diff.text}</p>}
+        {!ov.draft && ov.published && <p className="mb-3 text-[12.5px] text-muted-foreground">已发布 · {ov.published.by} · {when(ov.published.published)} · {GOAL[ov.published.goal]}</p>}
         {empty
-          ? <p className="text-[13px] text-muted-foreground">没有排队的工单，没什么要排的。工单从 ERP 来，或者在「工单」页录入；来了以后这里按产线排出先后和完工时间。</p>
+          ? <p className="text-[13px] text-muted-foreground">暂无排队工单</p>
           : <KpiStrip k={shown.kpi} base={ov.draft && ov.diff ? ov.diff.baseKpi : undefined} />}
       </Panel>
 
       {!empty && (
-        <Panel title="甘特图" aside={<span className="text-[12px] text-muted-foreground max-sm:hidden">{ov.edit ? '拖动工单换线、换先后；点一下看详情、锁定' : '点一下看详情'}</span>}>
+        <Panel title="甘特图">
           <Gantt r={shown} edit={ov.edit} busy={!!busy} onPick={setPick} onMove={move} />
           <Legend />
         </Panel>
@@ -492,8 +491,8 @@ function PublishDialog({ c, ov, onClose, onDone }: { c: string; ov: Overview; on
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>发布这份计划</DialogTitle>
-          <DialogDescription>发布后，各线排队的工单按这份计划定线、定先后，产线马上照着做。{d.text}。</DialogDescription>
+          <DialogTitle>发布计划</DialogTitle>
+          {d.text && <DialogDescription>{d.text}</DialogDescription>}
         </DialogHeader>
         <div className="grid grid-cols-2 gap-2 text-[12.5px]">
           <div className="rounded-xl bg-surface px-3 py-2"><span className="text-muted-foreground">{d.baseLabel}</span><b className="block tabular-nums">按期 {d.baseKpi.onTime}/{d.baseKpi.planned}，误期 {d.baseKpi.lateHours} 小时，换型 {d.baseKpi.setups} 次</b></div>
@@ -600,7 +599,7 @@ function Purchases({ c, edit, onChanged }: { c: string; edit: boolean; onChanged
         <span className="text-[12px] text-muted-foreground">已经向供应商订了、还没到的料</span>
         {edit && <Button variant="outline" className="ml-auto h-8 rounded-lg font-bold" onClick={openAdd}><PlusIcon />录采购单</Button>}
       </div>
-      {list.length === 0 && <p className="text-[12.5px] text-muted-foreground">没有在途的采购。录一张，缺这个料的工单就能自动算出到料时间。</p>}
+      {list.length === 0 && <p className="text-[12.5px] text-muted-foreground">暂无在途采购</p>}
       {list.map((p) => {
         const late = Date.parse(p.expected) < Date.now();
         return (
@@ -680,7 +679,7 @@ function LinesPanel({ r, settings, edit, onSave }: { r: Result; settings: Settin
       {add && (
         <Dialog open onOpenChange={(v) => !v && setAdd(null)}>
           <DialogContent className="sm:max-w-[420px]">
-            <DialogHeader><DialogTitle>停线计划</DialogTitle><DialogDescription>检修、试模、停电：这段时间这条线不排活。</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle>停线计划</DialogTitle></DialogHeader>
             <div className="grid gap-3 text-[12.5px] font-bold">
               <label className="grid gap-1.5">哪条线
                 <Select value={add.line} onValueChange={(v) => setAdd({ ...add, line: v })}>
@@ -727,7 +726,6 @@ function WhatIfPanel({ c, ov, onDone }: { c: string; ov: Overview; onDone(): voi
   const res = w?.result;
   return (
     <Panel title={<span className="flex items-center gap-2"><FlaskConicalIcon className="size-4" />仿真推演</span>}>
-      <p className="mb-3 text-[12.5px] text-muted-foreground">把计划放到孪生里按真实节拍、故障、换模跑几天，看计划的完工时间准不准。不影响现场。</p>
       <div className="flex flex-wrap items-center gap-2">
         <Select value={which} onValueChange={(v) => setWhich(v as 'draft' | 'published')}>
           <SelectTrigger className="h-9 w-[132px] rounded-lg"><SelectValue /></SelectTrigger>
@@ -741,7 +739,7 @@ function WhatIfPanel({ c, ov, onDone }: { c: string; ov: Overview; onDone(): voi
           {w?.status === 'running' ? <LoaderCircleIcon className="animate-spin" /> : <FlaskConicalIcon />}{w?.status === 'running' ? '推演中' : '开始推演'}
         </Button>
       </div>
-      {!can && <p className="mt-2 text-[12px] text-muted-foreground">先排一份草稿或发布一份计划。</p>}
+      {!can && <p className="mt-2 text-[12px] text-muted-foreground">暂无可推演计划</p>}
       {w?.status === 'failed' && <p className="mt-3 text-[12.5px] text-destructive">推演没成：{w.error}</p>}
       {res && w?.status === 'done' && (
         <div className="mt-3 grid gap-2">
@@ -814,9 +812,9 @@ function HistoryPanel({ c, ov }: { c: string; ov: Overview }) {
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => { call<Plan[]>('GET', path(c, '/history')).then(setRows, () => setRows([])); }, [c, ov.published?.id]);
   return (
-    <Panel title={<span className="flex items-center gap-2"><HistoryIcon className="size-4" />计划历史</span>} aside={<span className="text-[12px] text-muted-foreground max-sm:hidden">发布过的计划，最近 20 份</span>}>
-      {rows === null && <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground"><LoaderCircleIcon className="size-4 animate-spin" />读历史……</p>}
-      {rows && rows.length === 0 && <p className="text-[12.5px] text-muted-foreground">还没发布过计划。发布以后，每一份都留在这里，可以回头看当时怎么排的、和现在差多少。</p>}
+    <Panel title={<span className="flex items-center gap-2"><HistoryIcon className="size-4" />计划历史</span>}>
+      {rows === null && <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground"><LoaderCircleIcon className="size-4 animate-spin" />加载中…</p>}
+      {rows && rows.length === 0 && <p className="text-[12.5px] text-muted-foreground">暂无发布记录</p>}
       {rows && rows.length > 0 && (
         <ul className="grid gap-2">
           {rows.map((p) => {

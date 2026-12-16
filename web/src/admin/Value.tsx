@@ -157,9 +157,6 @@ function Plant({ p }: { p: api.ValueReport['plant'] }) {
             <WeekBars weeks={shown} pick={(w) => w.outputPerDay} label="每条线日均产量（件）" tone="var(--chart-2)" />
             <WeekBars weeks={shown} pick={(w) => w.downtimePerDay} label="每台设备日均停机（h）" tone="var(--chart-3)" />
           </div>
-          <p className="text-[11.5px] text-muted-foreground">
-            产量按每条线每天、停机按每台设备每天算（只算有记录的小时），这样没过完的一天、接了实测的线多少不同的周也能比；第一周和最后一周只算落在这段时间里的天（{shown.map((w) => `${day(w.start)} 起 ${w.days} 天`).join('，')}）。虚线是这周没有{p.source === 'measured' ? '实测' : ''}数据。
-          </p>
         </div>
       )}
       {c && (
@@ -270,8 +267,8 @@ export function ValuePanel({ c }: { c: api.Company }) {
           <PeriodPicker period={period} onChange={setPeriod} />
           {v && (
             <p className="text-[13px] leading-relaxed">
-              <b>{v.name}</b>，{v.period.label}{v.period.label.startsWith('近') && `（${date(v.period.from)} 至 ${date(last)}）`}。
-              <span className="text-muted-foreground">每个数下面的 n 是它从多少条记录算出来的，后面是依据；没有可算的记录就写「没有数据」，不估。生成于 {new Date(v.at).toLocaleString('zh-CN')}。</span>
+              <b>{v.name}</b> · {v.period.label}{v.period.label.startsWith('近') && `（${date(v.period.from)} – ${date(last)}）`}
+              <span className="ml-2 text-[12px] text-muted-foreground tabular-nums">{new Date(v.at).toLocaleString('zh-CN')}</span>
               {loading && <LoaderCircleIcon className="ml-1.5 inline size-3.5 animate-spin text-muted-foreground" />}
             </p>
           )}

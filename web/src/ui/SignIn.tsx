@@ -2,7 +2,7 @@
 // console. The session lives in an httpOnly cookie the page never sees; systems keep using tokens.
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { AuthState } from '@/admin/api';
 
@@ -55,18 +55,17 @@ export function PasswordForm({ onDone, big, autoFocus = true }: { onDone(s: Auth
       <Input id="sf-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${h} rounded-xl`} />
       {problem && <p className="mt-1 text-[12.5px] text-destructive" role="alert">{problem}</p>}
       <Button type="submit" className={`mt-4 ${h} w-full rounded-xl font-bold`} disabled={busy || !login.trim() || !password}>{busy ? '登录中…' : '登录'}</Button>
-      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">没有账号或忘了密码，找管理员。登录会保持 30 天。</p>
     </form>
   );
 }
 
 /** A page of its own for a factory that keeps visitors out. */
-export function SignInPage({ title, sub, onDone }: { title: string; sub: string; onDone(s: AuthState): void }) {
+export function SignInPage({ title, sub, onDone }: { title: string; sub?: string; onDone(s: AuthState): void }) {
   return (
     <div className="grid min-h-dvh place-items-center bg-stage p-4">
       <div className="w-full max-w-[400px] rounded-[20px] bg-card p-6 shadow-float max-sm:p-5">
-        <h1 className="text-[19px] font-extrabold">{title}</h1>
-        <p className="mt-1 mb-5 text-[13.5px] text-muted-foreground">{sub}</p>
+        <h1 className="mb-4 text-[19px] font-extrabold">{title}</h1>
+        {sub && <p className="-mt-3 mb-5 text-[13.5px] text-muted-foreground">{sub}</p>}
         <PasswordForm onDone={onDone} big />
       </div>
     </div>
@@ -79,7 +78,6 @@ export function SignInDialog({ open, onOpenChange, onDone }: { open: boolean; on
       <DialogContent className="max-w-[400px] rounded-[20px]">
         <DialogHeader>
           <DialogTitle>登录</DialogTitle>
-          <DialogDescription>登录后按你的角色看数据、填点检或操作设备。</DialogDescription>
         </DialogHeader>
         <PasswordForm onDone={onDone} />
       </DialogContent>
@@ -100,8 +98,7 @@ export function PasswordDialog({ open, onOpenChange, forced }: { open: boolean; 
     <Dialog open={open} onOpenChange={(v) => { if (!forced || done) onOpenChange(v); }}>
       <DialogContent className="max-w-[400px] rounded-[20px]" showCloseButton={!forced || done}>
         <DialogHeader>
-          <DialogTitle>{forced ? '先换一个你自己的密码' : '修改密码'}</DialogTitle>
-          <DialogDescription>{forced ? '现在的密码是管理员给你设的，换成只有你知道的。' : '换了以后，你在别的设备上的登录会退出。'}</DialogDescription>
+          <DialogTitle>{forced ? '设置新密码' : '修改密码'}</DialogTitle>
         </DialogHeader>
         {done ? (
           <div className="grid gap-3">

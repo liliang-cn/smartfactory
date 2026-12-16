@@ -38,17 +38,14 @@ export function HintChip() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-[34px] gap-1.5 rounded-[10px] bg-warning-soft px-2.5 text-[13px] font-bold text-warning hover:bg-warning-soft/80 max-md:hidden"
-          aria-label={`读数异常提示 ${hints.length} 条`} title="接了真实设备的机器，有读数和它自己平常不一样">
+          aria-label={`读数异常 ${hints.length} 条`}>
           <ActivityIcon className="size-4" />
           <span className="max-lg:hidden">读数异常</span>
           <span className="tabular-nums">{hints.length}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-[min(70vh,560px)] w-[340px] overflow-y-auto rounded-2xl p-2 shadow-float">
-        <DropdownMenuLabel className="grid gap-0.5 leading-snug">
-          <span className="text-[13px] font-extrabold">读数异常提示</span>
-          <span className="text-xs font-normal text-muted-foreground">和设备自己同一状态下的平常读数比。只是提示，设备照常运行。</span>
-        </DropdownMenuLabel>
+        <DropdownMenuLabel className="text-[13px] font-extrabold">读数异常</DropdownMenuLabel>
         {hints.map((h) => (
           <DropdownMenuItem key={h.id} onSelect={() => goToAsset(h.plant, h.asset)} className="mt-0.5 grid gap-0.5 rounded-xl px-2 py-1.5">
             <span className="flex items-center gap-2 text-[13px]">
@@ -99,7 +96,7 @@ export function MachineHints({ plant, asset, measured }: { plant: string; asset:
       {m && m.fields.length > 0 && (
         <>
           <h3 className="mb-1 flex items-baseline gap-2 text-[13px] font-extrabold">
-            和平常比<small className="text-[11.5px] font-semibold text-muted-foreground">{stateLabel(m.state)}时，按这台设备自己的读数学</small>
+            基线对比<small className="text-[11.5px] font-semibold text-muted-foreground">{stateLabel(m.state)}</small>
           </h3>
           <table className="w-full text-[12px] tabular-nums">
             <tbody>
@@ -132,8 +129,7 @@ function Hint({ h }: { h: AnomalyInfo }) {
       <b className="flex items-center gap-1.5 text-[13px]"><ActivityIcon className="size-3.5" />
         {what(h)}，最远 {sigma(h.peak)}
       </b>
-      {h.kind === 'drift' ? '近期平均' : '现在'} {short(h.value)}（{sigma(h.z)}），{stateLabel(h.state)}时平常 {short(h.mean)}±{short(h.sigma)}，{at(h.since)} 起。
-      只是提示，设备照常运行。
+      {h.kind === 'drift' ? '近期平均' : '现在'} {short(h.value)}（{sigma(h.z)}）· 平常 {short(h.mean)}±{short(h.sigma)} · {at(h.since)} 起
     </div>
   );
 }

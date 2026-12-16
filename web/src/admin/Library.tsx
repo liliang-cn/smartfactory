@@ -2,7 +2,7 @@
 // sheets, text — dropped in, read into passages for the knowledge base, kept with every version.
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { CheckIcon, CircleAlertIcon, DownloadIcon, FileTextIcon, LoaderCircleIcon, Trash2Icon, UploadIcon, XIcon } from 'lucide-react';
+import { CheckIcon, CircleAlertIcon, DownloadIcon, LoaderCircleIcon, Trash2Icon, UploadIcon, XIcon } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
@@ -169,8 +169,8 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
             <button type="button" onClick={() => pick.current?.click()}
               className="grid place-items-center gap-2 rounded-xl border-2 border-dashed px-4 py-10 text-center hover:border-primary/50 hover:bg-brand-soft/30">
               <UploadIcon className="size-6 text-muted-foreground" />
-              <b className="text-[14px]">把作业指导书、工艺卡、参数表拖到这里</b>
-              <span className="text-[12.5px] text-muted-foreground">PDF、Word、Excel、CSV、文本（UTF-8 或 GBK），每个不超过 50 MB</span>
+              <b className="text-[14px]">上传或拖入文档</b>
+              <span className="text-[12.5px] text-muted-foreground">PDF / DOCX / XLSX / CSV / TXT · ≤ 50 MB</span>
             </button>
           ) : <p className="py-6 text-center text-[13px] text-muted-foreground">还没有资料</p>
         )}
@@ -231,16 +231,13 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
             </TableBody>
           </Table>
         )}
-        {docs && docs.length > 0 && admin && (
-          <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground"><FileTextIcon className="size-3.5" />拖文件到这里也能上传。同名的资料再传一次就是新版本，旧版本留着可以下载。</p>
-        )}
       </div>
 
       <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>删除「{removing?.title}」？</AlertDialogTitle>
-            <AlertDialogDescription>它的 {removing?.version} 个版本和原文件一起删除，知识库里也不再有它的段落。</AlertDialogDescription>
+            <AlertDialogDescription>共 {removing?.version} 个版本，删除后不可恢复。</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>不删</AlertDialogCancel>

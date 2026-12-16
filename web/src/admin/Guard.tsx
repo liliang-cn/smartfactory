@@ -156,8 +156,7 @@ export function GuardPanel({ c }: { c: api.Company }) {
           </label>
 
           <div className="mt-6 flex items-center gap-2">
-            <h3 className="text-[13.5px] font-extrabold">规则</h3>
-            <small className="text-[12px] text-muted-foreground">人和 AI 的指令都要过；条件成立就不执行</small>
+            <h3 className="text-[13.5px] font-extrabold">拦截规则</h3>
             {admin && <Button variant="ghost" size="sm" className="ml-auto h-7 rounded-lg text-[12.5px]" onClick={() => set({ rules: ov.defaults.rules })}><RotateCcwIcon />恢复默认</Button>}
           </div>
           <ul className="mt-2 grid gap-2">
@@ -179,9 +178,6 @@ export function GuardPanel({ c }: { c: api.Company }) {
             ))}
           </ul>
           {admin && <Button variant="ghost" size="sm" className="mt-2 w-fit rounded-lg text-[12.5px]" onClick={() => set({ rules: [...draft.rules, { cmd: 'start', when: '', say: '' }] })}><PlusIcon />加一条规则</Button>}
-          <p className="mt-3 text-[12px] leading-relaxed text-muted-foreground">
-            条件举例：<code className="font-mono">state == fault</code>（设备故障时）、<code className="font-mono">temp &gt; 80</code>（温度高于 80 ℃），几个条件用 <code className="font-mono">and</code> 连起来。能用的有：state 设备状态（running 运行、idle 待机、fault 故障、stopped 停机）、temp 温度、warn 和 trip 温度的报警线和停机线、speed 速度、health 健康度、alarms 正在报警的条数、arg 指令带的数值、maint 在保养、changing 在换型。
-          </p>
           {problems.length > 0 && <ul className="mt-3 grid gap-1 rounded-xl bg-danger-soft px-3 py-2 text-[12.5px] text-destructive">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           {admin && (
             <div className="mt-4 flex items-center gap-2 border-t pt-4">
@@ -192,14 +188,11 @@ export function GuardPanel({ c }: { c: api.Company }) {
         </Panel>
 
         <div className="grid content-start gap-5">
-          <Panel title="接了真实设备的机器">
+          <Panel title="受控设备">
             {ov.machines.length ? (
-              <>
-                <p className="mb-2 text-[12.5px] text-muted-foreground">这些机器的指令会经过把关，其余的只到孪生。</p>
-                <div className="flex flex-wrap gap-1.5">{ov.machines.map((m) => <span key={m} className="rounded-lg bg-surface px-2 py-1 font-mono text-[12px]">{m}</span>)}</div>
-              </>
+              <div className="flex flex-wrap gap-1.5">{ov.machines.map((m) => <span key={m} className="rounded-lg bg-surface px-2 py-1 font-mono text-[12px]">{m}</span>)}</div>
             ) : (
-              <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-muted-foreground"><ShieldCheckIcon className="mt-0.5 size-4 shrink-0" />还没有真实设备接进来。设备接上之后，发给它们的指令都会经过这里的规则。</p>
+              <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground"><ShieldCheckIcon className="size-4 shrink-0" />暂无实测设备</p>
             )}
           </Panel>
           <Panel title="最近处理的">

@@ -79,7 +79,7 @@ export default function Customers() {
   if (ov.single) {
     return (
       <>
-        <PageHead title="新建你的数字工厂" sub="这台服务器还没有工厂。从一个模板起步，或者把工厂描述给 AI，之后都能改">
+        <PageHead title="新建数字工厂">
           <Button asChild variant="outline" className="h-10 rounded-xl font-bold"><a {...link('/admin/new?ai=1')}><SparklesIcon />描述给 AI</a></Button>
         </PageHead>
         <Suspense fallback={null}><Gallery embedded /></Suspense>
@@ -94,7 +94,7 @@ export default function Customers() {
   const all = ov.companies.reduce((a, c) => { const t = totals(c); return { lines: a.lines + t.lines, machines: a.machines + t.machines }; }, { lines: 0, machines: 0 });
   return (
     <>
-      <PageHead title="公司" sub={`${ov.companies.length} 家公司，${all.lines} 条产线，${all.machines} 台设备在孪生里运行`}>
+      <PageHead title="公司" sub={`${ov.companies.length} 家 · ${all.lines} 条产线 · ${all.machines} 台设备`}>
         {ov.companies.length > 6 && (
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

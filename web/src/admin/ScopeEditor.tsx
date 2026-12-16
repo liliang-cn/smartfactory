@@ -101,9 +101,8 @@ function PlantForm({ view, draft, onDraft }: FormProps) {
           while (q.areas.some((a: Cfg) => a.name === `新车间 ${n}`)) n++;
           q.areas.push({ name: `新车间 ${n}`, note: '' });
         })} className="flex h-9 w-fit items-center gap-1.5 rounded-xl px-2.5 text-[13px] font-bold text-primary hover:bg-brand-soft">
-          <PlusIcon className="size-4" />加一个车间
+          <PlusIcon className="size-4" />加车间
         </button>
-        <small className="text-[12px] text-muted-foreground">车间的先后决定它在孪生里从后往前排的位置；产线在哪个车间，到产线或车间里改。</small>
       </div>
     </div>
   );
@@ -134,7 +133,7 @@ function AreaForm({ view, draft, onDraft }: FormProps) {
           <Field label="备注" className="max-sm:col-span-2"><Input value={a!.note ?? ''} onChange={(e) => set((q) => { q.areas[scope.areaIndex].note = e.target.value; })} className="h-9 rounded-xl" /></Field>
         </div>
       ) : (
-        <Field label="车间名称" hint="这个工厂只有一个车间，就是它的厂房。要分几个车间，到工厂里加。">
+        <Field label="车间名称">
           <Input value={p.hall ?? ''} onChange={(e) => set((q) => { q.hall = e.target.value; })} className="h-9 rounded-xl" />
         </Field>
       )}
@@ -255,9 +254,8 @@ function LineForm({ view, draft, onDraft, pack }: FormProps) {
           <Button variant="outline" className="h-9 rounded-xl font-bold" disabled={!kind} onClick={() => set((x) => {
             const s = { machine: kind, name: kinds[kind]?.label };
             if (at === 'end') x.steps.push(s); else x.steps.splice(Number(at), 0, s);
-          })}><PlusIcon />加一个工位</Button>
+          })}><PlusIcon />加工位</Button>
         </div>
-        <small className="text-[12px] text-muted-foreground">位号按「设备编码-线号+这种设备在线上的第几台」编。加在中间时，排在后面的同种设备位号会往后移，预览里会列出来。</small>
       </div>
     </div>
   );
@@ -286,20 +284,20 @@ function MachineForm({ view, draft, onDraft }: FormProps) {
             <SelectContent>{Object.entries(kinds).map(([k, m]) => <SelectItem key={k} value={k}>{m.label}<span className="ml-1.5 font-mono text-[11.5px] text-muted-foreground">{m.code}</span></SelectItem>)}</SelectContent>
           </Select>
         </Field>
-        <Field label="节拍（秒）" hint={kind ? `这种设备默认 ${kind.cycle} 秒` : undefined}>
+        <Field label="节拍（秒）" hint={kind ? `默认 ${kind.cycle}s` : undefined}>
           <Num value={st.cycle} placeholder={now ? String(now.cycle) : ''} onChange={(v) => set((s) => { s.cycle = v; })} label="节拍" />
         </Field>
         <span className="hidden max-sm:hidden sm:block" />
-        <Field label="报警温度（°C）" hint={kind ? `运行时大约 ${kind.run}°C，报警至少要高 6°C；这种设备默认 ${kind.warn}°C` : undefined}>
+        <Field label="报警温度（°C）" hint={kind ? `默认 ${kind.warn}°C` : undefined}>
           <Num value={st.thermal?.warn} placeholder={now ? String(now.warn) : ''} onChange={(v) => heat('warn', v)} label="报警温度" />
         </Field>
-        <Field label="停机温度（°C）" hint={kind ? `要比报警温度高；默认 ${kind.trip}°C` : undefined}>
+        <Field label="停机温度（°C）" hint={kind ? `默认 ${kind.trip}°C` : undefined}>
           <Num value={st.thermal?.trip} placeholder={now ? String(now.trip) : ''} onChange={(v) => heat('trip', v)} label="停机温度" />
         </Field>
       </div>
-      <p className="text-[12.5px] text-muted-foreground">
-        外形是这种设备共用的，要改它长什么样，到<a {...link(`/admin/industries/${encodeURIComponent(lp.industry)}`)} className="font-bold text-primary hover:underline">行业库</a>里让 AI 画外形。
-      </p>
+      <div className="text-[12.5px] text-muted-foreground">
+        <a {...link(`/admin/industries/${encodeURIComponent(lp.industry)}`)} className="font-bold text-primary hover:underline">编辑行业包外形</a>
+      </div>
     </div>
   );
 }
@@ -354,7 +352,6 @@ function AskAI({ company, view, onProposal }: { company: string; view: api.Scope
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } }}
         placeholder={`比如：${example}`} className="min-h-[84px] resize-none rounded-xl text-[14px] leading-relaxed" />
       <div className="flex items-center gap-2">
-        <span className="text-[12px] text-muted-foreground">AI 能看到整个公司，但只会改{view.scope.title}；碰到别处的改动会被拦下</span>
         {busy
           ? <Button variant="outline" className="ml-auto h-9 shrink-0 rounded-xl font-bold" onClick={() => ctrl?.abort()}><CircleStopIcon />停下</Button>
           : <Button className="ml-auto h-9 shrink-0 rounded-xl font-bold" disabled={!brief.trim()} onClick={run}><SparklesIcon />让 AI 改</Button>}
@@ -378,7 +375,7 @@ function AskAI({ company, view, onProposal }: { company: string; view: api.Scope
           {refused.length > 0 && (
             <div className="flex gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[12.5px] text-red-800">
               <ShieldAlertIcon className="mt-0.5 size-4 shrink-0" />
-              <span>AI 想改的地方超出了{view.scope.title}，已经拦下，没有采用：{refused.join('；')}。要改那里，回到工厂结构里选中它再改。</span>
+              <span>已拦截越界修改：{refused.join('；')}</span>
             </div>
           )}
           {answer && <p className="whitespace-pre-line text-[13.5px] leading-relaxed">{answer}</p>}
@@ -414,7 +411,6 @@ function PreviewCard({ r, busy, onSave, onDiscard }: { r: api.ScopeResult; busy:
               <li key={t.from}><span className="font-mono font-bold">{t.from}</span> 不再有（{t.line}「{t.name}」）{t.attached?.length ? <b className="text-destructive">：{t.attached.join('，')}</b> : ''}</li>
             ))}
           </ul>
-          <p className="mt-1.5 text-muted-foreground">接入的设备、历史读数、点检记录和工单都按位号记，旧位号上的这些不会跟着搬过去。保存后到「设备接入」里把设备改到新位号上。</p>
         </div>
       )}
       {r.preview.added.length > 0 && <p className="mt-3 text-[12.5px] text-muted-foreground">新的位号：<span className="font-mono">{r.preview.added.join('、')}</span></p>}

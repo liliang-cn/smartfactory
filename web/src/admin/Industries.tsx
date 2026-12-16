@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { CheckIcon, CircleAlertIcon, CopyIcon, FootprintsIcon, LoaderCircleIcon, PencilIcon, RotateCcwIcon, ShapesIcon, SparklesIcon, UploadIcon, WaypointsIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
@@ -47,7 +47,6 @@ function Import({ open, onOpenChange, initial = '', title = '导入行业包' }:
       <DialogContent className="max-w-[640px] rounded-[20px]">
         <DialogHeader>
           <DialogTitle className="text-[17px] font-extrabold">{title}</DialogTitle>
-          <DialogDescription>粘贴行业包 JSON。同一个标识再导入一次就是替换，用它的公司会按新的重建。</DialogDescription>
         </DialogHeader>
         <Textarea value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} placeholder='{ "id": "bakery", "name": "烘焙", "products": { … }, "machines": { … }, "routes": { … } }'
           className="h-[320px] resize-none rounded-xl font-mono text-[12.5px]" />
@@ -127,8 +126,7 @@ function Writer({ open, onOpenChange, base }: { open: boolean; onOpenChange(o: b
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[620px] rounded-[20px]">
         <DialogHeader>
-          <DialogTitle className="text-[17px] font-extrabold">{base ? `让 AI 改 ${base.name}` : '用 AI 写一个行业包'}</DialogTitle>
-          <DialogDescription>{base ? '说要加什么、改什么。保存后用它的工厂按新版本重建。' : '说这类工厂做什么产品、经过哪些工序和设备。写好先给你看，保存了才能用来建工厂。'}</DialogDescription>
+          <DialogTitle className="text-[17px] font-extrabold">{base ? `AI 修改 ${base.name}` : 'AI 生成行业包'}</DialogTitle>
         </DialogHeader>
         <Textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={4} disabled={!!ctrl}
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } }}
@@ -303,7 +301,7 @@ export default function Industries({ open }: { open?: string }) {
   if (open) return <Detail id={open} />;
   return (
     <>
-      <PageHead title="行业包" sub="一类工厂由什么组成：产品、设备、工艺路线。建工厂时从这里选一个起步">
+      <PageHead title="行业包">
         {ov.me.everywhere && <Button variant="outline" className="h-10 rounded-xl font-bold" onClick={() => setImporting(true)}><UploadIcon />导入</Button>}
         {ov.me.everywhere && ov.assistants && <Button className="h-10 rounded-xl font-bold" onClick={() => setWriting(true)}><SparklesIcon />用 AI 写一个</Button>}
       </PageHead>

@@ -71,8 +71,7 @@ function Setup({ auth, onDone }: { auth: api.AuthState; onDone(): void }) {
   const ready = (!auth.code || f.code.trim()) && f.name.trim() && f.login.trim() && f.password.length >= 8 && f.password === f.again;
   return (
     <Card>
-      <h2 className="text-[16px] font-extrabold">设置管理员</h2>
-      <p className="mt-1 mb-4 text-[13px] leading-relaxed text-muted-foreground">刚装好的 SmartFactory 还没有人有账号。先给自己建一个管理员账号，之后在「账号」里给员工建。</p>
+      <h2 className="mb-4 text-[16px] font-extrabold">初始化管理员</h2>
       <form className="grid gap-1.5" onSubmit={async (e) => {
         e.preventDefault();
         if (!ready) return;
@@ -91,7 +90,7 @@ function Setup({ auth, onDone }: { auth: api.AuthState; onDone(): void }) {
           <>
             <label htmlFor="code" className="text-[13px] font-bold">安装码</label>
             <Input id="code" autoComplete="off" value={f.code} onChange={set('code')} placeholder="sf_…" className="h-11 rounded-xl font-mono" />
-            <p className="text-[12px] leading-relaxed text-muted-foreground">证明你是装这台服务器的人：在服务器上运行 <code className="rounded bg-surface px-1 font-mono break-all">sudo cat {auth.codeFile}</code>，把内容贴进来。设置好后这个文件会删掉。</p>
+            <p className="text-[12px] text-muted-foreground"><code className="rounded bg-surface px-1 font-mono break-all">sudo cat {auth.codeFile}</code></p>
           </>
         )}
         <label htmlFor="name" className="mt-2 text-[13px] font-bold">你的名字</label>
@@ -121,7 +120,6 @@ function SignIn({ problem, onDone }: { problem?: string; onDone(): void }) {
           <label htmlFor="token" className="block text-[13px] font-bold">管理员令牌</label>
           <Input id="token" type="password" autoComplete="off" autoFocus value={value} onChange={(e) => setValue(e.target.value)}
             placeholder="sf_…" className="mt-1.5 h-11 rounded-xl font-mono" />
-          <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">令牌是给系统接入用的；人用账号登录。令牌只保存在这个标签页里。</p>
           <Button type="submit" className="mt-5 h-11 w-full rounded-xl text-[14px] font-bold" disabled={!value.trim()}>登录</Button>
         </form>
       ) : <PasswordForm onDone={() => onDone()} />}

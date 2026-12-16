@@ -73,9 +73,7 @@ export function BOMPanel({ c }: { c: api.Company }) {
         )}
       >
         {data.parts.length === 0 ? (
-          <Empty title="还没有 BOM">
-            BOM 记的是一个零件用到哪些料：锻件和它下料的棒料、外购件、标准件、辅料，每件用多少、损耗多少、在哪道工序用。可以一行一行录，也可以把 Excel 或 CSV 里现成的 BOM 导进来。有了 BOM，工单就能算出物料齐不齐套。
-          </Empty>
+          <Empty title="暂无 BOM" />
         ) : (
           <>
             <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -148,8 +146,8 @@ function PartPanel({ c, part, saved, row, operator, onEdit, onChanged, onClose }
         aside={<Button variant="ghost" size="icon" className="size-8 rounded-lg" aria-label="收起" onClick={onClose}><XIcon /></Button>}
       >
         {revs.length === 0 ? (
-          <Empty title="这个零件还没有 BOM">
-            {row?.material && <>它用 {row.material}{row.input ? `，下料 ${row.input} kg` : ''}。</>}点「新建 BOM」录入，或者把 Excel 里的 BOM 导进来。
+          <Empty title="暂无 BOM">
+            {row?.material && <>{row.material}{row.input ? ` · 下料 ${row.input} kg` : ''}</>}
             {operator && <div className="mt-3"><Button className="h-9 rounded-lg font-bold" onClick={() => onEdit(starter(row ?? { part, name: part } as S.PartRow))}><PlusIcon />新建 BOM</Button></div>}
           </Empty>
         ) : (
@@ -385,10 +383,7 @@ function ReleaseDialog({ c, b, first, onClose, onDone }: { c: api.Company; b: S.
   };
   return (
     <FormDialog open onOpenChange={(v) => !v && onClose()} title={`${b.part} ${b.rev} 版生效`} problems={problems} busy={busy} onSave={save} save="生效">
-      <p className="col-span-2 text-[12.5px] text-muted-foreground max-sm:col-span-1">
-        {first ? '这是这个零件第一个生效的版本。' : '生效后原来生效的版本停用，工单齐套按新版本算。'}会记一条变更记录：改了什么、为什么、谁批准的。
-      </p>
-      <Field label="为什么改" wide><Text value={why} onChange={setWhy} placeholder="客户图纸改版、工艺优化、换供应商 …" /></Field>
+      <Field label="变更原因" wide><Text value={why} onChange={setWhy} placeholder="图纸改版、工艺优化、换供应商 …" /></Field>
       <Field label="图纸版本"><Text value={drawing} onChange={setDrawing} placeholder="C" /></Field>
       <Field label="生效日期"><Text type="date" value={effective} onChange={setEffective} /></Field>
     </FormDialog>
@@ -452,7 +447,6 @@ function BOMEditor({ c, start, parts, onClose, onSaved }: { c: api.Company; star
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[1040px]">
         <DialogHeader>
           <DialogTitle>{start.id ? `改 ${start.part} ${start.rev} 版草稿` : '新建 BOM'}</DialogTitle>
-          <DialogDescription>每行一样料，用量按上一级一件算。往右缩进就是放进上一行里（比如棒料放在锻件下面）。</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div className="grid grid-cols-4 gap-3 max-md:grid-cols-2 max-sm:grid-cols-1">
@@ -461,7 +455,7 @@ function BOMEditor({ c, start, parts, onClose, onSaved }: { c: api.Company; star
               <datalist id="bom-parts">{parts.map((p) => <option key={p.part} value={p.part}>{p.name}</option>)}</datalist>
             </Field>
             <Field label="零件名称"><Text value={b.name} onChange={(v) => setB({ ...b, name: v })} placeholder="2.0T 四缸曲轴" /></Field>
-            <Field label="版本" hint={start.id ? undefined : '不填就按 A、B、C 往下排'}><Text value={b.rev} onChange={(v) => setB({ ...b, rev: v })} placeholder="A" /></Field>
+            <Field label="版本"><Text value={b.rev} onChange={(v) => setB({ ...b, rev: v })} placeholder="A" /></Field>
             <Field label="图纸版本"><Text value={b.drawing} onChange={(v) => setB({ ...b, drawing: v })} placeholder="B" /></Field>
           </div>
           <div className="grid gap-2">
@@ -559,7 +553,7 @@ function ImportDialog({ c, parts, preset, onClose, onDone }: { c: api.Company; p
             <Field label="文件" wide>
               <Input className="h-9 rounded-lg" type="file" accept=".xlsx,.xlsm,.csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </Field>
-            <Field label="零件号" hint="表里第 0 层写了零件本身的话可以不填">
+            <Field label="零件号">
               <Input className="h-9 rounded-lg" list="bom-import-parts" value={part} onChange={(e) => { setPart(e.target.value); setName(parts.find((p) => p.part === e.target.value)?.name ?? name); }} />
               <datalist id="bom-import-parts">{parts.map((p) => <option key={p.part} value={p.part}>{p.name}</option>)}</datalist>
             </Field>

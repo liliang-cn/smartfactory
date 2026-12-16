@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { CheckIcon, CircleAlertIcon, LoaderCircleIcon, ShapesIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { IndustryCfg } from '@/config/schema';
@@ -95,12 +95,7 @@ export default function ShapeDrawer({ cfg, what, onClose }: { cfg: IndustryCfg; 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[94vh] overflow-y-auto rounded-[20px] sm:max-w-[760px]">
         <DialogHeader>
-          <DialogTitle className="text-[17px] font-extrabold">让 AI 画外形：{name}</DialogTitle>
-          <DialogDescription>
-            {machine ? '说这台设备长什么样。画好先给你看，放得进它的位置、不挡传送带、各部分连在一起才算画好；保存后用这个行业包的工厂按新外形重建。'
-              : '说这个产品长什么样。画好先给你看，按它的真实大小画、各部分连在一起才算画好；保存后线上的每一件都按这个样子画。'}
-            {builtin && '这是内置行业包：保存后只改这台安装里的外形，行业包本身不变，以后可以一键恢复。'}
-          </DialogDescription>
+          <DialogTitle className="text-[17px] font-extrabold">AI 绘制外形：{name}</DialogTitle>
         </DialogHeader>
         {stages.length > 1 && (
           <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
@@ -112,14 +107,11 @@ export default function ShapeDrawer({ cfg, what, onClose }: { cfg: IndustryCfg; 
           </div>
         )}
         <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
-          <span className="text-muted-foreground">怎么画：</span>
-          {([[false, '重画整个外形'], [true, '在原有外形上添加']] as const).map(([v, label]) => (
+          <span className="text-muted-foreground">模式：</span>
+          {([[false, '重画'], [true, `叠加（已有 ${oldParts.length} 件）`]] as const).map(([v, label]) => (
             <button key={label} type="button" disabled={!!ctrl} aria-pressed={add === v} onClick={() => pick(v)}
               className={cn('rounded-lg px-2 py-1 font-bold', add === v ? 'bg-primary text-primary-foreground' : 'bg-surface hover:bg-surface/70')}>{label}</button>
           ))}
-          <span className="w-full text-[12px] text-muted-foreground sm:w-auto">
-            {add ? `原来的外形保留${oldParts.length ? `（已有 ${oldParts.length} 个零件）` : ''}，只画你说的要加上去的零件` : '原来的外形会被换掉'}
-          </span>
         </div>
         <Textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={3} disabled={!!ctrl}
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } }}
@@ -149,9 +141,8 @@ export default function ShapeDrawer({ cfg, what, onClose }: { cfg: IndustryCfg; 
               <ShapePreview parts={add ? [...oldParts, ...d.parts] : d.parts} spec={drawing!.spec} color={oldLook?.color}
                 look={add ? oldLook : undefined} className="h-[340px] overflow-hidden rounded-xl border" />
             </Suspense>
-            <p className="text-[12px] text-muted-foreground">
-              {add ? `新加 ${d.parts.length} 个零件（共 ${d.parts.length + oldParts.length} 个）` : `${d.parts.length} 个零件`}，{machine ? `占地 ${d.size[0]} × ${d.size[1]} 米，高 ${d.size[2]} 米；蓝色是传送带要留出的通道` : `长 ${d.size[0]}、宽 ${d.size[1]}、高 ${d.size[2]} 米`}
-              {d.attempts > 1 ? `，改了 ${d.attempts - 1} 次` : ''}。拖动可以转着看。
+            <p className="text-[12px] text-muted-foreground tabular-nums">
+              {add ? `+${d.parts.length} 件（共 ${d.parts.length + oldParts.length} 件）` : `${d.parts.length} 件`} · {d.size[0]} × {d.size[1]} × {d.size[2]} m{d.attempts > 1 ? ` · 迭代 ${d.attempts} 次` : ''}
             </p>
           </div>
         )}

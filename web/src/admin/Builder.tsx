@@ -319,18 +319,12 @@ function Architect({ ai, draft, onDraft, onIndustry, edit }: { ai: ReturnType<ty
       <div className="grid gap-3 p-5 max-sm:p-4">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="grid size-8 place-items-center rounded-[10px] bg-foreground text-background"><SparklesIcon className="size-4" /></span>
-          <h2 className="text-[15px] font-extrabold">{edit ? '说要怎么改' : '描述工厂'}</h2>
-          <span className="text-[12.5px] text-muted-foreground max-sm:basis-full">AI 写好放进下面的表单，你确认后再{edit ? '保存' : '建'}</span>
+          <h2 className="text-[15px] font-extrabold">{edit ? 'AI 修改' : 'AI 生成'}</h2>
         </div>
         <Textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={3} disabled={busy}
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(!!origin); } }}
           placeholder={edit ? '再加一个工厂做法兰，两条线；把连杆线去掉' : '江苏星河锻造，两个厂：常州厂做发动机曲轴，四条线；无锡厂做风电法兰和轴承环，各两条'}
           className="min-h-[84px] resize-y rounded-xl text-[14px] leading-relaxed" aria-label="描述" />
-        {origin && !busy && (
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
-            这段话还在，可以改了再来。「重新生成」按这段话从{edit ? '改之前的场景' : '头'}再写一版，会盖掉 AI 写的和你在表单里改的；「接着改」只在现在的表单上照这段话再改一次。
-          </p>
-        )}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[12px] text-muted-foreground max-sm:hidden">⌘ Enter 发送</span>
           {busy
@@ -649,7 +643,7 @@ export default function Builder({ edit }: { edit?: string }) {
   ));
   const picker = !edit && (
     <section className="rounded-[18px] bg-card p-5 shadow-float max-sm:p-4">
-      <Field label="或者从一个模板起步" hint="复制它的工厂和产线，下面再改；带的客户、供应商是示例，建好后在「改场景」里换成你们的">
+      <Field label="选择模板">
         <Select value={from} onValueChange={pickTemplate}>
           <SelectTrigger className="h-10 w-full rounded-xl"><SelectValue placeholder="选一个模板" /></SelectTrigger>
           <SelectContent>
@@ -691,8 +685,7 @@ export default function Builder({ edit }: { edit?: string }) {
   const templateName = (id: string) => ov.companies.find((c) => c.id === id)?.name ?? id;
   return (
     <>
-      <PageHead title={edit ? `修改场景：${templateName(edit)}` : ov.single ? '新建你的数字工厂' : '新建公司'} back={edit ? { to: ov.single ? '/admin' : `/admin/customers/${encodeURIComponent(edit)}`, label: templateName(edit) } : { to: '/admin', label: ov.single ? '返回' : '公司' }}
-        sub={edit ? '保存后仿真按新场景从头开始，仿真里的工单重新编号；点检、资料库、助手对话和操作记录都留着' : aiFirst && !draft ? '说说你的工厂：几个厂、做什么、几条线。AI 写好放进表单，你确认后再建' : '从一个模板起步，改成你公司的名字、工厂和产线'}>
+      <PageHead title={edit ? `修改场景：${templateName(edit)}` : ov.single ? '新建数字工厂' : '新建公司'} back={edit ? { to: ov.single ? '/admin' : `/admin/customers/${encodeURIComponent(edit)}`, label: templateName(edit) } : { to: '/admin', label: ov.single ? '返回' : '公司' }}>
         <ToggleGroup type="single" value={mode} onValueChange={(v) => { if (v === 'json' && mode === 'form') toJson(); if (v === 'form' && mode === 'json') fromJson(); }} className="rounded-xl bg-card p-0.5 shadow-float">
           <ToggleGroupItem value="form" className="h-9 gap-1.5 rounded-lg px-3 text-[13px] font-bold data-[state=on]:bg-brand-soft data-[state=on]:text-primary"><ListIcon className="size-4" />表单</ToggleGroupItem>
           <ToggleGroupItem value="json" className="h-9 gap-1.5 rounded-lg px-3 text-[13px] font-bold data-[state=on]:bg-brand-soft data-[state=on]:text-primary"><CodeXmlIcon className="size-4" />JSON</ToggleGroupItem>
@@ -707,7 +700,6 @@ export default function Builder({ edit }: { edit?: string }) {
           <div className="grid gap-5">
             {mode === 'json' ? (
               <section className="grid gap-3 rounded-[18px] bg-card p-5 shadow-float">
-                <p className="text-[13px] text-muted-foreground">整份公司配置，可以直接改，也可以把别处写好的整份贴进来。改完点「检查」或切回表单生效。</p>
                 <Textarea value={json} onChange={(e) => { setJson(e.target.value); setJsonError(jsonProblem(e.target.value)); }} spellCheck={false} className="h-[560px] resize-y rounded-xl font-mono text-[12.5px]" aria-label="公司配置 JSON" />
                 {jsonError && <p className="text-[12.5px] text-destructive">{jsonError}</p>}
               </section>

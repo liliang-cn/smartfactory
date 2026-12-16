@@ -90,6 +90,30 @@ func Document(id string, s knowledge.Schema) ([]byte, error) {
 	return b, nil
 }
 
+// ExtractionSchema exports the company's ontology prose vocabulary as a JSON Schema
+// using alchemy v0.8.0's ontology.Vocabulary.ExtractionSchema (or strict enum mode).
+func ExtractionSchema(id string, s knowledge.Schema, strict bool) (map[string]any, error) {
+	if strings.TrimSpace(id) == "" {
+		id = "smartfactory@1"
+	}
+	doc, err := Document(id, s)
+	if err != nil {
+		return nil, err
+	}
+	onto, err := ontology.Load(bytes.NewReader(doc))
+	if err != nil {
+		return nil, err
+	}
+	vocab, err := onto.Vocabulary(ontology.Part("prose"))
+	if err != nil {
+		return nil, err
+	}
+	if strict {
+		return vocab.ExtractionSchemaStrict(), nil
+	}
+	return vocab.ExtractionSchema(), nil
+}
+
 // partsOf is a document without its id, as the same bytes whoever wrote it: two versions with the
 // same parts say the same thing.
 func partsOf(doc []byte) (string, error) {

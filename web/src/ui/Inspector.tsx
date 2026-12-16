@@ -214,7 +214,7 @@ function Controls({ a }: { a: Asset }) {
   // a company's own factory: only operators and administrators work the machines
   const { commands, status, role } = useLive();
   if (status === 'on' && !commands) {
-    return <p className="text-[12.5px] text-muted-foreground">{role === 'visitor' ? '登录后，操作员和管理员可以在这里操作设备。' : '操作设备要操作员或管理员账号。'}</p>;
+    return <p className="text-[12.5px] text-muted-foreground">{role === 'visitor' ? '需登录后操作' : '需操作员权限'}</p>;
   }
   if (a.type === 'warehouse') return layout.logistics.store === 'racks' ? <Button className="h-9" onClick={() => command(a.id, 'restock')}>{layout.words.raw}入库 400 件</Button> : null;
   // a counter riders take from, or a depot whose van goes out on the delivery rounds: nothing to ship by hand
@@ -232,16 +232,11 @@ function Controls({ a }: { a: Asset }) {
         <Button variant="destructive" className="h-9 px-3.5 max-md:h-10" disabled={!!a.fault} onClick={() => command(a.id, 'fault')}>模拟故障</Button>
       </div>
       {a.type !== 'truck' && (
-        <>
-          <label className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-[12.5px] text-muted-foreground">
-            速度
-            <Slider min={50} max={150} step={5} value={[speed]} onValueChange={([v]) => setSpeed(v)} onValueCommit={([v]) => command(a.id, 'speed', v / 100)} />
-            <output className="min-w-[42px] text-right font-extrabold text-foreground tabular-nums">{speed}%</output>
-          </label>
-          <p className="text-[11.5px] leading-relaxed text-muted-foreground">
-            {a.type === 'agv' ? '提速会更快耗电。' : `提速缩短${layout.words.cycle}，但会升温并加快磨损，故障率和超差率随之上升。`}
-          </p>
-        </>
+        <label className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-[12.5px] text-muted-foreground">
+          速度
+          <Slider min={50} max={150} step={5} value={[speed]} onValueChange={([v]) => setSpeed(v)} onValueCommit={([v]) => command(a.id, 'speed', v / 100)} />
+          <output className="min-w-[42px] text-right font-extrabold text-foreground tabular-nums">{speed}%</output>
+        </label>
       )}
     </div>
   );

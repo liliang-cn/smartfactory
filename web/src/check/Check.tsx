@@ -144,8 +144,7 @@ function SignIn({ problem, onDone }: { problem?: string; onDone(): void }) {
   return (
     <div className="grid min-h-dvh place-items-center bg-stage p-4">
       <div className="w-full max-w-[400px] rounded-[20px] bg-card p-5 shadow-float">
-        <h1 className="text-[19px] font-extrabold">点检 · 人工记录</h1>
-        <p className="mt-1 mb-5 text-[13.5px] text-muted-foreground">在设备旁边填点检表、首件检验、化验结果。用你的账号登录，这部手机会记住 30 天。</p>
+        <h1 className="mb-4 text-[19px] font-extrabold">点检 · 人工记录</h1>
         {problem && <p className="mb-3 text-[13px] text-destructive">{problem}</p>}
         {withToken ? (
           <form onSubmit={(e) => { e.preventDefault(); if (value.trim()) { api.signIn(value); onDone(); } }}>
@@ -156,7 +155,7 @@ function SignIn({ problem, onDone }: { problem?: string; onDone(): void }) {
           </form>
         ) : <PasswordForm big onDone={() => onDone()} />}
         <button type="button" className="mt-3 text-[12.5px] text-muted-foreground underline underline-offset-2" onClick={() => setWithToken((v) => !v)}>
-          {withToken ? '用账号密码登录' : '这部手机发的是令牌？用令牌登录'}
+          {withToken ? '账号密码登录' : '令牌登录'}
         </button>
       </div>
     </div>
@@ -211,7 +210,7 @@ function Home({ ov, company, go, onSignOut }: { ov: api.Overview; company: strin
         </label>
         {needle ? (
           <Card className="p-1.5">
-            {found.length ? <ul>{found.map(row)}</ul> : <p className="p-3 text-[14px] text-muted-foreground">没有对得上的设备。只有设了表单的设备在这里。</p>}
+            {found.length ? <ul>{found.map(row)}</ul> : <p className="p-3 text-[14px] text-muted-foreground">无匹配设备</p>}
           </Card>
         ) : (
           <>
@@ -225,7 +224,7 @@ function Home({ ov, company, go, onSignOut }: { ov: api.Overview; company: strin
                 <ul>{ms.map(row)}</ul>
               </Card>
             ))}
-            {ov.machines.length === 0 && <Card><p className="text-[14px] text-muted-foreground">还没有设备要填表。管理员在后台「点检」页设好表单后，这里会列出要填的设备。</p></Card>}
+            {ov.machines.length === 0 && <Card><p className="text-[14px] text-muted-foreground">暂无点检设备</p></Card>}
           </>
         )}
       </div>
@@ -251,7 +250,7 @@ function MachinePage({ data, company, go, offline }: { data: api.MachineChecks; 
       <Header title={m.name} sub={`${m.asset} · ${m.plantName} ${m.lineName}`} back={() => go({ company })} />
       <Waiting />
       <div className="grid gap-3 p-3">
-        {offline && <p className="flex items-center gap-2 rounded-2xl bg-surface p-3 text-[13px] text-muted-foreground"><CloudOffIcon className="size-4" />没有网络：照样能填，填好的先存在手机上。</p>}
+        {offline && <p className="flex items-center gap-2 rounded-2xl bg-surface p-3 text-[13px] text-muted-foreground"><CloudOffIcon className="size-4" />离线模式（本地暂存）</p>}
         <Card className="p-1.5">
           <ul>
             {[...m.rounds].sort((a, b) => RANK[a.status] - RANK[b.status]).map((r) => {
@@ -452,7 +451,7 @@ function FormPage({ form, data, company, go, operator, onSent }: {
           <Card className="grid justify-items-center gap-2 py-8 text-center">
             {sent.kind === 'sent'
               ? <><CheckCircle2Icon className="size-14 text-success" /><h2 className="text-[20px] font-extrabold">已记录</h2><p className="text-[14px] text-muted-foreground">{when(sent.sub.taken)} · {sent.sub.by}</p></>
-              : <><CloudOffIcon className="size-14 text-warning" /><h2 className="text-[20px] font-extrabold">存在手机上了</h2><p className="text-[14px] text-muted-foreground">现在没有网络。联网后自动发送，记录时间是 {when(taken.toISOString())}。</p></>}
+              : <><CloudOffIcon className="size-14 text-warning" /><h2 className="text-[20px] font-extrabold">已离线暂存</h2><p className="text-[14px] text-muted-foreground">{when(taken.toISOString())}</p></>}
           </Card>
           {bad.length > 0 && (
             <Card className="grid gap-2">
@@ -461,11 +460,10 @@ function FormPage({ form, data, company, go, operator, onSent }: {
                 {bad.map((v) => (
                   <li key={v.key}>
                     <b>{v.label}</b> {lastText(v)}{v.bad && v.num !== undefined ? `，${v.why}` : ''}
-                    {v.flag && <span className="block text-[12.5px] text-muted-foreground">这个数不太可能（{v.flag}），已保存但孪生不用它，请核对后重填。</span>}
+                    {v.flag && <span className="block text-[12.5px] text-muted-foreground">异常值（{v.flag}）</span>}
                   </li>
                 ))}
               </ul>
-              <p className="text-[12.5px] text-muted-foreground">已在孪生里报给这台设备，按规定报班长。</p>
             </Card>
           )}
           <Button className="h-14 rounded-2xl text-[16px] font-bold" onClick={back}>回到 {m.name}</Button>
@@ -480,7 +478,7 @@ function FormPage({ form, data, company, go, operator, onSent }: {
       <Header title={form.name} sub={`${m.name} · ${m.asset}`} back={back} />
       <div className="grid gap-3 p-3 pb-28">
         {form.note && <p className="rounded-2xl bg-brand-soft p-3 text-[14px] leading-relaxed text-accent-foreground">{form.note}</p>}
-        {!operator && <p className="rounded-2xl bg-warning-soft p-3 text-[14px] text-warning">你的令牌只能看，不能提交。要操作员的令牌。</p>}
+        {!operator && <p className="rounded-2xl bg-warning-soft p-3 text-[14px] text-warning">只读权限</p>}
         {form.fields.map((f) => {
           const lv = last?.values.find((v) => v.key === f.key);
           return (
@@ -498,7 +496,6 @@ function FormPage({ form, data, company, go, operator, onSent }: {
             <Input type="datetime-local" value={localInput(taken)} max={localInput(new Date())} aria-label="记录时间"
               onChange={(e) => { const d = new Date(e.target.value); if (!Number.isNaN(d.getTime())) setTaken(d); }} className="h-12 rounded-xl text-[15px]" />
           )}
-          <p className="text-[12.5px] text-muted-foreground">取样、测量的时间。化验结果后出的，改成取样的时间。</p>
         </Card>
         {sent?.kind === 'error' && (
           <div className="rounded-2xl bg-danger-soft p-3 text-[14px] text-destructive">

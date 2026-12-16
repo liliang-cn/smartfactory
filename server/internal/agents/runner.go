@@ -17,6 +17,7 @@ import (
 	"time"
 
 	agentpkg "github.com/liliang-cn/agent-go/v3/pkg/agent"
+	"github.com/liliang-cn/agent-go/v3/pkg/cortexbridge"
 	"github.com/liliang-cn/agent-go/v3/pkg/domain"
 	"github.com/liliang-cn/agent-go/v3/pkg/pool"
 
@@ -78,8 +79,12 @@ type Runner struct {
 	// from the company's own documents, each fact with the document and passage it came from.
 	Governed func(ctx context.Context, company string, names []string) (any, error)
 
-	dir string
-	llm domain.Generator
+	// Pricing estimates per-run USD cost from provider-reported token usage (agent-go v3.89.0).
+	Pricing *pool.PricingTable
+
+	dir   string
+	model string
+	llm   domain.Generator
 
 	mu   sync.Mutex
 	svcs map[string]*built
@@ -100,7 +105,7 @@ func New(dir string, eng *engine.Engine, log *slog.Logger) (*Runner, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Runner{Store: st, Eng: eng, Log: log, dir: dir, svcs: map[string]*built{}}
+	r := &Runner{Store: st, Eng: eng, Log: log, Pricing: pool.DefaultPricingTable(), dir: dir, model: os.Getenv("LLM_MODEL"), svcs: map[string]*built{}}
 	// agent-go keeps its own state (conversation history) under AGENTGO_HOME
 	if os.Getenv("AGENTGO_HOME") == "" {
 		os.Setenv("AGENTGO_HOME", filepath.Join(dir, "agentgo"))
@@ -189,8 +194,16 @@ func (r *Runner) service(a Agent) (*agentpkg.Service, error) {
 	if !ok {
 		return nil, fmt.Errorf("unknown kind %q", a.Kind)
 	}
-	svc, err := agentpkg.New("sf-" + a.ID).WithLLM(r.llm).WithSystemPrompt(r.prompt(a)).
-		WithDBPath(filepath.Join(r.dir, "agentgo.db")).WithTimezone(shanghai).Build()
+	builder := agentpkg.New("sf-" + a.ID).WithLLM(r.llm).WithSystemPrompt(r.prompt(a)).
+		WithDBPath(filepath.Join(r.dir, "agentgo.db")).WithTimezone(shanghai)
+	if r.KB != nil {
+		if db, err := r.KB.DB(a.Company); err == nil {
+			builder = builder.WithObserver(cortexbridge.NewExecutionObserver(db,
+				cortexbridge.WithExecutionLogger(r.Log),
+				cortexbridge.WithExecutionRunPrefix("sf:"+a.ID+":")))
+		}
+	}
+	svc, err := builder.Build()
 	if err != nil {
 		return nil, err
 	}
@@ -290,13 +303,15 @@ func subject(res any, a args) string {
 
 // Event is one step of an answer as it is written, for the browser.
 type Event struct {
-	Kind   string         `json:"kind"` // conversation | thinking | tool_call | tool_result | delta | reset | complete | error
-	ID     string         `json:"id,omitempty"`
-	Title  string         `json:"title,omitempty"`
-	Tool   string         `json:"tool,omitempty"`
-	Args   map[string]any `json:"args,omitempty"`
-	Result any            `json:"result,omitempty"`
-	Text   string         `json:"text,omitempty"`
+	Kind    string             `json:"kind"` // conversation | thinking | tool_call | tool_result | delta | reset | complete | error
+	ID      string             `json:"id,omitempty"`
+	Title   string             `json:"title,omitempty"`
+	Tool    string             `json:"tool,omitempty"`
+	Args    map[string]any     `json:"args,omitempty"`
+	Result  any                `json:"result,omitempty"`
+	Text    string             `json:"text,omitempty"`
+	Usage   *domain.TokenUsage `json:"usage,omitempty"`
+	CostUSD float64            `json:"cost_usd,omitempty"`
 }
 
 // ErrNoAnswer is said when a run ended without a word: better than leaving the question unanswered.
@@ -339,7 +354,12 @@ func (r *Runner) Ask(ctx context.Context, a Agent, conv, text string, who auth.W
 	}
 	var steps []Step
 	var answer, partial, failure, blocked string
+	var usage *domain.TokenUsage
 	for ev := range ch {
+		if ev.Usage != nil {
+			u := *ev.Usage
+			usage = &u
+		}
 		// agent-go's own tools (task_complete …) are how a run ends, not steps of the answer
 		if (ev.Type == agentpkg.EventTypeToolCall || ev.Type == agentpkg.EventTypeToolResult) && !slices.Contains(t.Tools, ev.ToolName) {
 			continue
@@ -391,11 +411,20 @@ func (r *Runner) Ask(ctx context.Context, a Agent, conv, text string, who auth.W
 		status = "failed"
 		answer = ErrNoAnswer.Error()
 	}
+	var costUSD float64
+	if usage != nil && r.Pricing != nil {
+		costUSD = r.Pricing.EstimateCostUSD(r.model, usage)
+	}
+	if usage != nil && r.Log != nil {
+		r.Log.Info("assistant run usage", "company", a.Company, "agent", a.ID, "model", r.model,
+			"prompt_tokens", usage.PromptTokens, "completion_tokens", usage.CompletionTokens,
+			"cached_tokens", usage.CachedPromptTokens, "cost_usd", costUSD)
+	}
 	r.Store.FinishMessage(mid, answer, steps, status)
 	if status == "failed" {
-		emit(Event{Kind: "error", Text: answer})
+		emit(Event{Kind: "error", Text: answer, Usage: usage, CostUSD: costUSD})
 	} else {
-		emit(Event{Kind: "complete", Text: answer})
+		emit(Event{Kind: "complete", Text: answer, Usage: usage, CostUSD: costUSD})
 	}
 	return nil
 }

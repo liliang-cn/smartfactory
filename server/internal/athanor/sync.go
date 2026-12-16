@@ -42,6 +42,9 @@ type Library struct {
 	Docs func(company string) ([]DocRef, error)
 	// Text is a document's text as markdown.
 	Text func(company, id string) (string, error)
+	// Original, when set, returns the uploaded original file (.docx/.pdf) so alchemy v0.8.0+
+	// parses native document structure directly instead of flattened markdown.
+	Original func(company, id string) (name string, data []byte, mediaType string, ok bool)
 }
 
 // Doc states, as Status reports them.
@@ -64,6 +67,7 @@ type docState struct {
 	Version  int       `json:"version"`
 	Ontology string    `json:"ontology"`
 	Job      string    `json:"job,omitempty"`
+	PrevJob  string    `json:"prev_job,omitempty"`
 	State    string    `json:"state"`
 	Load     string    `json:"load,omitempty"`
 	Error    string    `json:"error,omitempty"`
@@ -294,6 +298,11 @@ func (s *Sync) Reconcile(ctx context.Context, company string) (more bool, err er
 		}
 		if d != nil {
 			next.Load = d.Load
+			if d.State == StateLoaded && d.Job != "" {
+				next.PrevJob = d.Job
+			} else if d.PrevJob != "" {
+				next.PrevJob = d.PrevJob
+			}
 		}
 		st.Docs[id] = next
 		running++
@@ -307,16 +316,29 @@ func (s *Sync) Reconcile(ctx context.Context, company string) (more bool, err er
 }
 
 func (s *Sync) submit(ctx context.Context, company string, ref DocRef, onto string, vocab []byte, attempt int) (*docState, error) {
-	text, err := s.lib.Text(company, ref.ID)
-	if err != nil {
-		return nil, err
+	chunkName := ref.Title + ".md"
+	mediaType := "text/markdown"
+	var payload []byte
+	if s.lib.Original != nil {
+		if origName, origData, origMedia, ok := s.lib.Original(company, ref.ID); ok && len(origData) > 0 {
+			chunkName = origName
+			payload = origData
+			mediaType = origMedia
+		}
+	}
+	if len(payload) == 0 {
+		text, err := s.lib.Text(company, ref.ID)
+		if err != nil {
+			return nil, err
+		}
+		payload = []byte(text)
 	}
 	up, err := s.c.pipeline.UploadSource(s.c.auth(ctx))
 	if err != nil {
 		return nil, fmt.Errorf("upload %s: %w", ref.ID, err)
 	}
-	if err := up.Send(&alchemyv1.SourceChunk{Name: ref.Title + ".md", Kind: alchemyv1.SourceKind_SOURCE_KIND_DOCUMENT,
-		MediaType: "text/markdown", Data: []byte(text)}); err != nil {
+	if err := up.Send(&alchemyv1.SourceChunk{Name: chunkName, Kind: alchemyv1.SourceKind_SOURCE_KIND_DOCUMENT,
+		MediaType: mediaType, Data: payload}); err != nil {
 		return nil, fmt.Errorf("upload %s: %w", ref.ID, err)
 	}
 	src, err := up.CloseAndRecv()
@@ -384,6 +406,7 @@ type DocStatus struct {
 	Version   int       `json:"version"`
 	State     string    `json:"state"`
 	Job       string    `json:"job,omitempty"`
+	PrevJob   string    `json:"prev_job,omitempty"`
 	Load      string    `json:"load,omitempty"`
 	Error     string    `json:"error,omitempty"`
 	Entities  int64     `json:"entities,omitempty"`
@@ -395,7 +418,7 @@ type DocStatus struct {
 func (s *Sync) Status(company string) (vocabulary string, docs []DocStatus) {
 	st := s.load(company)
 	for id, d := range st.Docs {
-		docs = append(docs, DocStatus{ID: id, Title: d.Title, Version: d.Version, State: d.State, Job: d.Job, Load: d.Load,
+		docs = append(docs, DocStatus{ID: id, Title: d.Title, Version: d.Version, State: d.State, Job: d.Job, PrevJob: d.PrevJob, Load: d.Load,
 			Error: d.Error, Entities: d.Entities, Relations: d.Relations, Updated: d.Updated})
 	}
 	sort.Slice(docs, func(i, j int) bool { return docs[i].ID < docs[j].ID })

@@ -111,9 +111,7 @@ function KitDialog({ k, onClose }: { k: S.Kit | null; onClose(): void }) {
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[640px]">
         <DialogHeader>
           <DialogTitle>{k?.no} 物料齐套</DialogTitle>
-          <DialogDescription>
-            按 {k?.part} 的 BOM {k?.rev} 版，算还没做的 {k?.qty} 件要多少料。库存先分给排在它前面的工单，剩下的才算它的。
-          </DialogDescription>
+          <DialogDescription>{k?.part} · BOM {k?.rev} 版 · 待产 {k?.qty}</DialogDescription>
         </DialogHeader>
         {k && <Needs needs={k.needs} given />}
       </DialogContent>
@@ -175,7 +173,6 @@ function Enter({ c, open, onOpenChange, onSent }: { c: api.Company; open: boolea
       <DialogContent className="max-w-[480px] rounded-[20px]">
         <DialogHeader>
           <DialogTitle className="text-[17px] font-extrabold">录入工单</DialogTitle>
-          <DialogDescription>ERP 没接上或者要插一张急单时用。工单排到做这个料号、手上活最少的那条线。</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (ready) submit(); }}>
           <div className="grid grid-cols-2 gap-3">
@@ -289,9 +286,9 @@ export function OrderBoard({ c }: { c: api.Company }) {
   return (
     <div className="grid gap-5">
       {erp && !erp.config.enabled && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-dashed border-primary/40 bg-brand-soft/40 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-dashed border-primary/40 bg-brand-soft/40 px-5 py-3.5">
           <ClipboardListIcon className="size-5 text-primary" />
-          <p className="min-w-0 flex-1 text-[13.5px]"><b>还没接 ERP。</b>产线现在自己排工单（仿真）。接上以后，ERP 下达的工单排到产线上做，做完回传给 ERP。</p>
+          <p className="min-w-0 flex-1 text-[13.5px] font-bold">未接 ERP（仿真排单）</p>
           <Button className="h-9 rounded-xl font-bold" onClick={() => go(`${location.pathname}?tab=connect`, true)}>接 ERP</Button>
         </div>
       )}
@@ -324,7 +321,7 @@ export function OrderBoard({ c }: { c: api.Company }) {
         {error && <p className="text-[13px] text-destructive">{error}</p>}
         {list && !list.length && (
           <p className="py-10 text-center text-[13px] text-muted-foreground">
-            {q ? '没有找到' : view === 'open' ? (erp?.config.enabled ? '没有在做或排队的工单。ERP 下达的工单会出现在这里。' : '没有工单') : '还没有'}
+            {q ? '无匹配工单' : '暂无工单'}
           </p>
         )}
         <div className="grid gap-4">
@@ -385,7 +382,7 @@ export function OrderBoard({ c }: { c: api.Company }) {
           <AlertDialogHeader>
             <AlertDialogTitle>撤回工单 {cancelling?.no}？</AlertDialogTitle>
             <AlertDialogDescription>
-              {cancelling?.status === 'running' ? `${cancelling.lineName}停下它，转做下一张。已做的 ${cancelling.good} ${unit}留在记录里。` : '它不再排队。'}ERP 再发一次同号工单会重新排队。
+              {cancelling?.status === 'running' ? `停止生产并保留已完工 ${cancelling.good} ${unit}。` : '从队列移除。'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -431,7 +428,7 @@ function Secret({ value, onClose }: { value: string | null; onClose(): void }) {
       <DialogContent className="max-w-[520px] rounded-[20px]">
         <DialogHeader>
           <DialogTitle className="text-[17px] font-extrabold">回调签名密钥</DialogTitle>
-          <DialogDescription>交给 ERP 那边验签用。关掉这个窗口就再也看不到了，丢了只能换一个。</DialogDescription>
+          <DialogDescription>仅显示一次。</DialogDescription>
         </DialogHeader>
         <button type="button" onClick={() => navigator.clipboard.writeText(value ?? '').then(() => toast.success('密钥已复制'))}
           className="flex items-center gap-2 rounded-xl border-2 border-dashed border-primary/40 bg-brand-soft/40 px-3 py-3 text-left hover:bg-brand-soft">
@@ -546,43 +543,41 @@ export function ERPPanel({ c }: { c: api.Company }) {
     >
       <div className="grid gap-6">
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr]">
-          {([[true, '接 ERP', 'ERP 下达的工单排到产线上做，开工和完工回传给 ERP'], [false, '不接', '产线自己排工单，孪生照常仿真']] as const).map(([v, title, sub]) => (
+          {([[true, '接 ERP'], [false, '不接']] as const).map(([v, title]) => (
             <button key={title} type="button" onClick={() => setEnabled(v)}
-              className={cn('grid gap-0.5 rounded-xl border p-3 text-left transition-colors', enabled === v ? 'border-primary bg-brand-soft/50' : 'hover:bg-surface')}>
-              <b className="text-[13.5px]">{title}</b><small className="text-[12px] text-muted-foreground">{sub}</small>
+              className={cn('rounded-xl border p-3 text-left transition-colors', enabled === v ? 'border-primary bg-brand-soft/50' : 'hover:bg-surface')}>
+              <b className="text-[13.5px]">{title}</b>
             </button>
           ))}
         </div>
         {enabled && (
           <>
             <section className="grid gap-2">
-              <h3 className="text-[13.5px] font-extrabold">没有工单的产线</h3>
+              <h3 className="text-[13.5px] font-extrabold">无工单策略</h3>
               <div className="flex flex-wrap gap-2">
-                {([['idle', '停线等单', '和真实工厂一样：没单就不开'], ['simulate', '照常仿真', '演示用：没单时自己排一张']] as const).map(([v, title, sub]) => (
+                {([['idle', '停线等单'], ['simulate', '照常仿真']] as const).map(([v, title]) => (
                   <button key={v} type="button" onClick={() => setWhenEmpty(v)}
-                    className={cn('grid rounded-xl border px-3 py-2 text-left', whenEmpty === v ? 'border-primary bg-brand-soft/50' : 'hover:bg-surface')}>
-                    <b className="text-[13px]">{title}</b><small className="text-[12px] text-muted-foreground">{sub}</small>
+                    className={cn('rounded-xl border px-3 py-2 text-left', whenEmpty === v ? 'border-primary bg-brand-soft/50' : 'hover:bg-surface')}>
+                    <b className="text-[13px]">{title}</b>
                   </button>
                 ))}
               </div>
             </section>
 
             <section className="grid gap-2">
-              <h3 className="text-[13.5px] font-extrabold">ERP 推给孪生</h3>
-              <p className="text-[12.5px] text-muted-foreground">ERP（或中间件）带一个「ERP 接口」令牌（在「账号」里发，角色选 ERP 接口），把工单 POST 到这里；partNo 写料号，没有料号的产品写产品名。同一个工单号再发一次就是改；DELETE 这个地址加 /工单号 就是撤回。</p>
+              <h3 className="text-[13.5px] font-extrabold">ERP 推送接口</h3>
               <Copyable text={endpoint} label="地址" />
               <pre className="overflow-x-auto rounded-xl bg-surface px-3 py-2 font-mono text-[12px] leading-relaxed text-muted-foreground">{curl}</pre>
-              <Button variant="outline" size="sm" className="w-fit rounded-lg font-bold" onClick={() => setIssuing(true)}><KeyRoundIcon />给 ERP 发一个令牌</Button>
+              <Button variant="outline" size="sm" className="w-fit rounded-lg font-bold" onClick={() => setIssuing(true)}><KeyRoundIcon />发 ERP 令牌</Button>
             </section>
 
             <section className="grid gap-3">
               <div className="flex items-center gap-2">
-                <h3 className="text-[13.5px] font-extrabold">孪生去 ERP 拉</h3>
+                <h3 className="text-[13.5px] font-extrabold">定时拉取 ERP</h3>
                 <Label className="ml-auto flex cursor-pointer items-center gap-2 text-[12.5px] font-bold">
                   <Checkbox checked={usePull} onCheckedChange={(v) => setUsePull(v === true)} />开启
                 </Label>
               </div>
-              {!usePull && <p className="text-[12.5px] text-muted-foreground">ERP 推不了（比如只有查询接口）时，由孪生定时去 ERP 的接口取下达的工单。</p>}
               {usePull && (
                 <div className="grid gap-3 rounded-xl border p-4">
                   <div className="grid grid-cols-[100px_minmax(0,1fr)] gap-2 max-sm:grid-cols-1">
@@ -597,7 +592,7 @@ export function ERPPanel({ c }: { c: api.Company }) {
                       className="h-24 resize-none rounded-xl font-mono text-[12px]" spellCheck={false} />
                   )}
                   <div className="grid gap-1.5">
-                    <span className="text-[12.5px] font-bold">请求头 <small className="font-normal text-muted-foreground">密钥存在服务器上，这里不再显示；留空就不改</small></span>
+                    <span className="text-[12.5px] font-bold">请求头</span>
                     {pull.headers.map(([k, v, saved], i) => (
                       <div key={i} className="grid grid-cols-[minmax(0,180px)_minmax(0,1fr)_32px] gap-2">
                         <Input value={k} onChange={(e) => set({ headers: pull.headers.map((h, j) => (j === i ? [e.target.value, h[1], h[2]] : h)) })} placeholder="Authorization" className="h-9 rounded-lg font-mono text-[12.5px]" aria-label="请求头名" />
@@ -608,11 +603,11 @@ export function ERPPanel({ c }: { c: api.Company }) {
                     <Button variant="ghost" size="sm" className="w-fit rounded-lg text-[12.5px]" onClick={() => set({ headers: [...pull.headers, ['', '', false]] })}><PlusIcon />加一个请求头</Button>
                   </div>
                   <div className="grid gap-1.5">
-                    <Label htmlFor="items" className="text-[12.5px] font-bold">列表在哪 <small className="font-normal text-muted-foreground">返回 JSON 里工单列表的路径，比如 data.rows；本身就是列表留空</small></Label>
+                    <Label htmlFor="items" className="text-[12.5px] font-bold">列表路径</Label>
                     <Input id="items" value={pull.items} onChange={(e) => set({ items: e.target.value })} placeholder="如 data.rows" className="h-9 rounded-lg font-mono text-[12.5px]" />
                   </div>
                   <div className="grid gap-1.5">
-                    <span className="text-[12.5px] font-bold">字段对应 <small className="font-normal text-muted-foreground">每张工单里的路径；ERP 按数组返回一行时写下标 0、1、2</small></span>
+                    <span className="text-[12.5px] font-bold">字段映射</span>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2 max-sm:grid-cols-1">
                       {ov.fields.map((f) => (
                         <label key={f} className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-2">
@@ -626,7 +621,7 @@ export function ERPPanel({ c }: { c: api.Company }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[12.5px] font-bold">每</span>
                     <Input value={pull.every} onChange={(e) => set({ every: e.target.value.replace(/\D/g, '') })} placeholder="—" className="h-9 w-20 rounded-lg text-center tabular-nums" aria-label="拉取间隔（分钟）" />
-                    <span className="text-[12.5px] text-muted-foreground">分钟拉一次，不填只在点「从 ERP 拉取」时拉</span>
+                    <span className="text-[12.5px] text-muted-foreground">分钟</span>
                     <Button variant="outline" size="sm" className="ml-auto rounded-lg font-bold" disabled={trying || !pull.url} onClick={tryPull}>
                       {trying ? <LoaderCircleIcon className="animate-spin" /> : <RefreshCwIcon />}试拉一次
                     </Button>
@@ -661,9 +656,8 @@ export function ERPPanel({ c }: { c: api.Company }) {
             </section>
 
             <section className="grid gap-2">
-              <h3 className="text-[13.5px] font-extrabold">回传给 ERP</h3>
-              <p className="text-[12.5px] text-muted-foreground">产线开工、完工时，把这张工单（含合格数、报废数）POST 到这个地址，带签名。ERP 也可以随时 GET 工单地址查进度。</p>
-              <Input value={notify} onChange={(e) => setNotify(e.target.value)} placeholder="https://erp.example.com/hooks/smartfactory（不回传就留空）" className="h-10 rounded-xl font-mono text-[12.5px]" aria-label="回调地址" />
+              <h3 className="text-[13.5px] font-extrabold">完工回调</h3>
+              <Input value={notify} onChange={(e) => setNotify(e.target.value)} placeholder="https://erp.example.com/hooks/smartfactory" className="h-10 rounded-xl font-mono text-[12.5px]" aria-label="回调地址" />
               {ov.config.notify && (
                 <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
                   <span className="text-muted-foreground">签名密钥{ov.config.secretSet ? '已生成' : '还没有'}，成功 {st.delivered} 次，失败 {st.failed} 次{st.lastNotify ? `，上次 ${ago(st.lastNotify)}` : ''}</span>
@@ -685,8 +679,7 @@ export function ERPPanel({ c }: { c: api.Company }) {
         </div>
       </div>
       <Secret value={secret} onClose={() => setSecret(null)} />
-      <Issue open={issuing} onOpenChange={setIssuing} company={c.id} onIssued={() => {}} holder="ERP 接口" as="erp"
-        note={<p className="text-[12.5px] leading-relaxed text-muted-foreground">在 ERP（或中间件）里把它配成请求头 <code className="font-mono">Authorization: Bearer 令牌</code>。它只能发、查、撤这家公司的工单，别的都做不了。不用了就在账号里撤销。</p>} />
+      <Issue open={issuing} onOpenChange={setIssuing} company={c.id} onIssued={() => {}} holder="ERP 接口" as="erp" />
     </Panel>
   );
 }

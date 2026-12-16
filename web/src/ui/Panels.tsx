@@ -273,7 +273,7 @@ export function Fleet() {
               ? <small className="text-[11.5px] text-muted-foreground">已确认</small>
               : <Button variant="outline" size="sm" className="h-[26px]" onClick={() => { sim.ack(al.id); useUI.getState().bump(); }}>确认</Button>}
           </div>
-        )) : <p className="px-2 py-4.5 text-center text-[12.5px] text-muted-foreground">没有未处理的报警。在{w.machine}详情里点“模拟故障”可以演练处置流程。</p>)}
+        )) : <p className="px-2 py-4.5 text-center text-[12.5px] text-muted-foreground">暂无报警</p>)}
         {tab === 'log' && sim.log.slice(0, 40).map((x, i) => (
           <button key={i} type="button" onClick={() => useUI.getState().select(x.asset, true)} className="grid w-full grid-cols-[56px_64px_1fr] gap-1.5 border-b px-1.5 py-1.5 text-left text-xs text-muted-foreground last:border-b-0 hover:bg-surface">
             <time className="text-muted-foreground/70 tabular-nums">{hhmm(x.at, true)}</time>

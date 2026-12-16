@@ -30,12 +30,14 @@ import (
 // model configuration: it travels with every job.
 type Model struct {
 	Name, Endpoint, APIKey string
+	// ResponseFormat controls alchemy v0.8.0 structured extraction ("auto", "json_schema", or "json_object").
+	ResponseFormat string
 }
 
 func (m Model) set() bool { return m.Name != "" && m.Endpoint != "" }
 
-// proto is the endpoint with options of its kind: an LLM is asked for repeatable answers, an
-// embedder takes no temperature.
+// proto is the endpoint with options of its kind: an LLM is asked for repeatable structured
+// answers (alchemy v0.8.0 JSON Schema with automatic fallback), an embedder takes neither.
 func (m Model) proto(llm bool) *alchemyv1.ModelEndpoint {
 	if !m.set() {
 		return nil
@@ -43,6 +45,7 @@ func (m Model) proto(llm bool) *alchemyv1.ModelEndpoint {
 	opts := map[string]string{"timeout": "300s"}
 	if llm {
 		opts["temperature"] = "0"
+		opts["response_format"] = cmpOr(strings.TrimSpace(m.ResponseFormat), "auto")
 	}
 	return &alchemyv1.ModelEndpoint{Name: m.Name, Endpoint: m.Endpoint, ApiKey: m.APIKey, Options: opts}
 }
@@ -89,7 +92,12 @@ func ConfigFromEnv() (c Config, ok bool, err error) {
 		}
 		return strings.TrimSpace(os.Getenv(fallback))
 	}
-	c.LLM = Model{Name: env("ATHANOR_LLM_MODEL", "LLM_MODEL"), Endpoint: env("ATHANOR_LLM_BASE_URL", "LLM_BASE_URL"), APIKey: env("ATHANOR_LLM_API_KEY", "LLM_API_KEY")}
+	c.LLM = Model{
+		Name:           env("ATHANOR_LLM_MODEL", "LLM_MODEL"),
+		Endpoint:       env("ATHANOR_LLM_BASE_URL", "LLM_BASE_URL"),
+		APIKey:         env("ATHANOR_LLM_API_KEY", "LLM_API_KEY"),
+		ResponseFormat: strings.TrimSpace(os.Getenv("ATHANOR_RESPONSE_FORMAT")),
+	}
 	if !c.LLM.set() {
 		return c, false, errors.New("ATHANOR_ADDR is set but no model to extract documents with (ATHANOR_LLM_* or LLM_*)")
 	}

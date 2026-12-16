@@ -2,8 +2,11 @@ package agents
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/liliang-cn/cortexdb/v2/pkg/cortexdb"
 
 	"smartfactory/internal/knowledge"
 )
@@ -173,6 +176,71 @@ func knowledgeTools(kb *knowledge.Base, company string) []tool {
 					return kb.OntologyInstances(ctx, company, a.str("class"), a.str("relation"), a.str("value"), 60)
 				}
 				return kb.OntologyOverview(ctx, company)
+			}},
+		{name: "trace_paths", desc: "沿公司知识图谱追踪多跳影响链路或按边界展开子图（基于 CortexDB 流评分路径检索与上下文边界展开）：" +
+			"给两个或多个 names（如设备编号、物料、产线、产品、客户、工单号）查它们之间的关联路径（自动抑制公共枢纽噪声）；" +
+			"给单个 name 配合 expand=true 或 stop_node_types / exclude_node_types / since / until 可在限定范围与时间窗内展开影响面。",
+			params: obj(map[string]any{
+				"names":              strList("起点/终点实体名，如 IH-101、曲轴毛坯、远岳动力"),
+				"max_depth":          prop("integer", "最大跳数（默认 4，展开模式默认 2）"),
+				"expand":             prop("boolean", "true 时做上下文边界子图展开，false 时做流评分路径检索"),
+				"stop_node_types":    strList("展开时遇到这些类型的节点就停步不继续穿越，如 company、plant"),
+				"exclude_node_types": strList("展开时排除这些类型的节点，如 check、command"),
+				"since":              prop("string", "展开时只看此时间之后的边（YYYY-MM-DD 或 RFC3339）"),
+				"until":              prop("string", "展开时只看此时间之前的边（YYYY-MM-DD 或 RFC3339）"),
+			}, "names"),
+			run: func(ctx context.Context, a args) (any, error) {
+				names := a.list("names")
+				if len(names) == 0 {
+					return nil, errors.New("给 names：至少一个设备、产线、物料、客户或工单名")
+				}
+				if a.flag("expand") || len(a.list("stop_node_types")) > 0 || len(a.list("exclude_node_types")) > 0 || a.str("since") != "" || a.str("until") != "" {
+					bd := &cortexdb.GraphBoundary{
+						StopNodeTypes:    a.list("stop_node_types"),
+						ExcludeNodeTypes: a.list("exclude_node_types"),
+						Since:            a.str("since"),
+						Until:            a.str("until"),
+					}
+					return kb.Expand(ctx, company, names, max(1, min(a.num("max_depth", 2), 4)), 40, bd)
+				}
+				return kb.SearchPaths(ctx, company, names, knowledge.PathOptions{
+					MaxDepth:    max(1, min(a.num("max_depth", 4), 6)),
+					ScoringMode: "flow",
+					MaxPaths:    10,
+					WithText:    true,
+				})
+			}},
+		{name: "recall_experiences", desc: "检索本厂沉淀的运维、排障、工艺调参、售后处理经验（按相关性、置信度与时效半衰期排序）。遇到异常或同类问题前先查一次。",
+			params: obj(map[string]any{
+				"query":     prop("string", "遇到的问题、设备或现象"),
+				"task_type": prop("string", "经验分类（可省，如 anomaly_triage、tuning、after_sales）"),
+				"limit":     prop("integer", "最多返回几条，默认 5"),
+			}, "query"),
+			run: func(ctx context.Context, a args) (any, error) {
+				return kb.RecallExperiences(ctx, company, cortexdb.ExperienceRecallRequest{
+					Query:    a.str("query"),
+					TaskType: a.str("task_type"),
+					TopK:     max(1, min(a.num("limit", 5), 12)),
+				})
+			}},
+		{name: "save_experience", write: true, desc: "把经过验证的排障、调参或处理经验存进公司经验图谱，供后续检索复用。需要成员以上权限。",
+			params: obj(map[string]any{
+				"task_type":       prop("string", "分类，如 anomaly_triage、tuning、after_sales"),
+				"action_taken":    prop("string", "采取的具体措施"),
+				"outcome":         prop("string", "结果：success、partial 或 failure"),
+				"lesson":          prop("string", "可复用的结论与注意事项"),
+				"context_summary": prop("string", "适用设备、工艺或背景摘要（可省）"),
+			}, "task_type", "action_taken", "outcome", "lesson"),
+			run: func(ctx context.Context, a args) (any, error) {
+				return kb.SaveExperience(ctx, company, cortexdb.AgentExperience{
+					TaskType:       a.str("task_type"),
+					ActionTaken:    a.str("action_taken"),
+					ContextSummary: a.str("context_summary"),
+					Outcome:        a.str("outcome"),
+					Lesson:         a.str("lesson"),
+					Confidence:     0.85,
+					Provenance:     "curated",
+				})
 			}},
 	}
 }

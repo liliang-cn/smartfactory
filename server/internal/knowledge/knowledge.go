@@ -946,6 +946,8 @@ func (b *Base) Search(ctx context.Context, company, query string, names, keyword
 	words := uniq(append(append(slices.Clone(keywords), found...), b.machinesOf(ctx, c, found)...))
 	req := cortexdb.KnowledgeSearchRequest{
 		Query: query, EntityNames: names, Keywords: words, TopK: pool, MaxContextChunks: pool, RetrievalMode: "auto",
+		// tag the search with the company so CortexDB v2.183.2 project-aware recall & logs stay scoped
+		Project: company,
 		// the whole pool, not as much as fits CortexDB's context budget: a long line or document
 		// passage would leave out the short ones about what happened that go first here
 		MaxContextChars: 1 << 20,

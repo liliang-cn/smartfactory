@@ -281,7 +281,7 @@ function Sparql({ company }: { company: string }) {
   };
   return (
     <div className="grid gap-2">
-      <p className="text-[12px] text-muted-foreground">只读。可直接用 c:（类）、r:（关系）、t:（东西）、rdf:、rdfs:、owl:，推理出的事实也查得到。</p>
+      <p className="text-[12px] font-mono text-muted-foreground">prefixes: c: r: t: rdf: rdfs: owl:</p>
       <Textarea value={q} onChange={(e) => setQ(e.target.value)} rows={3} className="font-mono text-[12.5px]" aria-label="SPARQL" />
       <div><Button size="sm" className="rounded-lg" onClick={run} disabled={busy || !q.trim()}>{busy ? <LoaderCircleIcon className="animate-spin" /> : <PlayIcon />}查询</Button></div>
       {a && (a.boolean != null ? <p className="text-[13px] font-bold">{a.boolean ? '是' : '否'}</p> : (
@@ -319,8 +319,8 @@ export function OntologyView({ company, admin, picked, onPick }: { company: stri
     <div className="grid gap-5">
       <p className="text-[12.5px] text-muted-foreground">
         {o.declared
-          ? <>行业设定里有 <b className="text-foreground tabular-nums">{declared}</b> 个类、<b className="text-foreground tabular-nums">{own.length}</b> 个关系、<b className="text-foreground tabular-nums">{o.rules.length}</b> 条规则；给定的事实 <b className="text-foreground tabular-nums">{o.explicit}</b> 条，推理出 <b className="text-primary tabular-nums">{o.inferred}</b> 条。</>
-          : '这个工厂的行业设定里还没有本体，下面只有内置的类和关系。'}
+          ? <><b className="text-foreground tabular-nums">{declared}</b> 类 · <b className="text-foreground tabular-nums">{own.length}</b> 关系 · <b className="text-foreground tabular-nums">{o.rules.length}</b> 规则 · 事实 <b className="text-foreground tabular-nums">{o.explicit}</b> · 推理 <b className="text-primary tabular-nums">{o.inferred}</b></>
+          : '仅内置本体'}
       </p>
       {o.inconsistencies?.length ? <p className="rounded-lg bg-warning-soft px-3 py-2 text-[12.5px] text-warning">推理发现矛盾：{o.inconsistencies.join('；')}</p> : null}
       {o.constraints.length > 0 && <Section title="约束"><Constraints o={o} onPick={onPick} /></Section>}

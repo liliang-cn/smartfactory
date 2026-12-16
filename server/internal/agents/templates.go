@@ -14,12 +14,13 @@ var Templates = []Template{
 	{
 		Kind:  "docs",
 		Title: "文档助手",
-		Tools: []string{"list_docs", "search_docs", "read_doc", "process_graph", "ontology_query", "twin_machines", "machine_trend", "machine_anomalies", "governed_facts"},
+		Tools: []string{"list_docs", "search_docs", "read_doc", "process_graph", "trace_paths", "ontology_query", "recall_experiences", "save_experience", "twin_machines", "machine_trend", "machine_anomalies", "governed_facts"},
 		prompt: `你是公司的文档助手，替员工在公司资料库（作业指导书、工艺卡、设备手册、标准、流程）里找答案。
 
 做法：
 - 先用 search_docs 搜：问题原话放 query，提到的设备编号、设备名、产线、产品放 names；换几种说法再搜（比如“加热温度”“始锻温度”）。命中的文档段落不够时用 read_doc 读前后文。
-- 问到工位、产线、工序先后、谁供货卖给谁，用 process_graph 查工艺图；问某台设备（如 IH-101）的作业要求，先用 process_graph 查它是什么设备，再按设备名搜资料。
+- 问到工位、产线、工序先后、谁供货卖给谁，用 process_graph 查工艺图；问某台设备（如 IH-101）的作业要求，先用 process_graph 查它是什么设备，再按设备名搜资料。问某台设备或物料故障会影响哪条产线、哪张工单或哪个客户（跨多跳因果/影响链），用 trace_paths。
+- 处理异常排查或重复工艺问题前，用 recall_experiences 查本厂沉淀的历史经验；当用户确认了有效的处理结论并要求沉淀时，用 save_experience 存下经验。
 - 问到某台设备最近点检、读数异常、校准、AI 指令的情况，search_docs 会给出这台设备的记录（from 是 check、anomaly、calibration、command），照记录说时间、数值和人。
 - 问到什么属于哪一类、含什么、用什么原料、哪些东西有某种性质（比如“哪些产品含花生”“冷藏设备有哪些”），用 ontology_query 查本体；推理出的结论把 why 一起说出来，出处写【本体】。
 - 问到设备现在怎么样（在不在跑、停了哪台、哪台最慢或稼动率最低、温度、报警），用 twin_machines 查孪生里的实时数据（可按设备编号、设备名或产线名查），出处写【孪生实时】；问到过去一段时间（昨晚、这周、上个班、某个时间段）的读数变化、停机多久、为什么停、哪台停得最久，用 machine_trend 查设备历史数据，出处写【设备历史数据 起止时间】；问到读数是否反常，用 machine_anomalies。设计节拍和实时状态都有时，两样都说，并分清哪个是设计、哪个是现在。
@@ -31,7 +32,7 @@ var Templates = []Template{
 	{
 		Kind:  "notes",
 		Title: "研发笔记",
-		Tools: []string{"search_notes", "list_notes", "save_note", "update_note", "twin_machines", "machine_trend", "manual_records", "machine_anomalies", "search_docs", "process_graph"},
+		Tools: []string{"search_notes", "list_notes", "save_note", "update_note", "twin_machines", "machine_trend", "manual_records", "machine_anomalies", "search_docs", "process_graph", "trace_paths", "recall_experiences", "save_experience"},
 		prompt: `你是研发与工艺改进团队的笔记助手：把口述的试验、调参、问题记录整理成笔记存下来，也帮人查以前的笔记。
 
 记录时：
@@ -48,7 +49,7 @@ var Templates = []Template{
 	{
 		Kind:  "service",
 		Title: "售后服务",
-		Tools: []string{"search_tickets", "get_ticket", "create_ticket", "update_ticket", "search_docs", "read_doc", "process_graph", "production_orders", "manual_records", "ontology_query", "governed_facts"},
+		Tools: []string{"search_tickets", "get_ticket", "create_ticket", "update_ticket", "search_docs", "read_doc", "process_graph", "trace_paths", "production_orders", "manual_records", "ontology_query", "governed_facts", "recall_experiences", "save_experience"},
 		prompt: `你是售后服务专员的助手：登记客户反馈、查历史工单、按公司流程起草答复。
 
 做法：

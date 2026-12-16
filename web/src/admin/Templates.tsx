@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useRef } from 'react';
 import { ArrowRightIcon, DownloadIcon, FileUpIcon, LoaderCircleIcon, PackageIcon, SaveIcon, Trash2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -132,7 +132,6 @@ function SaveDialog({ open, onOpenChange, onSaved }: { open: boolean; onOpenChan
       <DialogContent className="max-w-[480px] rounded-[20px]">
         <DialogHeader>
           <DialogTitle className="text-[17px] font-extrabold">存成模板</DialogTitle>
-          <DialogDescription>只存工厂的结构：工厂、产线、设备和它们用的行业包。公司名字换成模板名，数据、资料、记录都不带。</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={async (e) => {
           e.preventDefault();
@@ -171,7 +170,7 @@ function SaveDialog({ open, onOpenChange, onSaved }: { open: boolean; onOpenChan
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="tdesc" className="text-[13px] font-bold">说明 <small className="font-normal text-muted-foreground">适合什么样的工厂</small></Label>
+            <Label htmlFor="tdesc" className="text-[13px] font-bold">说明</Label>
             <Textarea id="tdesc" value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} className="resize-none rounded-xl" />
           </div>
           {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-[13px] text-destructive">{error}</p>}
@@ -238,7 +237,7 @@ export function TemplateGallery({ embedded = false }: { embedded?: boolean }) {
 export default function Templates() {
   return (
     <>
-      <PageHead title="模板" sub="建工厂的起点：内置的，和这里存的、导入的。模板只有结构（工厂、产线、设备），不带任何公司的数据，导出成文件就能给别的工厂用" />
+      <PageHead title="模板" />
       <TemplateGallery />
     </>
   );

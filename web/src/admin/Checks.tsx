@@ -182,7 +182,6 @@ function FormEditor({ c, ov, draft: start, onDone }: { c: api.Company; ov: api.C
           </Select>
           {plant && (
             <div className="grid gap-2.5">
-              <p className="text-[12px] text-muted-foreground">选产线就是线上所有工位，也可以单选设备；都不选就是这个厂的所有工位。</p>
               {plant.lines.map((l) => (
                 <div key={l.id} className="flex flex-wrap items-center gap-1.5">
                   <Chip on={!!f.lines?.includes(l.id)} onClick={() => toggle('lines', l.id)}>{l.name}</Chip>
@@ -216,7 +215,6 @@ function FormEditor({ c, ov, draft: start, onDone }: { c: api.Company; ov: api.C
               </>
             )}
           </div>
-          <p className="text-[12px] text-muted-foreground">一轮过了时间没人填，或者上一轮整轮没人填，就算逾期。不填分钟数，就是下一轮开始前做完。</p>
         </div>
 
         <label className="grid gap-1.5 text-[12.5px] font-bold">填表须知
@@ -239,9 +237,6 @@ function FormEditor({ c, ov, draft: start, onDone }: { c: api.Company; ov: api.C
             ))}
           </ul>
           <Button variant="ghost" size="sm" className="w-fit rounded-lg text-[12.5px]" onClick={() => { set({ fields: [...f.fields, { key: nextKey(), label: '', kind: 'number' }] }); setIds([...ids, nextID]); setNextID(nextID + 1); }}><PlusIcon />加一项</Button>
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
-            数字按填写时间存进设备读数，来源记为 manual。设了「对应设备字段」的和设备上报的同一字段放在一起；对应质量检测值（measure）的还会进孪生的质量图，不写上下限时按设备的公差判。超出上下限、选了算异常的答案，孪生里这台设备会报一条质量报警。
-          </p>
         </div>
 
         {problems.length > 0 && <ul className="grid gap-1 rounded-xl bg-danger-soft px-3 py-2 text-[12.5px] text-destructive">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
@@ -324,7 +319,7 @@ function Forms({ c, ov, onEdit, reload }: { c: api.Company; ov: api.ChecksOvervi
           </TableBody>
         </Table>
       ) : (
-        <p className="text-[13px] text-muted-foreground">还没有表单。照模板新建一张，选好用于哪些设备，操作员就能在手机上填了。</p>
+        <p className="text-[13px] text-muted-foreground">暂无表单</p>
       )}
     </Panel>
   );
@@ -349,7 +344,7 @@ function Overdue({ ov }: { ov: api.ChecksOverview }) {
           ))}
           {late.length > 50 && <li className="text-[12.5px] text-muted-foreground">还有 {late.length - 50} 轮</li>}
         </ul>
-      ) : <p className="text-[13px] text-muted-foreground">{rounds.length ? '没有逾期的。' : '还没有要按时做的表单。'}</p>}
+      ) : <p className="text-[13px] text-muted-foreground">{rounds.length ? '无逾期' : '暂无计划轮次'}</p>}
     </Panel>
   );
 }
@@ -395,7 +390,6 @@ function Codes({ c, ov }: { c: api.Company; ov: api.ChecksOverview }) {
         <Button variant="outline" className="h-9 rounded-xl font-bold" onClick={() => printCodes(c, ms)}><PrinterIcon />打印 {ms.length} 张</Button>
       </>
     }>
-      <p className="mb-3 text-[12.5px] text-muted-foreground">贴在设备上。操作员用手机扫码，直接打开这台设备要填的表（第一次要登录操作员令牌）。</p>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-2.5">
         {ms.slice(0, 24).map((m) => (
           <li key={`${m.plant}/${m.asset}`} className="grid justify-items-center gap-1 rounded-xl border p-2.5 text-center">
@@ -405,7 +399,7 @@ function Codes({ c, ov }: { c: api.Company; ov: api.ChecksOverview }) {
           </li>
         ))}
       </ul>
-      {ms.length > 24 && <p className="mt-2 text-[12.5px] text-muted-foreground">只显示前 24 台，打印时全部都有。</p>}
+      {ms.length > 24 && <p className="mt-2 text-[12.5px] text-muted-foreground">仅预览前 24 台（共 {ms.length} 台）</p>}
     </Panel>
   );
 }

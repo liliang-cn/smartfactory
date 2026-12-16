@@ -49,9 +49,11 @@ function Band({ mean, lo, hi, min, max, tone }: { mean: number; lo: number; hi: 
 export function WhatIfResult({ w }: { w: WhatIf }) {
   return (
     <div className="grid gap-2.5">
-      <p className="text-[12px] text-muted-foreground">
-        {w.hours ? `往前推 ${w.hours} 小时` : ''}{w.runs ? `，${w.runs} 组随机种子` : ''}。点是平均，条是 P10–P90（几次里第 10 到第 90 百分位）；变化的区间都在 0 的一边，才不是运气。
-      </p>
+      {(w.hours || w.runs) && (
+        <p className="text-[12px] text-muted-foreground tabular-nums">
+          {[w.hours ? `${w.hours}h` : '', w.runs ? `${w.runs} 组` : '', '均值 · P10–P90'].filter(Boolean).join(' · ')}
+        </p>
+      )}
       {w.变化.map((d, i) => {
         const a = w.现状.lines[i];
         const b = w.方案.lines[i];

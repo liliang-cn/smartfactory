@@ -92,9 +92,9 @@ function AI({ c }: { c: api.Company }) {
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <Panel title="助手" aside={<Button asChild variant="outline" size="sm" className="rounded-lg font-bold"><a href={`/?company=${encodeURIComponent(c.id)}&view=agents`}>去对话<ExternalLinkIcon /></a></Button>}>
-        {!ov.assistants && <p className="text-[13px] text-muted-foreground">这台服务器没有开启助手（没有数据目录）。</p>}
+        {!ov.assistants && <p className="text-[13px] text-muted-foreground">未开启</p>}
         {error && <p className="text-[13px] text-destructive">{error}</p>}
-        {info && !info.ready && <p className="mb-3 rounded-xl bg-warning-soft px-3 py-2 text-[12.5px] font-semibold text-warning">助手现在答不了：还没有配置大模型：在服务器的 /etc/smartfactory/env 里填上 LLM_BASE_URL、LLM_API_KEY、LLM_MODEL，再运行 sudo systemctl restart smartfactory。</p>}
+        {info && !info.ready && <p className="mb-3 rounded-xl bg-warning-soft px-3 py-2 text-[12.5px] font-semibold text-warning">未配置大模型（/etc/smartfactory/env）</p>}
         {info && (
           <ul className="grid gap-2">
             {info.agents.map((a) => {
@@ -116,11 +116,11 @@ function AI({ c }: { c: api.Company }) {
       <Panel title="经营顾问">
         {c.advisor ? (
           <div className="grid gap-3">
-            <p className="flex items-center gap-2 text-[13.5px]"><TrendingUpIcon className="size-4 text-warning" />已接入，生产历史写进它的数据库，看板和问答在孪生的「经营」里。</p>
+            <p className="flex items-center gap-2 text-[13.5px]"><TrendingUpIcon className="size-4 text-warning" />已接入</p>
             <Button asChild variant="outline" size="sm" className="w-fit rounded-lg font-bold"><a href={`/?company=${encodeURIComponent(c.id)}&view=biz`}>打开经营<ExternalLinkIcon /></a></Button>
           </div>
         ) : (
-          <p className="text-[13px] leading-relaxed text-muted-foreground">没有接。经营顾问要一个存生产历史的数据库（PostgreSQL）：部署的人在服务器配置里填上数据库和顾问地址，重启后生产历史按小时写进去。</p>
+          <p className="text-[13px] text-muted-foreground">未接入</p>
         )}
       </Panel>
     </div>
@@ -137,7 +137,7 @@ function Connect({ c }: { c: api.Company }) {
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
       <Panel title="设备数据">
-        {sources && !mine.length && <p className="text-[13px] text-muted-foreground">还没有设备数据接进来，孪生里的设备都在仿真。</p>}
+        {sources && !mine.length && <p className="text-[13px] text-muted-foreground">暂无实测数据源</p>}
         <ul className="grid gap-2">
           {mine.map((s) => {
             const here = s.targets.filter((t) => t.startsWith(`${c.id}/`));
@@ -162,13 +162,11 @@ function Connect({ c }: { c: api.Company }) {
         </ul>
       </Panel>
       <Panel title="点位">
-        <p className="text-[13px] leading-relaxed text-muted-foreground">设备按约定发 MQTT 就能接上，不用配置：</p>
         <button type="button" onClick={() => { navigator.clipboard.writeText(topic); toast.success('已复制'); }}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-surface px-3 py-2 text-left font-mono text-[12.5px] hover:bg-brand-soft">
+          className="flex w-full items-center gap-2 rounded-xl bg-surface px-3 py-2 text-left font-mono text-[12.5px] hover:bg-brand-soft">
           <span className="min-w-0 flex-1 truncate">{topic}</span><CopyIcon className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
-        <p className="mt-4 text-[13px] text-muted-foreground">接 PLC、网关要的完整地址清单（每台设备的 MQTT 主题、Modbus 寄存器、OPC UA 节点，JSON 格式，给做集成的人用）。字段和发法见上面「设备身份」里的「怎么发读数」：</p>
-        <ul className="mt-2 grid gap-1.5">
+        <ul className="mt-3 grid gap-1.5">
           {c.plants.map((p) => (
             <li key={p.id}>
               <a href={`/api/devices/${encodeURIComponent(c.id)}/${encodeURIComponent(p.id)}`} target="_blank" rel="noreferrer"
@@ -184,16 +182,14 @@ function Connect({ c }: { c: api.Company }) {
 }
 
 function Remove({ c, open, onOpenChange }: { c: api.Company; open: boolean; onOpenChange(o: boolean): void }) {
-  const { ov, reload } = useConsole();
+  const { reload } = useConsole();
   const [busy, setBusy] = useState(false);
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>删除 {c.name}？</AlertDialogTitle>
-          <AlertDialogDescription>
-            {ov.single ? `它的 ${c.plants.length} 个工厂停止仿真，配置删掉，工作台回到「新建你的数字工厂」。助手、资料和操作记录留着，用同一个标识重建会接上。` : `它的 ${c.plants.length} 个工厂停止仿真，配置删掉，打开它的链接会回到默认公司。助手、资料和操作记录留着，用同一个标识重建会接上。`}
-          </AlertDialogDescription>
+          <AlertDialogDescription>停止仿真并移除配置。</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>不删</AlertDialogCancel>

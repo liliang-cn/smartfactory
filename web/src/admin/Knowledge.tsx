@@ -345,7 +345,7 @@ export default function Knowledge({ company, admin }: { company: string; admin: 
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>重建知识库？</AlertDialogTitle>
-            <AlertDialogDescription>按现在的场景重写工艺图，资料库的文档全部重新切段、重新和工艺关联。场景或文档改过以后会自动更新，一般不用手动重建。</AlertDialogDescription>
+            <AlertDialogDescription>将重新写入工艺图并重建全部文档索引。</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>不了</AlertDialogCancel>

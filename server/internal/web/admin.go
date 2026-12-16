@@ -6,10 +6,13 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
+	"github.com/liliang-cn/cortexdb/v2/pkg/cortexdb"
 
 	"smartfactory/internal/agents"
+	"smartfactory/internal/knowledge"
 	"smartfactory/internal/ops"
 	"smartfactory/internal/shapes"
 	"smartfactory/internal/templates"
@@ -343,6 +346,143 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("POST /api/knowledge/{company}/rebuild", func(w http.ResponseWriter, r *http.Request) {
 		v, err := o.KnowledgeRebuild(r.Context(), s.caller(r), via(r), r.PathValue("company"))
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/health", func(w http.ResponseWriter, r *http.Request) {
+		v, err := o.KnowledgeHealth(r.Context(), s.caller(r), r.PathValue("company"))
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/paths", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		var names []string
+		for _, part := range strings.Split(q.Get("names"), ",") {
+			if t := strings.TrimSpace(part); t != "" {
+				names = append(names, t)
+			}
+		}
+		depth, _ := strconv.Atoi(q.Get("max_depth"))
+		maxPaths, _ := strconv.Atoi(q.Get("max_paths"))
+		v, err := o.KnowledgePaths(r.Context(), s.caller(r), r.PathValue("company"), names, knowledge.PathOptions{
+			MaxDepth:    depth,
+			ScoringMode: q.Get("scoring_mode"),
+			MaxPaths:    maxPaths,
+			WithText:    q.Get("with_text") == "1" || q.Get("with_text") == "true",
+		})
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/expand", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Names    []string                `json:"names"`
+			MaxHops  int                     `json:"max_hops"`
+			Limit    int                     `json:"limit"`
+			Boundary *cortexdb.GraphBoundary `json:"boundary"`
+		}
+		if !read(w, r, &in) {
+			return
+		}
+		v, err := o.KnowledgeExpand(r.Context(), s.caller(r), r.PathValue("company"), in.Names, in.MaxHops, in.Limit, in.Boundary)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/experiences", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		topK, _ := strconv.Atoi(q.Get("limit"))
+		v, err := o.KnowledgeExperiences(r.Context(), s.caller(r), r.PathValue("company"), cortexdb.ExperienceRecallRequest{
+			Query:    q.Get("q"),
+			TaskType: q.Get("task_type"),
+			TopK:     topK,
+		})
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/experiences", func(w http.ResponseWriter, r *http.Request) {
+		var in cortexdb.AgentExperience
+		if !read(w, r, &in) {
+			return
+		}
+		v, err := o.KnowledgeSaveExperience(r.Context(), s.caller(r), via(r), r.PathValue("company"), in)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/conflicts/scan", func(w http.ResponseWriter, r *http.Request) {
+		var in cortexdb.MemoryConflictsScanRequest
+		if r.ContentLength > 0 && !read(w, r, &in) {
+			return
+		}
+		v, err := o.KnowledgeConflictsScan(r.Context(), s.caller(r), r.PathValue("company"), in)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/executions/stats", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		limit, _ := strconv.Atoi(q.Get("limit"))
+		v, err := o.KnowledgeExecutionStats(r.Context(), s.caller(r), r.PathValue("company"), cortexdb.ExecutionCostStatsRequest{
+			Agent:   q.Get("agent"),
+			Kind:    q.Get("kind"),
+			ModelID: q.Get("model_id"),
+			Since:   q.Get("since"),
+			Until:   q.Get("until"),
+			Limit:   limit,
+		})
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/executions/audit", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		limit, _ := strconv.Atoi(q.Get("limit"))
+		v, err := o.KnowledgeExecutionAudit(r.Context(), s.caller(r), r.PathValue("company"), cortexdb.ExecutionAuditRequest{
+			AccessRole:      q.Get("access_role"),
+			ModelID:         q.Get("model_id"),
+			RetentionPolicy: q.Get("retention_policy"),
+			Since:           q.Get("since"),
+			Until:           q.Get("until"),
+			Limit:           limit,
+		})
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/ontology/extraction-schema", func(w http.ResponseWriter, r *http.Request) {
+		strict := r.URL.Query().Get("strict") == "1" || r.URL.Query().Get("strict") == "true"
+		v, err := o.OntologyExtractionSchema(r.Context(), s.caller(r), r.PathValue("company"), strict)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/workflows", func(w http.ResponseWriter, r *http.Request) {
+		v, err := o.WorkflowsOverview(r.Context(), s.caller(r), r.PathValue("company"))
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/workflows/install", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Template string `json:"template"`
+		}
+		if r.ContentLength > 0 && !read(w, r, &in) {
+			return
+		}
+		v, err := o.WorkflowInstall(r.Context(), s.caller(r), via(r), r.PathValue("company"), in.Template)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/workflows/run", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Workflow string         `json:"workflow"`
+			Input    map[string]any `json:"input"`
+		}
+		if !read(w, r, &in) {
+			return
+		}
+		v, err := o.WorkflowRun(r.Context(), s.caller(r), via(r), r.PathValue("company"), in.Workflow, in.Input)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("GET /api/knowledge/{company}/workflows/{id}", func(w http.ResponseWriter, r *http.Request) {
+		v, err := o.WorkflowGet(r.Context(), s.caller(r), r.PathValue("company"), r.PathValue("id"))
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/workflows/fork", func(w http.ResponseWriter, r *http.Request) {
+		var in cortexdb.WorkflowForkRequest
+		if !read(w, r, &in) {
+			return
+		}
+		v, err := o.WorkflowFork(r.Context(), s.caller(r), via(r), r.PathValue("company"), in)
+		answer(w, v, err)
+	})
+	mux.HandleFunc("POST /api/knowledge/{company}/workflows/plan-chain", func(w http.ResponseWriter, r *http.Request) {
+		var in cortexdb.CapabilityPlanChainRequest
+		if !read(w, r, &in) {
+			return
+		}
+		v, err := o.WorkflowPlanChain(r.Context(), s.caller(r), r.PathValue("company"), in)
 		answer(w, v, err)
 	})
 }

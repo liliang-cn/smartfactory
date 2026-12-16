@@ -57,7 +57,7 @@ func (s *Server) governedRoutes(mux *http.ServeMux) {
 		switch {
 		case err == nil:
 			writeJSON(w, v)
-		case errors.Is(err, athanor.ErrNoERP):
+		case errors.Is(err, athanor.ErrNoERP), errors.Is(err, athanor.ErrNoPrevJob):
 			writeError(w, http.StatusNotFound, err.Error())
 		case errors.Is(err, athanor.ErrStaleHash), errors.Is(err, athanor.ErrNotDraft):
 			writeError(w, http.StatusConflict, err.Error())
@@ -80,6 +80,22 @@ func (s *Server) governedRoutes(mux *http.ServeMux) {
 			docs = []athanor.DocStatus{}
 		}
 		writeJSON(w, map[string]any{"enabled": true, "vocabulary": vocab, "docs": docs})
+	})
+	mux.HandleFunc("GET /api/library/{company}/governance/diff/{doc}", func(w http.ResponseWriter, r *http.Request) {
+		c, _, ok := admin(w, r)
+		if !ok {
+			return
+		}
+		type docDiffer interface {
+			DiffDoc(ctx context.Context, company, docID string) (*athanor.JobDiff, error)
+		}
+		differ, ok := g.(docDiffer)
+		if !ok {
+			writeError(w, http.StatusNotImplemented, "当前治理服务不支持版本对比")
+			return
+		}
+		v, err := differ.DiffDoc(r.Context(), c, r.PathValue("doc"))
+		answer(w, v, err)
 	})
 
 	mux.HandleFunc("GET /api/library/{company}/erpdb", func(w http.ResponseWriter, r *http.Request) {

@@ -88,7 +88,6 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
           <>
             <DialogHeader>
               <DialogTitle className="text-[17px] font-extrabold">发令牌</DialogTitle>
-              <DialogDescription>令牌只在发出的这一刻显示一次，服务器只存它的指纹。</DialogDescription>
             </DialogHeader>
             <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); if (ready) submit(); }}>
               <div className="grid gap-1.5">
@@ -125,7 +124,7 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
                 </div>
               </div>}
               <div className="grid gap-1.5">
-                <Label htmlFor="expires" className="text-[13px] font-bold">用到哪天 <small className="font-normal text-muted-foreground">不填就一直有效，可以随时撤销</small></Label>
+                <Label htmlFor="expires" className="text-[13px] font-bold">到期日 <small className="font-normal text-muted-foreground">可选</small></Label>
                 <Input id="expires" type="date" value={expires} onChange={(e) => setExpires(e.target.value)} min={new Date().toISOString().slice(0, 10)} className="h-10 w-48 rounded-xl" />
               </div>
               {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-[13px] text-destructive">{error}</p>}
@@ -139,7 +138,7 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-[17px] font-extrabold"><span className="grid size-7 place-items-center rounded-full bg-success-soft text-success"><CheckIcon className="size-4" /></span>{done.account.name}的令牌</DialogTitle>
-              <DialogDescription>现在复制下来交给 {done.account.name}。关掉这个窗口就再也看不到了。</DialogDescription>
+              <DialogDescription>仅显示一次，关闭后不可查看。</DialogDescription>
             </DialogHeader>
             <div className="grid gap-3">
               <button type="button" onClick={() => copy(done.token, '令牌')}
@@ -157,7 +156,6 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
                 const curl = `curl -X POST ${endpoint} \\\n  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \\\n  -d '{"no":"MO-1001","partNo":"料号","qty":200,"due":"${ahead} 17:00","customer":"…"}'`;
                 return (
                   <div className="grid gap-1.5 text-[12.5px]">
-                    <p className="px-2 text-muted-foreground">ERP 把生产工单发到这个地址，请求头带这个令牌：</p>
                     <button type="button" onClick={() => copy(endpoint, '地址')} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left font-mono hover:bg-surface"><CopyIcon className="size-3.5 shrink-0 text-muted-foreground" /><span className="break-all">{endpoint}</span></button>
                     <pre className="overflow-x-auto rounded-xl bg-surface px-3 py-2 font-mono text-[12px] leading-relaxed text-muted-foreground">{curl}</pre>
                   </div>
@@ -165,14 +163,13 @@ export function Issue({ open, onOpenChange, company, onIssued, holder = '', as =
               })()}
               <div className={cn('grid gap-1.5 text-[12.5px]', (note || done.account.role === 'erp') && 'hidden')}>
                 <button type="button" onClick={() => copy(twin, '孪生链接')} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left font-bold hover:bg-surface">
-                  <CopyIcon className="size-3.5 text-muted-foreground" />复制带令牌的孪生链接<span className="ml-auto font-normal text-muted-foreground">给车间大屏这类不登录的设备用</span>
+                  <CopyIcon className="size-3.5 text-muted-foreground" />复制带令牌的孪生链接
                 </button>
                 {done.account.role === 'admin' && (
                   <button type="button" onClick={() => copy(`${location.origin}/admin?token=${done.token}`, '后台链接')} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left font-bold hover:bg-surface">
                     <CopyIcon className="size-3.5 text-muted-foreground" />复制带令牌的后台链接
                   </button>
                 )}
-                <p className="px-2 text-muted-foreground">给别的系统接入时：请求头带 <code className="font-mono">Authorization: Bearer 令牌</code>。</p>
               </div>
             </div>
             <DialogFooter><Button className="rounded-xl font-bold" onClick={() => onOpenChange(false)}>复制好了</Button></DialogFooter>
@@ -201,9 +198,8 @@ export function AccountList({ company }: { company?: string }) {
   return (
     <section className="rounded-[18px] bg-card shadow-float">
       <div className="flex flex-wrap items-center gap-2 p-5 pb-3 max-sm:p-4">
-        <h2 className="text-[15px] font-extrabold">{company ? `能进 ${names.get(company) ?? company} 的系统接入令牌` : '系统接入令牌'}</h2>
-        <span className="basis-full text-[12.5px] text-muted-foreground order-last">给设备网关、ERP、收银系统、AI 客户端这类系统用。人用上面的账号登录。</span>
-        <span className="text-[12.5px] text-muted-foreground tabular-nums">{mine.length - revoked} 个有效</span>
+        <h2 className="text-[15px] font-extrabold">{company ? `${names.get(company) ?? company} · 系统令牌` : '系统令牌'}</h2>
+        <span className="text-[12.5px] text-muted-foreground tabular-nums">{mine.length - revoked} 有效</span>
         <div className="ml-auto flex items-center gap-2">
           {revoked > 0 && (
             <button type="button" onClick={() => setShowRevoked((v) => !v)} className={cn('h-8 rounded-lg px-2.5 text-[12.5px] font-bold', showRevoked ? 'bg-surface text-foreground' : 'text-muted-foreground hover:bg-surface')}>
@@ -252,7 +248,7 @@ export function AccountList({ company }: { company?: string }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>撤销{revoking?.name}的令牌？</AlertDialogTitle>
-            <AlertDialogDescription>立刻失效：用它打开的页面和接入的系统马上不能用了。要恢复只能重新发一个。</AlertDialogDescription>
+            <AlertDialogDescription>撤销后立即失效。</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>不撤销</AlertDialogCancel>
@@ -297,15 +293,14 @@ function PersonDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-w-[460px] rounded-[20px]">
         <DialogHeader>
-          <DialogTitle>{made ? `${made.name} 的账号建好了` : '加一个人'}</DialogTitle>
-          <DialogDescription>{made ? '把登录名和这个临时密码告诉他。他第一次登录时会被要求换成自己的密码。' : '每个人一个账号，操作记录里才分得清是谁。'}</DialogDescription>
+          <DialogTitle>{made ? `${made.name} 的账号已创建` : '新建账号'}</DialogTitle>
+          {made && <DialogDescription>临时密码仅显示一次。</DialogDescription>}
         </DialogHeader>
         {made ? (
           <div className="grid gap-3">
             <div className="grid gap-1 rounded-xl bg-surface p-3 text-[13.5px]">
               <span>登录名：<b className="font-mono">{made.login}</b></span>
               <span>临时密码：<b className="font-mono">{f.password}</b></span>
-              <span className="text-[12px] text-muted-foreground">只显示这一次，关掉就看不到了；忘了可以再重设。</span>
             </div>
             <DialogFooter className="gap-2">
               <Button variant="outline" className="h-10 rounded-xl font-bold" onClick={() => { navigator.clipboard.writeText(`登录名：${made.login}\n临时密码：${f.password}\n地址：${location.origin}`).then(() => setCopied(true)); }}>
@@ -390,18 +385,15 @@ export function PeopleList() {
         <Button className="ml-auto h-9 rounded-xl font-bold" disabled={!data} onClick={() => setAdding(true)}><PlusIcon />加一个人</Button>
       </div>
       {data && (
-        <label className="mx-5 mb-3 flex cursor-pointer items-start gap-3 rounded-xl border p-3 max-sm:mx-4">
-          <Checkbox checked={data.mustLogin} onCheckedChange={(v) => act(() => api.setMustLogin(v === true), v === true ? '现在要登录才能看' : '访客也能看了')} className="mt-0.5" />
-          <span className="grid gap-0.5">
-            <b className="text-[13.5px]">必须登录</b>
-            <small className="text-[12px] text-muted-foreground">开着：孪生、点检和实时数据只给有账号的人和接入的系统看。关掉：不登录的人也能看孪生（只能看，不能操作）。</small>
-          </span>
+        <label className="mx-5 mb-3 flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 max-sm:mx-4">
+          <Checkbox checked={data.mustLogin} onCheckedChange={(v) => act(() => api.setMustLogin(v === true), v === true ? '已开启必须登录' : '已关闭必须登录')} />
+          <b className="text-[13.5px]">必须登录</b>
         </label>
       )}
       {!data ? (
         <div className="grid h-24 place-items-center"><LoaderCircleIcon className="animate-spin text-muted-foreground" /></div>
       ) : data.users.length === 0 ? (
-        <p className="px-5 pb-5 text-[13px] text-muted-foreground">还没有人有账号。点「加一个人」给班长、质检员、操作员各建一个。</p>
+        <p className="px-5 pb-5 text-[13px] text-muted-foreground">暂无账号</p>
       ) : (
         <Table>
           <TableHeader>
@@ -448,7 +440,7 @@ export function PeopleList() {
         <DialogContent className="max-w-[420px] rounded-[20px]">
           <DialogHeader>
             <DialogTitle>重设 {reset?.user.name} 的密码</DialogTitle>
-            <DialogDescription>{reset?.done ? '把这个临时密码告诉他，他下次登录会被要求换掉。他已登录的地方都退出了。' : '给一个临时密码，他已登录的地方会退出。'}</DialogDescription>
+            {reset?.done && <DialogDescription>临时密码已生效。</DialogDescription>}
           </DialogHeader>
           {reset && (
             <div className="grid gap-3">
@@ -471,7 +463,7 @@ export function PeopleList() {
 export default function Accounts() {
   return (
     <>
-      <PageHead title="账号" sub="每个人一个账号、每个系统一个令牌，操作记录里才分得清是谁" />
+      <PageHead title="账号" />
       <div className="grid gap-5">
         <PeopleList />
         <AccountList />
