@@ -145,7 +145,7 @@ export default function AuditSheet({ open, onClose }: { open: boolean; onClose()
 function Row({ e, onLocate }: { e: Entry; onLocate(): void }) {
   const rt = runtime();
   const d = describe(e);
-  const Via = VIA[e.via];
+  const Via = VIA[e.via] ?? VIA.page;
   const at = new Date(e.at);
   const plantName = d.plant ? rt.byId[d.plant]?.layout.name ?? d.plant : null;
   return (

@@ -601,8 +601,8 @@ export const AuditEntry = z.object({
   id: num, at: time, who: str, role: Role,
   /** which token: the start of its hash ("token" for the original single token) */
   key: str,
-  /** api: another system (the ERP) calling the order API with its own token · guard: the command guard itself (a request lapsing) · anomaly: the detector of unusual readings · ontology: the ontology's limits on readings */
-  via: z.enum(['page', 'live', 'assistant', 'mcp', 'cli', 'api', 'guard', 'anomaly', 'ontology']),
+  /** api: another system (the ERP) calling the order API with its own token · guard: the command guard itself (a request lapsing) · anomaly: the detector of unusual readings · ontology: the ontology's limits on readings · workflow: dual-graph workflow runner · stores: storehouse alerts · pipeline: CDC & time-series automation */
+  via: z.enum(['page', 'live', 'assistant', 'mcp', 'cli', 'api', 'guard', 'anomaly', 'ontology', 'workflow', 'stores', 'pipeline']),
   /** the company it happened in; * for what every company shares */
   company: str,
   /** command · clock · note/ticket writes by an assistant (save_note, update_note, create_ticket, update_ticket) · ticket.status · doc.add · doc.update · doc.delete · note.delete · assistant.create/update/delete · advisor.<verb> · company.create/delete · industry.create · industry.shape · token.issue/revoke · knowledge.rebuild · calib.fit · calib.apply · calib.revert · erp.config · erp.secret · erp.pull · erp.orders · erp.cancel · command.refused / command.pending / command.approved / command.denied / command.expired (the guard; target plant/asset and the request id) · guard.config · device.add / device.renew / device.revoke (a device on the embedded broker; target its name) */
@@ -836,9 +836,9 @@ export const KnowledgeOverview = z.object({
 export const Passage = z.object({
   /**
    * doc: a passage of a library document (doc, part locate it) · process: the company's process · order: a production order ·
-   * check · anomaly · calibration · command: what happened to a machine
+   * check · anomaly · calibration · command · violation: what happened to a machine · cdc: synced database record · digest: time-series summary
    */
-  from: z.enum(['doc', 'process', 'order', 'check', 'anomaly', 'calibration', 'command', 'violation']),
+  from: z.enum(['doc', 'process', 'order', 'check', 'anomaly', 'calibration', 'command', 'violation', 'cdc', 'digest']),
   title: str, doc: str.optional(), part: num, text: str, entities: z.array(str).optional(),
 });
 export const KnowledgeAnswer = z.object({

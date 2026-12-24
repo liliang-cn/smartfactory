@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -76,6 +77,10 @@ func TestCortexDBHarnessFeatures(t *testing.T) {
 	if health.Freshness == nil {
 		t.Fatalf("expected Freshness in GraphHealthReport")
 	}
+	if !health.Healthy || slices.Contains(health.Alerts, "supersession") || health.Supersession.Alert {
+		t.Fatalf("expected healthy fresh SyncProcess without supersession alert, got healthy=%v alerts=%v supersession=%+v",
+			health.Healthy, health.Alerts, health.Supersession)
+	}
 
 	// 4. Structured operational Experience memory (CortexDB v2.183.0)
 	saved, err := kb.SaveExperience(ctx, "huaduan", cortexdb.AgentExperience{
@@ -123,5 +128,108 @@ func TestCortexDBHarnessFeatures(t *testing.T) {
 	sv.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("LiveView /api/workflows status=%d body=%s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestFreshSyncProcessHealthAndSearchClassification(t *testing.T) {
+	kb, ctx := base(t)
+
+	// 1. Fresh SyncProcess must report Healthy == true and no "supersession" alert.
+	health, err := kb.Health(ctx, "huaduan")
+	if err != nil {
+		t.Fatalf("Health: %v", err)
+	}
+	if !health.Healthy || slices.Contains(health.Alerts, "supersession") || health.Supersession.Alert {
+		t.Fatalf("fresh SyncProcess triggered health alert: healthy=%v alerts=%v supersession=%+v",
+			health.Healthy, health.Alerts, health.Supersession)
+	}
+
+	db, err := kb.DB("huaduan")
+	if err != nil {
+		t.Fatalf("DB: %v", err)
+	}
+
+	// 2. series_digest:... knowledge returns From == "digest" and preserves saved Title.
+	const digestTitle = "时序运行汇总（12-24 12:00）"
+	if _, err := db.SaveKnowledge(ctx, cortexdb.KnowledgeSaveRequest{
+		KnowledgeID: "series_digest:huaduan:20261224-1200",
+		Title:       digestTitle,
+		Content:     "近 6h 班次时序汇总：实测停机 2 台，异常 1 项，超温告警频次下降。",
+		Collection:  "series_digest",
+		Author:      "smartfactory-pipeline",
+	}); err != nil {
+		t.Fatalf("save series_digest: %v", err)
+	}
+	ans, err := kb.Search(ctx, "huaduan", "超温告警频次下降 班次时序汇总", nil, nil, 6)
+	if err != nil {
+		t.Fatalf("Search digest: %v", err)
+	}
+	var digestHit *Passage
+	for i := range ans.Passages {
+		if strings.Contains(ans.Passages[i].Text, "超温告警频次下降") {
+			digestHit = &ans.Passages[i]
+			break
+		}
+	}
+	if digestHit == nil {
+		t.Fatalf("expected series_digest passage in search results, got %+v", ans.Passages)
+	}
+	if digestHit.From != "digest" || digestHit.Title != digestTitle {
+		t.Fatalf("series_digest passage = {From:%q Title:%q}, want From=\"digest\" Title=%q",
+			digestHit.From, digestHit.Title, digestTitle)
+	}
+
+	// 3. CDC-synced knowledge (no proc:/doc: prefix, empty Title as written by importflow/sink_rag.go)
+	// returns From == "cdc" and a non-empty readable Title.
+	if _, err := db.SaveKnowledge(ctx, cortexdb.KnowledgeSaveRequest{
+		KnowledgeID: "ERP-PO-9088",
+		Content:     "erp_purchase_orders: id=ERP-PO-9088, vendor=宝钢特钢, material=42CrMoV合金钢坯, qty=120",
+		Metadata:    map[string]string{"_table": "erp_purchase_orders"},
+	}); err != nil {
+		t.Fatalf("save cdc row with _table: %v", err)
+	}
+	ans, err = kb.Search(ctx, "huaduan", "42CrMoV合金钢坯 ERP-PO-9088", nil, nil, 6)
+	if err != nil {
+		t.Fatalf("Search cdc row: %v", err)
+	}
+	var cdcHit *Passage
+	for i := range ans.Passages {
+		if strings.Contains(ans.Passages[i].Text, "42CrMoV合金钢坯") {
+			cdcHit = &ans.Passages[i]
+			break
+		}
+	}
+	if cdcHit == nil {
+		t.Fatalf("expected CDC passage in search results, got %+v", ans.Passages)
+	}
+	if cdcHit.From != "cdc" || cdcHit.Title == "" || !strings.Contains(cdcHit.Title, "erp_purchase_orders") || !strings.Contains(cdcHit.Title, "ERP-PO-9088") {
+		t.Fatalf("CDC passage = {From:%q Title:%q}, want From=\"cdc\" with table and id in Title",
+			cdcHit.From, cdcHit.Title)
+	}
+
+	// 4. Plain CDC knowledge saved without _table metadata or Title still gets From == "cdc" and non-empty Title.
+	if _, err := db.SaveKnowledge(ctx, cortexdb.KnowledgeSaveRequest{
+		KnowledgeID: "mes_batch:B-7741",
+		Content:     "热处理外协批次 B-7741 真空淬火硬度抽检合格。",
+	}); err != nil {
+		t.Fatalf("save plain cdc row: %v", err)
+	}
+	ans, err = kb.Search(ctx, "huaduan", "真空淬火硬度抽检合格 B-7741", nil, nil, 6)
+	if err != nil {
+		t.Fatalf("Search plain cdc row: %v", err)
+	}
+	var plainCDC *Passage
+	for i := range ans.Passages {
+		if strings.Contains(ans.Passages[i].Text, "真空淬火硬度抽检合格") {
+			plainCDC = &ans.Passages[i]
+			break
+		}
+	}
+	if plainCDC == nil {
+		t.Fatalf("expected plain CDC passage in search results, got %+v", ans.Passages)
+	}
+	if plainCDC.From != "cdc" || plainCDC.Title == "" {
+		t.Fatalf("plain CDC passage = {From:%q Title:%q}, want From=\"cdc\" and non-empty Title",
+			plainCDC.From, plainCDC.Title)
 	}
 }

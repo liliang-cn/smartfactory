@@ -2,7 +2,7 @@
 // sheets, text — dropped in, read into passages for the knowledge base, kept with every version.
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { CheckIcon, CircleAlertIcon, DownloadIcon, LoaderCircleIcon, Trash2Icon, UploadIcon, XIcon } from 'lucide-react';
+import { CheckIcon, CircleAlertIcon, DownloadIcon, GitCompareArrowsIcon, LoaderCircleIcon, Trash2Icon, UploadIcon, XIcon } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
@@ -68,12 +68,57 @@ function Versions({ company, doc }: { company: string; doc: api.Doc }) {
   );
 }
 
+function GovDiff({ company, doc }: { company: string; doc: api.Doc }) {
+  const [diff, setDiff] = useState<api.GovernanceDiff | null>(null);
+  const [err, setErr] = useState<string>();
+  useEffect(() => {
+    setDiff(null);
+    setErr(undefined);
+    api.governanceDiff(company, doc.id).then(setDiff, (e: Error) => setErr(e.message));
+  }, [company, doc.id, doc.version]);
+  if (err) return <p className="py-2 pl-4 text-[12.5px] text-destructive">{err}</p>;
+  if (!diff) return <div className="py-2 pl-4"><LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" /></div>;
+  const s = diff.summary;
+  const empty = !s.added_entities && !s.removed_entities && !s.changed_entities && !s.added_relations && !s.removed_relations;
+  return (
+    <div className="grid gap-2 py-2 pl-4 text-[12.5px]">
+      <div className="flex flex-wrap items-center gap-2 tabular-nums">
+        <span className="rounded-md bg-success-soft px-1.5 py-px font-bold text-success">+{s.added_entities} 实体</span>
+        <span className="rounded-md bg-danger-soft px-1.5 py-px font-bold text-destructive">-{s.removed_entities} 实体</span>
+        <span className="rounded-md bg-warning-soft px-1.5 py-px font-bold text-warning">~{s.changed_entities} 变更</span>
+        <span className="rounded-md bg-brand-soft px-1.5 py-px font-bold text-primary">+{s.added_relations} / -{s.removed_relations} 关系</span>
+      </div>
+      {empty && <p className="text-muted-foreground">与上一版无实体或关系差异</p>}
+      {diff.added_entities.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {diff.added_entities.slice(0, 12).map((e) => <span key={e.id} className="rounded-md bg-success-soft/70 px-1.5 py-px text-success">+{e.name}</span>)}
+        </div>
+      )}
+      {diff.removed_entities.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {diff.removed_entities.slice(0, 12).map((e) => <span key={e.id} className="rounded-md bg-danger-soft/70 px-1.5 py-px text-destructive">-{e.name}</span>)}
+        </div>
+      )}
+      {diff.changed_entities.length > 0 && (
+        <ul className="grid gap-1">
+          {diff.changed_entities.slice(0, 8).map((e) => (
+            <li key={e.id} className="text-muted-foreground">
+              <b className="text-foreground">{e.name}</b>：{e.changes.map((c) => c.field).join('、')}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function Library({ company, admin, onChange }: { company: string; admin: boolean; onChange?(): void }) {
   const [docs, setDocs] = useState<api.Doc[] | null>(null);
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState<Sending[]>([]);
   const [over, setOver] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [diffDoc, setDiffDoc] = useState<string | null>(null);
   const [removing, setRemoving] = useState<api.Doc | null>(null);
   const pick = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
@@ -205,10 +250,19 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
                     </TableCell>
                     <TableCell className="text-muted-foreground max-md:hidden">{d.by}，{day(d.updated)}</TableCell>
                     {gov?.enabled && (() => {
-                      const g = governed(d, byID.get(d.id));
+                      const gd = byID.get(d.id);
+                      const g = governed(d, gd);
                       return (
                         <TableCell className={cn('whitespace-nowrap text-[12.5px] font-bold', g.tone)} title={g.title}>
-                          <span className="inline-flex items-center gap-1">{g.spin && <LoaderCircleIcon className="size-3.5 animate-spin" />}{g.label}</span>
+                          <div className="inline-flex items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1">{g.spin && <LoaderCircleIcon className="size-3.5 animate-spin" />}{g.label}</span>
+                            {admin && gd?.job && gd?.prev_job && (
+                              <button type="button" onClick={() => setDiffDoc(diffDoc === d.id ? null : d.id)}
+                                className="inline-flex items-center gap-0.5 rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-bold text-foreground hover:bg-brand-soft hover:text-primary" title="对比上一版">
+                                <GitCompareArrowsIcon className="size-3" />对比
+                              </button>
+                            )}
+                          </div>
                         </TableCell>
                       );
                     })()}
@@ -225,6 +279,9 @@ export function Library({ company, admin, onChange }: { company: string; admin: 
                   </TableRow>
                   {open === d.id && (
                     <TableRow className="hover:bg-transparent"><TableCell colSpan={gov?.enabled ? 7 : 6} className="bg-surface/50"><Versions company={company} doc={d} /></TableCell></TableRow>
+                  )}
+                  {diffDoc === d.id && gov?.enabled && (
+                    <TableRow className="hover:bg-transparent"><TableCell colSpan={7} className="bg-surface/50"><GovDiff company={company} doc={d} /></TableCell></TableRow>
                   )}
                 </Fragment>
               ))}

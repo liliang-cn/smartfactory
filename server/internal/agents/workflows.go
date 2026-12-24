@@ -179,7 +179,7 @@ func (r *Runner) EnsureDualGraph(ctx context.Context, company string) error {
 			Cluster:      "graph_traversal",
 			DataTrust:    cortexdb.WorkflowDataTrusted,
 			OperatesOn:   []string{knowledge.TStation, knowledge.TLine, knowledge.TProduct, knowledge.TCustomer, knowledge.TOrder, knowledge.TSupplier},
-			Inputs:       map[string]string{"names": "FactoryEntityList"},
+			Inputs:       map[string]string{"names": "FactoryEntityName"},
 			Outputs:      map[string]string{"paths": "ImpactPaths"},
 			InputSchema:  obj(map[string]any{"names": map[string]any{"description": "实体名或实体名列表"}, "max_depth": prop("integer", "最大跳数")}, "names"),
 			OutputSchema: map[string]any{"type": "object"},
@@ -451,9 +451,15 @@ func (r *Runner) InstallWorkflowTemplate(ctx context.Context, company, template 
 	template = strings.TrimSpace(template)
 	if template == "" || template == "factory" || template == WorkflowFactoryTriage || template == WorkflowFactoryImpact {
 		return &cortexdb.DualGraphTemplateInstallResponse{
-			Template:   cmpOr(template, "factory"),
-			WorkflowID: WorkflowFactoryTriage,
-			PolicyName: smartfactoryReworkPolicy,
+			Template:        cmpOr(template, "factory"),
+			WorkflowID:      WorkflowFactoryTriage,
+			WorkflowVersion: 1,
+			PolicyName:      smartfactoryReworkPolicy,
+			PolicyVersion:   1,
+			Tools: []string{
+				"sf.twin_machines", "sf.machine_anomalies", "sf.search_docs", "sf.trace_paths",
+				"sf.production_orders", "sf.recall_experiences", "sf.save_experience",
+			},
 		}, nil
 	}
 	db, err := r.companyDB(company)

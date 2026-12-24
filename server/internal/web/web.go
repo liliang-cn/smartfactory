@@ -36,6 +36,7 @@ import (
 	"smartfactory/internal/mqttauth"
 	"smartfactory/internal/objects"
 	"smartfactory/internal/ops"
+	"smartfactory/internal/pipelines"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/series"
 	"smartfactory/internal/sfconv"
@@ -104,6 +105,8 @@ type Server struct {
 	Objects *objects.Service
 	// Plans are the companies' production plans (nil without data).
 	Plans *plan.Service
+	// Pipelines manages per-company CDC sync and time-series automation (nil without data).
+	Pipelines *pipelines.Service
 	// Governance is Athanor beside the installation (nil when ATHANOR_ADDR is unset).
 	Governance Governor
 	// Health is the server's own vitals (nil: the 运行状况 page says it is off); Model names the
@@ -196,6 +199,7 @@ func (s *Server) Handler() http.Handler {
 	s.checkRoutes(mux)
 	s.storeRoutes(mux)
 	s.objectRoutes(mux)
+	s.pipelineRoutes(mux)
 	s.planRoutes(mux)
 	s.valueRoutes(mux)
 	s.anomalyRoutes(mux)
@@ -586,6 +590,10 @@ func (s *Server) sources() []tags.SourceStatus {
 func (s *Server) static() http.Handler {
 	files := http.FileServerFS(s.Static)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			writeError(w, http.StatusNotFound, "没有这个接口")
+			return
+		}
 		if r.URL.Path == "/" {
 			// an installation whose factory is not built yet: its console is where to build it
 			if len(s.Engine.CompanyIDs()) == 0 {

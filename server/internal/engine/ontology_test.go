@@ -15,6 +15,7 @@ import (
 // A good one passes, and the company's process model carries it, merged with the company's own,
 // with each product and station of a bound kind given its class.
 func TestOntologyChecked(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}

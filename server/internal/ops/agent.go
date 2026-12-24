@@ -11,11 +11,15 @@ import (
 
 	agentpkg "github.com/liliang-cn/agent-go/v3/pkg/agent"
 
+	"github.com/liliang-cn/cortexdb/v2/pkg/cortexdb"
+
 	"smartfactory/internal/agents"
 	"smartfactory/internal/auth"
 	"smartfactory/internal/checks"
 	"smartfactory/internal/erp"
+	"smartfactory/internal/knowledge"
 	"smartfactory/internal/mcptools"
+	"smartfactory/internal/objects"
 )
 
 // The console agent: an administrator asks in words — what a customer is made of, who holds
@@ -27,7 +31,7 @@ const consolePrompt = `你是 SmartFactory 工作台的助手，帮这家公司�
 
 你能做的事都通过工具：
 - 看：list_customers、get_customer（配置和知识库概况）、list_industries、get_industry、list_tokens、activity（操作记录）。
-- 知识库：knowledge_search（文档和工艺）、knowledge_entity（工艺图里一样东西的上下游和关系）。
+- 知识库：knowledge_search（文档和工艺）、knowledge_entity（工艺图里一样东西的上下游和关系）、knowledge_health（知识图谱健康诊断：覆盖度、新鲜度、召回延迟、告警）、knowledge_paths（按流评分追踪多跳影响链路）、experience_recall（检索历史运维/排障/调参经验）。
 - 本体：ontology（行业包声明的类、关系、规则、约束和约束现在的状况）、ontology_instances（一个类有哪些东西，可按关系的值筛）、ontology_explain（一样东西的类和事实，推理出的带为什么）。回答推理出的结论时把「为什么」一起说。
 - 生产工单：list_orders（ERP 下达的工单：排队、生产中、完成、撤回）、erp_status（ERP 怎么接的、上次拉取和回调怎么样）。
 - 生产计划：plan_status（发布的计划：按期率、误期、换型、各线负荷，每张工单在哪条线几点做完、晚的原因、缺料先不排的）、plan_whatif（插一张急单会怎样：排在哪、赶不赶得上、把谁往后推、有没有因此误期的；只推算不改计划，把「下周三」这类说法换成具体日期再填）。要真改计划，让管理员在「生产计划」页重新排、发布。
@@ -36,6 +40,9 @@ const consolePrompt = `你是 SmartFactory 工作台的助手，帮这家公司�
 - 人工记录：check_forms（点检、首件检验、化验这些手填的表：问什么、标准、用于哪些设备、多久一次）、check_rounds（哪些设备的点检逾期了、哪些待做）、check_results（最近填了什么，哪些超差或异常，谁记的）。表单要管理员在后台「点检」页里设。
 - 成效：value_report（一段时间里顾问的计划提了多少、采纳多少、采纳后量出来变了多少，你提出的改动和 AI 的设备指令后来怎样，校准，工单按期率，工厂每周的 OEE、产量、停机）。问“这个系统给我们带来了什么”就用它：每个数字带上 n 和依据；value 是 null 就说没有数据，不要估；标着仿真的数字要说明不是真实工厂；采纳前后的对比只说明同时发生，不能说成是计划带来的。
 - 读数异常：anomalies（接了真实设备的机器，哪些读数和它自己平常不一样：现在的、最近的，每台设备各字段在各状态下的平常值 均值±标准差）。这是提示不是报警，设备照常运行。设备检修后读数本来就会变，可以 propose_reset_baseline 让它重新学习。
+- 自定义记录：object_types（公司自定义的记录类型和字段，如模具、研发项目、供应商）、object_records（查某个类型的记录，支持关键词和字段值筛选）。
+- 双图工作流：workflows_overview（工作流模板、近期实例、投影能力及执行成本统计，给 id 可看单条实例详情）。
+- 数据管道：pipelines_overview（数据库 CDC 同步管道及检查点、时序摘要策略与近期摘要、实时异常/违规触发记录、Webhook 通知配置）、cdc_tables（列出已同步到本地知识库的结构化业务表及列定义）、cdc_query_sql（对已同步的 CDC 业务表执行只读 SQL 聚合与统计查询）。
 - 写配置：check_company 检查一份公司配置（不创建）；check_industry 检查一个行业包（不保存）。
 - 改动：propose_create_company、propose_delete_company、propose_create_industry、propose_issue_token、propose_revoke_token、propose_rebuild_knowledge、propose_create_order、propose_cancel_order、propose_apply_calibration、propose_approve_command、propose_deny_command、propose_reset_baseline。这些不会直接执行，而是作为一张待确认的卡片交给管理员，管理员点确认后才执行。提出后告诉管理员卡片上是什么，等他确认；不要说已经做了。
 
@@ -67,16 +74,90 @@ func (o *Ops) ConsoleAgent(ctx context.Context, who auth.Who, session, text stri
 	}
 	defer svc.Close()
 
-	type tool struct {
-		name, desc string
-		params     map[string]any
-		run        func(m map[string]any) (any, error)
+	tools := o.consoleTools(ctx, who, emit)
+	names := make([]string, len(tools))
+	for i, t := range tools {
+		names[i] = t.name
+		run := t.run
+		svc.AddToolWithMetadata(t.name, t.desc, t.params, func(_ context.Context, m map[string]any) (any, error) {
+			v, err := run(m)
+			var oe *Error
+			if errors.As(err, &oe) {
+				return nil, fmt.Errorf("%s", oe.Msg+problems(oe))
+			}
+			return v, err
+		}, agentpkg.ToolMetadata{ReadOnly: true, ConcurrencySafe: !strings.HasPrefix(t.name, "propose_")})
 	}
+	// the date, so "下周三" can be a date
+	now := time.Now().In(time.FixedZone("CST", 8*3600))
+	day := "日一二三四五六"
+	goal := fmt.Sprintf("（现在是 %s 周%s %s；管理员：%s，%s）\n\n%s", now.Format("2006-01-02"), string([]rune(day)[now.Weekday()]), now.Format("15:04"), who.Name, scopeText(who), text)
+	// every turn ends with words: an empty answer after a proposal points at the card, else it is
+	// said that nothing came back, never silence
+	proposed := false
+	end := func(e agents.Event) {
+		switch {
+		case e.Kind == "action":
+			proposed = true
+		case e.Kind == "complete" && strings.TrimSpace(e.Text) == "" && proposed:
+			e.Text = "改动在上面，点确认才会执行。"
+		case e.Kind == "complete" && strings.TrimSpace(e.Text) == "" && ctx.Err() == nil:
+			e = agents.Event{Kind: "error", Text: agents.ErrNoAnswer.Error()}
+		}
+		emit(e)
+	}
+	_, err = agents.Run(auth.With(ctx, who), svc, goal, session, 24, names, end)
+	return err
+}
+
+type consoleTool struct {
+	name, desc string
+	params     map[string]any
+	run        func(m map[string]any) (any, error)
+}
+
+func (o *Ops) consoleTools(ctx context.Context, who auth.Who, emit func(agents.Event)) []consoleTool {
 	obj := func(props map[string]any, req ...string) map[string]any {
 		return map[string]any{"type": "object", "properties": props, "required": req}
 	}
 	str := func(desc string) map[string]any { return map[string]any{"type": "string", "description": desc} }
 	s := func(m map[string]any, k string) string { v, _ := m[k].(string); return strings.TrimSpace(v) }
+	intArg := func(m map[string]any, k string, def, hi int) int {
+		var n int
+		switch v := m[k].(type) {
+		case float64:
+			n = int(v)
+		case int:
+			n = v
+		}
+		if n <= 0 {
+			return def
+		}
+		if hi > 0 && n > hi {
+			return hi
+		}
+		return n
+	}
+	strList := func(m map[string]any, k string) []string {
+		var out []string
+		switch xs := m[k].(type) {
+		case []any:
+			for _, x := range xs {
+				if v, ok := x.(string); ok {
+					if v = strings.TrimSpace(v); v != "" {
+						out = append(out, v)
+					}
+				}
+			}
+		case []string:
+			for _, v := range xs {
+				if v = strings.TrimSpace(v); v != "" {
+					out = append(out, v)
+				}
+			}
+		}
+		return out
+	}
 	raw := func(b json.RawMessage, err error) (any, error) {
 		if err != nil {
 			return nil, err
@@ -92,7 +173,7 @@ func (o *Ops) ConsoleAgent(ctx context.Context, who auth.Who, session, text stri
 		emit(agents.Event{Kind: "action", Result: a})
 		return map[string]any{"proposed": a.Title, "note": "已交给管理员确认，确认后才会执行"}, nil
 	}
-	tools := []tool{
+	return []consoleTool{
 		{"list_customers", "这台服务器上的公司（一家公司自己部署的只有它自己）：工厂、产线、设备数，是否内置，实时数据点数。", obj(map[string]any{}),
 			func(map[string]any) (any, error) { return o.Companies(who) }},
 		{"machines_now", "一家公司的设备现在怎么样（孪生里的实时状态）：各状态各几台，出问题的排在前面（故障原因、温度、健康度、稼动率、正在响的报警）。query 可按设备编号、名称、产线或状态（“故障”“停”“报警”）找，空字符串看全部。问到设备现在的情况一定先用它，别用异常提示或校准去猜。", obj(map[string]any{"company": str("公司 id"), "query": str("设备、产线或状态，可空")}, "company"),
@@ -159,6 +240,95 @@ func (o *Ops) ConsoleAgent(ctx context.Context, who auth.Who, session, text stri
 			}},
 		{"knowledge_entity", "知识图谱里一样东西（工位编号、设备名、产线、产品、供应商、客户、工单号）和它的关系；工位还列出它最近的点检、读数异常、校准、AI 指令，查其中一条可得详情。", obj(map[string]any{"company": str("公司 id"), "name": str("名字")}, "company", "name"),
 			func(m map[string]any) (any, error) { return o.KnowledgeEntity(ctx, who, s(m, "company"), s(m, "name")) }},
+		{"knowledge_health", "一家公司知识图谱的健康诊断（CortexDB GraphHealth）：本体覆盖度、新鲜度、召回延迟、节点/边增长、度分布和告警。", obj(map[string]any{"company": str("公司 id")}, "company"),
+			func(m map[string]any) (any, error) { return o.KnowledgeHealth(ctx, who, s(m, "company")) }},
+		{"knowledge_paths", "在一家公司的知识图谱里按流评分追踪多跳影响链路（自动抑制公共枢纽噪声），查工位、设备、产线、产品、客户、供应商、工单之间如何关联。", obj(map[string]any{
+			"company":      str("公司 id"),
+			"names":        map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "两个或多个实体名（如设备编号、产线、物料、客户、工单号），或一个起点实体"},
+			"max_depth":    map[string]any{"type": "integer", "description": "最大跳数，默认 4，最大 6"},
+			"scoring_mode": str("评分模式：flow（默认，枢纽稀释）或 standard，可省"),
+			"max_paths":    map[string]any{"type": "integer", "description": "最多返回路径数，默认 10，最大 30"},
+			"with_text":    map[string]any{"type": "boolean", "description": "是否附带路径上的原文段落，可省"},
+		}, "company", "names"),
+			func(m map[string]any) (any, error) {
+				names := strList(m, "names")
+				if len(names) == 0 {
+					return nil, errors.New("names 至少给一个实体名")
+				}
+				withText, _ := m["with_text"].(bool)
+				return o.KnowledgePaths(ctx, who, s(m, "company"), names, knowledge.PathOptions{
+					MaxDepth:    intArg(m, "max_depth", 4, 6),
+					ScoringMode: s(m, "scoring_mode"),
+					MaxPaths:    intArg(m, "max_paths", 10, 30),
+					WithText:    withText,
+				})
+			}},
+		{"experience_recall", "从一家公司的经验图谱里检索历史运维、排障、工艺调参、售后处理经验（按相关性、置信度与时效半衰期排序）。", obj(map[string]any{
+			"company":   str("公司 id"),
+			"query":     str("要查的问题、现象、设备或工艺"),
+			"task_type": str("经验分类（如 anomaly_triage、tuning、maintenance、after_sales），可省"),
+			"limit":     map[string]any{"type": "integer", "description": "最多返回条数，默认 5，最大 20"},
+		}, "company", "query"),
+			func(m map[string]any) (any, error) {
+				return o.KnowledgeExperiences(ctx, who, s(m, "company"), cortexdb.ExperienceRecallRequest{
+					Query:    s(m, "query"),
+					TaskType: s(m, "task_type"),
+					TopK:     intArg(m, "limit", 5, 20),
+				})
+			}},
+		{"object_types", "一家公司自己定义的记录类型（模具、研发项目、供应商……）：每个类型的编号、名称、字段定义和记录数；给 type 可只看单个类型定义。", obj(map[string]any{
+			"company": str("公司 id"),
+			"type":    str("记录类型 id，可省"),
+		}, "company"),
+			func(m map[string]any) (any, error) {
+				if typ := s(m, "type"); typ != "" {
+					return o.ObjectType(who, s(m, "company"), typ)
+				}
+				return o.ObjectTypes(who, s(m, "company"))
+			}},
+		{"object_records", "一家公司某个自定义类型的记录，最近改过的在前；q 按任意字段的文字找，field 和 value 按指定字段的值筛，给 id 可看单条记录详情。", obj(map[string]any{
+			"company": str("公司 id"),
+			"type":    str("记录类型 id（先用 object_types 查）"),
+			"id":      str("单条记录 id，给它就只看这一条，可省"),
+			"q":       str("按任意字段文字搜索，可省"),
+			"field":   str("字段 key，与 value 配合按精确值筛选，可省"),
+			"value":   str("字段值，与 field 配合使用，可省"),
+			"limit":   map[string]any{"type": "integer", "description": "最多返回条数，默认 50，最大 200"},
+		}, "company", "type"),
+			func(m map[string]any) (any, error) {
+				c, typ := s(m, "company"), s(m, "type")
+				if id := s(m, "id"); id != "" {
+					return o.ObjectRecord(who, c, typ, id)
+				}
+				return o.ObjectRecords(who, c, typ, objects.Query{
+					Q:     s(m, "q"),
+					Field: s(m, "field"),
+					Value: s(m, "value"),
+					Limit: intArg(m, "limit", 50, 200),
+				})
+			}},
+		{"workflows_overview", "一家公司的双图工作流（Dual-Graph）总览：已定义和已安装的工作流模板、近期实例与状态、投影出的能力及组合建议、执行成本与延迟统计；给 id 可看单条实例详情。", obj(map[string]any{
+			"company": str("公司 id"),
+			"id":      str("工作流实例 id，可省"),
+		}, "company"),
+			func(m map[string]any) (any, error) {
+				if id := s(m, "id"); id != "" {
+					return o.WorkflowGet(ctx, who, s(m, "company"), id)
+				}
+				return o.WorkflowsOverview(ctx, who, s(m, "company"))
+			}},
+		{"pipelines_overview", "一家公司的数据管道总览：数据库 CDC 同步管道（已脱敏）、检查点与事件数、时序摘要策略、近期摘要、实时异常/违规触发记录以及外发 Webhook 配置。", obj(map[string]any{"company": str("公司 id")}, "company"),
+			func(m map[string]any) (any, error) { return o.PipelinesOverview(ctx, who, s(m, "company")) }},
+		{"cdc_tables", "列出一家公司通过 CDC 同步到知识库里的结构化业务表（表名、行数、列定义），用于后续 SQL 精确聚合查询。", obj(map[string]any{"company": str("公司 id")}, "company"),
+			func(m map[string]any) (any, error) { return o.PipelinesTables(ctx, who, s(m, "company")) }},
+		{"cdc_query_sql", "对一家公司已同步的 CDC 业务表执行只读 SELECT/WITH SQL 聚合查询（如 SUM、COUNT、GROUP BY），返回精确数值结果。", obj(map[string]any{
+			"company": str("公司 id"),
+			"sql":     str("只读 SELECT / WITH SQL 语句"),
+			"limit":   map[string]any{"type": "integer", "description": "最多返回行数，默认 100"},
+		}, "company", "sql"),
+			func(m map[string]any) (any, error) {
+				return o.PipelinesQuerySQL(ctx, who, s(m, "company"), s(m, "sql"), intArg(m, "limit", 100, 1000))
+			}},
 		{"ontology", "一家公司的本体：行业包声明的类（每类多少东西，直接给的和推理出的）、关系、规则、约束和它们现在的状况（读数约束哪台设备正超限、结构约束哪些东西没满足）。给 class 只看这一类。", obj(map[string]any{"company": str("公司 id"), "class": str("类名，可省")}, "company"),
 			func(m map[string]any) (any, error) {
 				if c := s(m, "class"); c != "" {
@@ -367,39 +537,6 @@ func (o *Ops) ConsoleAgent(ctx context.Context, who auth.Who, session, text stri
 				return propose(Action{Kind: "rebuild_knowledge", Args: map[string]any{"company": s(m, "company")}})
 			}},
 	}
-	names := make([]string, len(tools))
-	for i, t := range tools {
-		names[i] = t.name
-		run := t.run
-		svc.AddToolWithMetadata(t.name, t.desc, t.params, func(_ context.Context, m map[string]any) (any, error) {
-			v, err := run(m)
-			var oe *Error
-			if errors.As(err, &oe) {
-				return nil, fmt.Errorf("%s", oe.Msg+problems(oe))
-			}
-			return v, err
-		}, agentpkg.ToolMetadata{ReadOnly: true, ConcurrencySafe: !strings.HasPrefix(t.name, "propose_")})
-	}
-	// the date, so "下周三" can be a date
-	now := time.Now().In(time.FixedZone("CST", 8*3600))
-	day := "日一二三四五六"
-	goal := fmt.Sprintf("（现在是 %s 周%s %s；管理员：%s，%s）\n\n%s", now.Format("2006-01-02"), string([]rune(day)[now.Weekday()]), now.Format("15:04"), who.Name, scopeText(who), text)
-	// every turn ends with words: an empty answer after a proposal points at the card, else it is
-	// said that nothing came back, never silence
-	proposed := false
-	end := func(e agents.Event) {
-		switch {
-		case e.Kind == "action":
-			proposed = true
-		case e.Kind == "complete" && strings.TrimSpace(e.Text) == "" && proposed:
-			e.Text = "改动在上面，点确认才会执行。"
-		case e.Kind == "complete" && strings.TrimSpace(e.Text) == "" && ctx.Err() == nil:
-			e = agents.Event{Kind: "error", Text: agents.ErrNoAnswer.Error()}
-		}
-		emit(e)
-	}
-	_, err = agents.Run(auth.With(ctx, who), svc, goal, session, 24, names, end)
-	return err
 }
 
 func problems(e *Error) string {

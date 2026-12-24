@@ -9,6 +9,7 @@ import (
 
 // The plan model has every line with what it makes, its rate, its changeover and its calendar.
 func TestPlanModel(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}
@@ -31,6 +32,7 @@ func TestPlanModel(t *testing.T) {
 
 // A plan run takes the plan's orders line by line, in turn, and says when each started and finished.
 func TestPlanRun(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}

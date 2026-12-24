@@ -336,6 +336,21 @@ SmartFactory 由工厂或公司自己部署在自己的服务器上，一套服�
 | `GET /api/knowledge/{company}/entity?name=` | `EntityAnswer` | 一样东西和它的全部关系、提到它的段落；编号写法不同也认（`rf101` 是 RF-101）；设备记录在关系最后、每类最新的在前，带一句话概要（`title`）；设备记录本身带 `detail`（各项值和填写人、σ和平常范围、参数、处理人）；不止一样（几个厂都有的工位号）或没有同名的时给出候选 |
 | `GET /api/knowledge/{company}/graph` | `KnowledgeGraph` | 整张图（工艺、工单和设备记录，节点带被提到的次数），供绘制 |
 | `POST /api/knowledge/{company}/rebuild` | `{docs}` | 重写工艺图、工单和设备记录，重新入库全部文档；管理员 |
+| `GET /api/knowledge/{company}/health` | `GraphHealthReport` | 图谱健康诊断（活跃节点、本体覆盖、召回延迟、度分布、告警）；成员以上 |
+| `GET /api/knowledge/{company}/paths?names=&max_depth=&scoring_mode=&max_paths=&with_text=` | `SearchPathsResponse` | 流评分多跳路径追踪（抑制公共枢纽噪声）；成员以上 |
+| `POST /api/knowledge/{company}/expand` | `{names, max_hops?, limit?, boundary?}` | 按节点类型停步/排除与时间窗边界展开子图；成员以上 |
+| `GET /api/knowledge/{company}/experiences?q=&task_type=&limit=` | `ExperienceRecallResponse` | 按相关性、置信度与时效半衰期召回运维与排障经验；成员以上 |
+| `POST /api/knowledge/{company}/experiences` | `AgentExperience` | 写入一条排障或调参经验；成员以上 |
+| `POST /api/knowledge/{company}/conflicts/scan` | `{dry_run?}` | 扫描冲突记忆候选；管理员 |
+| `GET /api/knowledge/{company}/executions/stats` | `ExecutionCostStatsResponse` | 助手与工作流执行的调用次数、成功率、Token 与成本统计；管理员 |
+| `GET /api/knowledge/{company}/executions/audit` | `ExecutionAuditResponse` | 执行图谱治理审计记录；管理员 |
+| `GET /api/knowledge/{company}/workflows` | `DualGraphOverview` | 双图谱工作流模板、实例、投影能力、复合建议与成本概览；成员以上 |
+| `POST /api/knowledge/{company}/workflows/install` | `{template?}` | 安装工厂内置流或 CortexDB 双图谱模板；管理员 |
+| `POST /api/knowledge/{company}/workflows/run` | `{workflow, input}` | 运行双图谱工作流（如 `factory_triage`、`factory_impact`）；成员以上 |
+| `GET /api/knowledge/{company}/workflows/{id}` | `WorkflowInstance` | 读取单个工作流实例的节点状态、输出与核验结果；成员以上 |
+| `POST /api/knowledge/{company}/workflows/fork` | `WorkflowForkRequest` | 从指定节点检查点分叉重跑工作流；成员以上 |
+| `POST /api/knowledge/{company}/workflows/plan-chain` | `CapabilityPlanChainRequest` | 基于语义数据类型规划多步工具链；成员以上 |
+| `GET /api/library/{company}/governance/diff/{doc}` | `JobDiff` | 对比文档当前版与上一版在 Athanor 中的实体和关系变化；管理员 |
 
 助手的 `search_docs` 在有知识库时搜的就是它（文档、工艺、工单、设备记录一起），另有 `process_graph` 查图里一样东西的关系。MCP 有 `knowledge_search`、`knowledge_entity`、`knowledge_graph`、`read_doc`（见第 6 节）。
 
@@ -356,6 +371,7 @@ SmartFactory 由工厂或公司自己部署在自己的服务器上，一套服�
 | `GET /api/knowledge/{company}/ontology/thing?name=` | `OntologyThing` | 一个类（上级类、下级类、相关关系、约束、它的东西）或一样东西（它的类、它的事实、关于它的事实）；推理出的每条带 `why`：从给定的事实一步一行推到它（`牛油锅底 原料 花生；花生 含过敏原 花生过敏原 → 牛油锅底 含过敏原 花生过敏原（规则「过敏原随原料传递」）`）；产品名、工位号的各种写法都认 |
 | `GET /api/knowledge/{company}/ontology/graph` | `OntologyGraph` | 声明的类（和它们属于的内置类）、工艺图里哪些东西直接属于哪个类，供在知识图谱旁画出类 |
 | `POST /api/knowledge/{company}/ontology/sparql` | `SPARQLAnswer` | `{query}`，只读（SELECT、ASK、CONSTRUCT、DESCRIBE），推理出的事实也查得到；`c:` `r:` `t:` `rdf:` `rdfs:` `owl:` 不用声明，不写 `FROM` / `GRAPH` 时查本体的命名图；最多 200 行；管理员 |
+| `GET /api/knowledge/{company}/ontology/extraction-schema?strict=1` | JSON Schema | 导出当前公司本体的 Alchemy 抽取 JSON Schema；成员以上 |
 
 助手（文档助手、售后服务）有 `ontology_query`；工作台助手有 `ontology`、`ontology_instances`、`ontology_explain`；命令行 `smartfactory ontology <公司> [instances <类> [关系=值] | explain <名字> | sparql "…"]`。
 
@@ -492,6 +508,29 @@ SmartFactory 由工厂或公司自己部署在自己的服务器上，一套服�
 | `GET /api/ops` | `Op[]` | 列出工作台所有可调用操作及其 JSON Schema |
 | `POST /api/ops/{name}` | JSON → JSON | 按名字调用一个工作台操作（MCP 与助手走同一路径） |
 
+### 数据管道（CDC 实时/定时同步 & 时序自动化）`/api/pipelines/{company}/…`
+
+每家公司独立配置数据库连接（PostgreSQL 逻辑复制实时 CDC、MySQL Binlog 实时 CDC，或 PostgreSQL / MySQL / SQLite 定时增量游标同步）以及设备时序数据的定时汇总与实时事件触发（异常、本体超限自动冷却触发 `factory_triage` 研判）。连接串以 `0600` 权限保存在服务器，脱敏计划须管理员签字后方可执行，断点位点保存在本公司 CortexDB 中。
+
+| 方法 路径 | 请求 → 响应 | 说明 |
+|---|---|---|
+| `GET /api/pipelines/{company}` | `PipelinesOverview` | 全部 CDC 管道（连接串脱敏、运行态、位点、事件数）、时序自动化策略、最近汇总与触发记录；成员以上 |
+| `POST /api/pipelines/{company}/cdc` | `CDCInput` → `CDCView` | 新建或更新 CDC 同步管道；管理员 |
+| `DELETE /api/pipelines/{company}/cdc/{id}` | `{ok: true}` | 停止并删除 CDC 管道；管理员 |
+| `POST /api/pipelines/{company}/cdc/{id}/introspect` | → `CDCView` | 只读表结构并识别敏感字段，生成待签字脱敏草稿；管理员 |
+| `PATCH /api/pipelines/{company}/cdc/{id}/plan` | `{changes}` → `CDCView` | 调整列级脱敏动作（调整后需重新签字）；管理员 |
+| `POST /api/pipelines/{company}/cdc/{id}/sign` | → `CDCView` | 签字生效脱敏计划；管理员 |
+| `POST /api/pipelines/{company}/cdc/{id}/start` / `stop` | → `CDCView` | 启动 / 停止实时流或定时增量任务；管理员 |
+| `POST /api/pipelines/{company}/cdc/{id}/sync` | → `CDCView` | 立即执行一次增量同步；操作员以上 |
+| `PUT /api/pipelines/{company}/series` | `SeriesPolicy` → `SeriesPolicy` | 保存时序定时汇总（间隔、窗口、入知识库）与实时触发（异常/超限、冷却、自动研判）策略；管理员 |
+| `POST /api/pipelines/{company}/series/digest` | → `SeriesRun` | 立即生成并写入一份时序汇总；操作员以上 |
+| `GET /api/pipelines/{company}/tables` | `ImportedTable[]` | 列出 CDC 同步保存的结构化业务表（表名、行数、列）；成员以上 |
+| `POST /api/pipelines/{company}/tables/query` | `{sql, limit?}` → `ImportedTableQueryResponse` | 对 CDC 业务表执行只读 `SELECT` / `WITH` 聚合查询；成员以上 |
+| `PUT /api/pipelines/{company}/webhook` | `WebhookInput` → `WebhookView` | 配置外发通知（通用 JSON / 企微 / 钉钉 / 飞书 + 可选 HMAC 签名）；管理员 |
+| `POST /api/pipelines/{company}/webhook/test` | `{ok: true}` | 立即发一条测试通知；管理员 |
+
+命令行热备与恢复（基于 SQLite `VACUUM INTO`，不停服一致快照）：`smartfactory backup -data ./data -out backup.tar.gz [-keep 7]`、`smartfactory restore -in backup.tar.gz -data ./data [-force]`。
+
 ### 成效 `/api/value/{company}`
 
 一段时间里孪生和它的 AI 给这家公司做了什么，每个数（`ValueFigure`）带 `n`（从多少条记录算的：计数就是它自己，比例是分母，工厂的数是产线小时）和 `basis`（依据）；没有可算的记录时 `value` 是 `null`，页面写「没有数据」，不估。
@@ -542,6 +581,18 @@ SmartFactory 由工厂或公司自己部署在自己的服务器上，一套服�
 | `ontology` | 公司的本体：类和各有多少东西、关系、规则、约束和现在的状况，同 `GET /api/knowledge/{company}/ontology`；给 `class` 只看这一类和它的东西 | 成员 |
 | `ontology_instances` | 一个类的东西（含推理），可按 `relation` = `value` 筛选，同 `…/ontology/instances` | 成员 |
 | `ontology_explain` | 一样东西或一个类和本体关于它的一切，推理出的每条带 `why`；给 `relation`（和 `object`）只解释那一条 | 成员 |
+| `knowledge_health` | 图谱健康诊断（活跃节点、本体覆盖、召回延迟与告警），同 `GET /api/knowledge/{company}/health` | 成员 |
+| `knowledge_paths` | 流评分多跳路径追踪，抑制公共枢纽噪声，同 `GET /api/knowledge/{company}/paths` | 成员 |
+| `knowledge_expand` | 按节点边界与时间窗展开上下文子图，同 `POST /api/knowledge/{company}/expand` | 成员 |
+| `experience_recall` / `experience_save` | 召回 / 保存本厂排障与调参经验，同 `/api/knowledge/{company}/experiences` | 成员 |
+| `workflow_overview` / `workflow_run` / `workflow_get` / `workflow_plan_chain` | 查看、运行、查询双图谱工作流及规划工具链，同 `/api/knowledge/{company}/workflows…` | 成员 |
+| `object_types` / `object_type` / `object_records` / `object_record` | 查看公司自定义对象类型与记录 | 成员 |
+| `object_create` / `object_update` / `object_delete` | 新增、更新、删除自定义对象记录 | 操作员 |
+| `object_type_save` / `object_type_delete` | 创建、修改、删除自定义对象类型 | 管理员 |
+| `pipelines_overview` | 查看公司 CDC 同步管道状态/位点、时序汇总策略与实时触发记录 | 成员 |
+| `cdc_tables` / `cdc_query_sql` | 列出 CDC 同步的业务表 / 执行只读 SQL 聚合查询 | 成员 |
+| `cdc_sync_now` | 立即执行一次已签字 CDC 管道的增量同步 | 操作员 |
+| `series_digest_now` | 立即汇总真实设备时序停机、异常与约束告警并写入知识库 | 操作员 |
 | `scene_guide` | 怎样用两份 JSON 搭建一个新场景 | 成员 |
 | `list_industries` / `get_industry` | 列出行业包 / 读取一个完整行业包 | 成员 |
 | `create_industry` | 新建或替换行业包，带校验；行业包是所有公司共用的 | 管理所有公司的管理员 |

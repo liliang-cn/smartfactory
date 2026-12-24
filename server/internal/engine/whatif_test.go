@@ -12,6 +12,9 @@ import (
 // A what-if over several seeds gives each line's mean and, beside it, P10 and P90 over the runs;
 // the change's band is of the paired differences, seed by seed.
 func TestWhatIfBand(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping long simulation in -short mode")
+	}
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}

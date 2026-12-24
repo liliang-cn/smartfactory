@@ -13,6 +13,7 @@ import (
 // passes, the built-in id and a broken pack do not, and a company on a pack that is not loaded
 // yet checks only together with it (as the scene architect proposes them).
 func TestCheckIndustry(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}

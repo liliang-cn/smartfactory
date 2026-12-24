@@ -3,7 +3,7 @@
 // and its ontology (Ontology.tsx), the kinds of things its industry declares, beside it.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowUpIcon, BookOpenTextIcon, BoxIcon, LoaderCircleIcon, RefreshCwIcon, SearchIcon, ShapesIcon, WorkflowIcon } from 'lucide-react';
+import { ActivityIcon, ArrowUpIcon, BookOpenTextIcon, BoxIcon, GitBranchIcon, LightbulbIcon, LoaderCircleIcon, RefreshCwIcon, RouteIcon, SearchIcon, ShapesIcon, WorkflowIcon } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import * as api from './api';
 import { GraphView, KIND, type Drawn } from './GraphView';
 import { OntologyCard, OntologyView } from './Ontology';
+import { DiagnosticsView, ExperiencesView, PathTrace, WorkflowsView } from './KnowledgeHarness';
 import { Library } from './Library';
 import { ErpDb } from './ErpDb';
 
@@ -38,6 +39,8 @@ const FROM: Record<api.Passage['from'], { label: string; tone: string }> = {
   calibration: { label: '校准', tone: 'bg-maint-soft text-maint' },
   command: { label: 'AI 指令', tone: 'bg-maint-soft text-maint' },
   violation: { label: '约束告警', tone: 'bg-danger-soft text-destructive' },
+  cdc: { label: 'CDC', tone: 'bg-brand-soft text-primary' },
+  digest: { label: '时序汇总', tone: 'bg-success-soft text-success' },
 };
 
 const STATUS: Record<api.Order['status'], string> = { queued: '排队', running: '生产中', done: '已完成', cancelled: '已撤回' };
@@ -79,7 +82,7 @@ function Chip({ name, kind, onPick }: { name: string; kind?: api.EntityKind; onP
   );
 }
 
-function EntityCard({ company, name, onPick, onOntology }: { company: string; name: string; onPick(name: string): void; onOntology?(name: string): void }) {
+function EntityCard({ company, name, onPick, onOntology, onTrace }: { company: string; name: string; onPick(name: string): void; onOntology?(name: string): void; onTrace?(name: string): void }) {
   const [a, setA] = useState<api.EntityAnswer | null>(null);
   useEffect(() => { setA(null); api.knowledgeEntity(company, name).then(setA, () => setA({ candidates: [] })); }, [company, name]);
   if (!a) return <div className="grid h-32 place-items-center"><LoaderCircleIcon className="animate-spin text-muted-foreground" /></div>;
@@ -106,9 +109,14 @@ function EntityCard({ company, name, onPick, onOntology }: { company: string; na
           <b className="truncate text-[15px] font-extrabold">{e.name}</b>
           <small className="text-[12px] text-muted-foreground">{KIND[e.kind].label}，{e.links.length} 条关系</small>
         </span>
-        {onOntology && !EVENTS.includes(e.kind) && e.kind !== 'order' && (
-          <Button variant="ghost" size="sm" className="ml-auto shrink-0 rounded-lg text-[12px]" onClick={() => onOntology(e.name)}><ShapesIcon />本体</Button>
-        )}
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {onTrace && (
+            <Button variant="ghost" size="sm" className="rounded-lg text-[12px]" onClick={() => onTrace(e.name)}><RouteIcon />路径</Button>
+          )}
+          {onOntology && !EVENTS.includes(e.kind) && e.kind !== 'order' && (
+            <Button variant="ghost" size="sm" className="rounded-lg text-[12px]" onClick={() => onOntology(e.name)}><ShapesIcon />本体</Button>
+          )}
+        </div>
       </div>
       {e.kind === 'order' && <OrderCard company={company} no={e.name} />}
       {e.detail && e.detail.length > 0 && (
@@ -222,7 +230,9 @@ export default function Knowledge({ company, admin }: { company: string; admin: 
   const [rebuilding, setRebuilding] = useState<'ask' | 'busy' | null>(null);
   // the graph, the ontology (with the class or thing picked in it), or the base in CortexDB's 3D
   // live view, for administrators
-  const [view, setView] = useState<'graph' | 'ontology' | '3d'>('graph');
+  const [view, setView] = useState<'graph' | 'ontology' | 'experiences' | 'workflows' | 'diagnostics' | '3d'>('graph');
+  const [sideMode, setSideMode] = useState<'ask' | 'paths'>('ask');
+  const [traceSeed, setTraceSeed] = useState<string | null>(null);
   const [term, setTerm] = useState<string | null>(null);
   const [onto, setOnto] = useState<api.OntologyGraph | null>(null);
   const [classes, setClasses] = useState(false);
@@ -270,15 +280,25 @@ export default function Knowledge({ company, admin }: { company: string; admin: 
           {st ? <>工艺 <b className="text-foreground tabular-nums">{st.process}</b> 段，{st.orders > 0 && <>工单 <b className="text-foreground tabular-nums">{st.orders}</b> 张，</>}{(st.boms ?? 0) > 0 && <>BOM <b className="text-foreground tabular-nums">{st.boms}</b> 份，</>}{st.events > 0 && <>设备记录 <b className="text-foreground tabular-nums">{st.events}</b> 条，</>}文档 <b className="text-foreground tabular-nums">{st.docs}</b> 段（资料库 {st.library} 篇{st.library > st.indexed ? `，${st.library - st.indexed} 篇还没入库` : ''}）</> : ' '}
         </span>
         <div className="ml-auto flex items-center gap-2">
-          <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as 'graph' | 'ontology' | '3d')} className="rounded-xl bg-surface p-0.5" aria-label="看什么">
+          <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as typeof view)} className="rounded-xl bg-surface p-0.5" aria-label="看什么">
             <ToggleGroupItem value="graph" className="h-8 rounded-lg px-2.5 text-[12.5px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm"><WorkflowIcon className="size-3.5" />图谱</ToggleGroupItem>
             <ToggleGroupItem value="ontology" className="h-8 rounded-lg px-2.5 text-[12.5px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm"><ShapesIcon className="size-3.5" />本体</ToggleGroupItem>
+            <ToggleGroupItem value="experiences" className="h-8 rounded-lg px-2.5 text-[12.5px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm"><LightbulbIcon className="size-3.5" />经验</ToggleGroupItem>
+            <ToggleGroupItem value="workflows" className="h-8 rounded-lg px-2.5 text-[12.5px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm"><GitBranchIcon className="size-3.5" />工作流</ToggleGroupItem>
+            <ToggleGroupItem value="diagnostics" className="h-8 rounded-lg px-2.5 text-[12.5px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm"><ActivityIcon className="size-3.5" />诊断</ToggleGroupItem>
             {admin && <ToggleGroupItem value="3d" className="h-8 rounded-lg px-2.5 text-[12.5px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm"><BoxIcon className="size-3.5" />3D</ToggleGroupItem>}
           </ToggleGroup>
           {admin && <Button variant="outline" size="sm" className="rounded-lg font-bold" disabled={rebuilding === 'busy'} onClick={() => setRebuilding('ask')}><RefreshCwIcon className={cn(rebuilding === 'busy' && 'animate-spin')} />重建</Button>}
         </div>
       </section>
 
+      {view === 'experiences' ? (
+        <ExperiencesView company={company} />
+      ) : view === 'workflows' ? (
+        <WorkflowsView company={company} admin={admin} />
+      ) : view === 'diagnostics' ? (
+        <DiagnosticsView company={company} admin={admin} />
+      ) : (
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
         {view === '3d' ? (
           <section className="overflow-hidden rounded-[18px] bg-card shadow-float xl:col-span-2">
@@ -329,14 +349,21 @@ export default function Knowledge({ company, admin }: { company: string; admin: 
             <section className="rounded-[18px] bg-card p-5 shadow-float"><OntologyCard company={company} name={pickedClass} onPick={inOntology} onGraph={inGraph} /></section>
           )}
           {view === 'graph' && selected && !pickedClass && (
-            <section className="rounded-[18px] bg-card p-5 shadow-float"><EntityCard company={company} name={selected} onPick={pick} onOntology={onto?.classes.length ? inOntology : undefined} /></section>
+            <section className="rounded-[18px] bg-card p-5 shadow-float"><EntityCard company={company} name={selected} onPick={pick} onOntology={onto?.classes.length ? inOntology : undefined} onTrace={(n) => { setTraceSeed(n); setSideMode('paths'); }} /></section>
           )}
           <section className="rounded-[18px] bg-card p-5 shadow-float">
-            <h2 className="mb-3 text-[15px] font-extrabold">问知识库</h2>
-            <Ask company={company} onPick={pick} />
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-extrabold">{sideMode === 'ask' ? '问知识库' : '路径追踪'}</h2>
+              <ToggleGroup type="single" value={sideMode} onValueChange={(v) => v && setSideMode(v as 'ask' | 'paths')} className="rounded-lg bg-surface p-0.5">
+                <ToggleGroupItem value="ask" className="h-7 rounded-md px-2 text-[12px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm">搜索</ToggleGroupItem>
+                <ToggleGroupItem value="paths" className="h-7 rounded-md px-2 text-[12px] font-bold data-[state=on]:bg-card data-[state=on]:shadow-sm">路径</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+            {sideMode === 'ask' ? <Ask company={company} onPick={pick} /> : <PathTrace company={company} seed={traceSeed} onPick={pick} />}
           </section>
         </div>
       </div>
+      )}
 
       <Library company={company} admin={admin} onChange={load} />
       {admin && governedOn && <ErpDb company={company} />}

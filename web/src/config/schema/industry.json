@@ -46,7 +46,6 @@
                 "default": "other",
                 "type": "string",
                 "enum": [
-                  "bar",
                   "part",
                   "product",
                   "other"

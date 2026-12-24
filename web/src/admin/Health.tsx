@@ -29,7 +29,8 @@ const since = (iso: string) => {
 const PART: Record<string, string> = {
   'series.db': '设备读数', series: '设备读数', knowledge: '知识库', agents: '助手、资料库和对话', 'checks.db': '点检记录', 'audit.db': '操作记录',
   'accounts.db': '账号和令牌', 'anomaly.db': '读数异常', 'calib.db': '校准', 'devices.db': '设备接入', 'erp.db': '工单', 'guard.db': '指令',
-  'tables.db': '桌台', configs: '工厂配置', templates: '模板', 'initial-admin-token': '首个管理员令牌',
+  'objects.db': '自定义记录', 'stores.db': '库房与 BOM', 'plans.db': '生产计划', athanor: '文档治理', pipelines: 'CDC 与时序管道', models: '3D 模型',
+  configs: '工厂配置', templates: '模板', 'initial-admin-token': '首个管理员令牌',
 };
 const partName = (n: string) => PART[n] ?? (n.endsWith('.json') ? `仿真进度（${n.replace(/\.json$/, '')}）` : n);
 

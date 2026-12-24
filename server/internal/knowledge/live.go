@@ -39,6 +39,8 @@ type Live struct {
 	Audit *audit.Log
 	// Changed is told the company a record began or ended in.
 	Changed func(company string)
+	// OnFire is told each new constraint violation as it fires (must not block; nil: no one).
+	OnFire func(company string, r LiveRecord)
 	Log     *slog.Logger
 	Now     func() time.Time
 
@@ -485,8 +487,9 @@ func (l *Live) fire(w *watch) {
 	l.mu.Lock()
 	r := l.loaded(k.company)
 	r.Seq++
-	r.Items = append(r.Items, LiveRecord{ID: r.Seq, Constraint: w.c.ID, Class: w.c.Class, Plant: k.plant, Station: k.asset, Name: w.name, Field: k.field,
-		Min: w.c.Min, Max: w.c.Max, Value: value, Worst: value, Since: since, Text: text})
+	rec := LiveRecord{ID: r.Seq, Constraint: w.c.ID, Class: w.c.Class, Plant: k.plant, Station: k.asset, Name: w.name, Field: k.field,
+		Min: w.c.Min, Max: w.c.Max, Value: value, Worst: value, Since: since, Text: text}
+	r.Items = append(r.Items, rec)
 	l.save(k.company, r)
 	l.mu.Unlock()
 	w.mu.Lock()
@@ -496,6 +499,9 @@ func (l *Live) fire(w *watch) {
 		fmt.Sprintf("约束「%s」：%s的%s要求 %s，超出 %s 以上", w.c.ID, w.c.Class, anomaly.FieldLabel(k.field), limits(w.c), seconds(w.hold)), nil)
 	if l.Changed != nil {
 		l.Changed(k.company)
+	}
+	if l.OnFire != nil {
+		l.OnFire(k.company, rec)
 	}
 }
 

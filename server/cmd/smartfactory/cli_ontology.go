@@ -18,9 +18,10 @@ import (
 func cliOntology(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("ontology", flag.ExitOnError)
 	n := fs.Int("n", 100, "things")
+	strict := fs.Bool("strict", false, "strict JSON schema")
 	rest := flags(fs, args)
 	if len(rest) == 0 {
-		return errors.New(`smartfactory ontology <company> [instances <类> [关系=值] | explain <名字> | sparql "SELECT …"]`)
+		return errors.New(`smartfactory ontology <company> [instances <类> [关系=值] | explain <名字> | sparql "SELECT …" | schema [-strict]]`)
 	}
 	c, err := connect()
 	if err != nil {
@@ -204,8 +205,17 @@ func cliOntology(ctx context.Context, args []string) error {
 		if a.Cut {
 			fmt.Println(dim(fmt.Sprintf("只列了前 %d 行", len(a.Rows))))
 		}
+	case "schema":
+		q := ""
+		if *strict {
+			q = "?strict=1"
+		}
+		if err := c.Do(ctx, "GET", "/api/knowledge/"+company+"/ontology/extraction-schema"+q, nil, &raw); err != nil {
+			return err
+		}
+		return printJSON(raw)
 	default:
-		return fmt.Errorf("ontology %s：用 instances、explain、sparql", verb)
+		return fmt.Errorf("ontology %s：用 instances、explain、sparql、schema", verb)
 	}
 	return nil
 }

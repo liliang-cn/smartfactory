@@ -59,6 +59,7 @@ import (
 	"smartfactory/internal/mqttauth"
 	"smartfactory/internal/objects"
 	"smartfactory/internal/ops"
+	"smartfactory/internal/pipelines"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/series"
 	"smartfactory/internal/sfconv"
@@ -88,7 +89,7 @@ func main() {
 		}
 	}
 	cmd := "serve"
-	if len(args) > 0 && (args[0] == "serve" || args[0] == "edge" || args[0] == "devices" || args[0] == "history" || args[0] == "token" || args[0] == "instance" || args[0] == "install" || args[0] == "uninstall" || args[0] == "version") {
+	if len(args) > 0 && (args[0] == "serve" || args[0] == "edge" || args[0] == "devices" || args[0] == "history" || args[0] == "token" || args[0] == "instance" || args[0] == "install" || args[0] == "uninstall" || args[0] == "backup" || args[0] == "restore" || args[0] == "version") {
 		cmd, args = args[0], args[1:]
 	}
 	var err error
@@ -109,6 +110,10 @@ func main() {
 		err = runInstall(args)
 	case "uninstall":
 		err = runUninstall(args)
+	case "backup":
+		err = runBackup(args)
+	case "restore":
+		err = runRestore(args)
 	default:
 		err = serve(ctx, args, log)
 	}
@@ -654,9 +659,66 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 			assistants.Models = catalogue
 		}
 	}
+	// per-company CDC database sync and time-series scheduled/realtime automation
+	var pipes *pipelines.Service
+	if cfg.Data != "" {
+		if pipes, err = pipelines.Open(cfg.Data, kb, readings, log); err != nil {
+			return fmt.Errorf("pipelines: %w", err)
+		}
+		pipes.Audit = trail
+		if hints != nil {
+			pipes.Hints = func(company string) []anomaly.Anomaly {
+				if rep, err := hints.Report(company); err == nil && rep != nil {
+					return rep.Current
+				}
+				return nil
+			}
+			hints.OnOpen = func(a anomaly.Anomaly) {
+				pipes.NotifyEvent(pipelines.TriggerInput{
+					Company: a.Company, Kind: "anomaly", Plant: a.Plant, Asset: a.Asset, Symptom: a.Text,
+				})
+			}
+		}
+		if limits != nil {
+			limits.OnFire = func(company string, r knowledge.LiveRecord) {
+				pipes.NotifyEvent(pipelines.TriggerInput{
+					Company: company, Kind: "violation", Plant: r.Plant, Asset: r.Station, Symptom: r.Text,
+				})
+			}
+		}
+		if cmds != nil {
+			cmds.OnPending = func(r guard.Request) {
+				pipes.NotifyGuardPending(r.Company, r.Plant, r.Asset, fmt.Sprintf("%s 发起 %s（%s）", r.Who, r.Cmd, r.ID))
+			}
+		}
+		if assistants != nil {
+			pipes.Triage = func(tctx context.Context, company, asset, symptom string) (string, string, error) {
+				if !assistants.Ready() {
+					return "", "", agents.ErrNoModel
+				}
+				who := auth.Who{Name: "数据管道", Role: auth.Member, Companies: []string{company}}
+				inst, err := assistants.RunWorkflow(tctx, company, agents.WorkflowFactoryTriage, map[string]any{
+					"asset": asset, "symptom": symptom,
+				}, who)
+				if err != nil {
+					return "", "", err
+				}
+				summary := ""
+				for _, n := range inst.Nodes {
+					if n.ID == "diagnose" && n.Output != nil {
+						if rc, ok := n.Output["root_cause"].(string); ok && rc != "" {
+							summary = rc
+						}
+					}
+				}
+				return inst.ID, summary, nil
+			}
+		}
+		go pipes.Run(ctx)
+	}
 	ws := &sfweb.Server{
 		Hub: hub, Engine: eng, Keys: keys, Audit: trail, Knowledge: kb, Version: version, Saved: saved, Production: production, Calib: calibration, Series: readings, Guard: cmds, Devices: devs, MQTT: mq, Checks: manual, Hints: hints, Static: web.Dist(), Log: log, Advisors: advisors, AdvisorAPI: advisorAPI, Prefix: cfg.MQTT.Prefix, Agents: assistants,
-		History: plants, Stores: store, Objects: objs, Plans: plans, Models: catalogue, Governance: governance,
+		History: plants, Stores: store, Objects: objs, Plans: plans, Pipelines: pipes, Models: catalogue, Governance: governance,
 		// The server usually listens on loopback behind a reverse proxy, which the SDK's DNS
 		// rebinding check mistakes for a local-only server; /mcp requires the bearer token anyway.
 		MCP: mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return ms }, &mcp.StreamableHTTPOptions{
@@ -704,6 +766,13 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 	}
 	if kb != nil {
 		mcptools.AddKnowledge(ms, ws.Operations().KnowledgeTools())
+		mcptools.AddKnowledgeHarness(ms, ws.Operations().KnowledgeHarnessTools())
+	}
+	if objs != nil {
+		mcptools.AddOps(ms, ws.Operations().OpTools())
+	}
+	if pipes != nil {
+		mcptools.AddPipelines(ms, ws.Operations().PipelineTools())
 	}
 	if hints != nil {
 		// MCP's tool and the assistants' ask the console's operation, with its checks

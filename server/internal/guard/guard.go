@@ -119,6 +119,8 @@ type Guard struct {
 	mu      sync.Mutex
 	cache   map[string]Settings
 	waiters map[string][]chan Request
+	// OnPending is called (non-blocking) when an AI command is held for human approval.
+	OnPending func(Request)
 }
 
 func Open(dir string, eng *engine.Engine, hub *tags.Hub, trail *audit.Log, log *slog.Logger) (*Guard, error) {
@@ -272,6 +274,9 @@ func (g *Guard) Send(o Origin, c Command) Verdict {
 		}
 		v := Verdict{Outcome: Waiting, Msg: fmt.Sprintf("等操作员批准（%s，%d 分钟内有效）", r.ID, s.Expire), Real: true, Request: r}
 		g.record(o.Who, o.Via, c, "command.pending", v, ctx+"；"+reason)
+		if g.OnPending != nil && r != nil {
+			g.OnPending(*r)
+		}
 		return v
 	}
 	v := g.exec(o, c, "")

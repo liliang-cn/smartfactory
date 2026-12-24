@@ -3,7 +3,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  BookOpenTextIcon, CopyIcon, ExternalLinkIcon, FileJsonIcon, HeadsetIcon, NotebookPenIcon, PencilIcon, Trash2Icon, TrendingUpIcon,
+  BookOpenTextIcon, CopyIcon, ExternalLinkIcon, FileJsonIcon, HeadsetIcon, LoaderCircleIcon, NotebookPenIcon, PencilIcon, Trash2Icon, TrendingUpIcon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -15,23 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import type { PlantLayout } from '@/core/layout';
 import * as api from './api';
-import { AccountList, PeopleList } from './Accounts';
-import { AnomalyPanel } from './Anomalies';
-import { ActivityList } from './Activity';
 import { Blueprint, BlueprintLegend } from './Blueprint';
 import { PageHead, useConsole } from './Console';
-import { Calibration } from './Calib';
-import { DevicePanel } from './Devices';
-import { ChecksPanel } from './Checks';
-import { StoresPanel } from './Stores';
-import { ObjectsPanel } from './Objects';
 import { StructurePanel } from './Structure';
-import { BOMPanel } from './Bom';
-import { GuardPanel } from './Guard';
-import { HealthPanel } from './Health';
-import { ValuePanel } from './Value';
-import { OrderBoard, ERPPanel } from './Orders';
-import { PlanPanel } from './Plan';
 import { Panel } from './Panel';
 import { Badge, totals } from './Customers';
 import { forget, useCompany } from './layouts';
@@ -39,6 +25,27 @@ import { go, query, usePath } from './router';
 import { SECTIONS, tabHref } from './sections';
 
 const KnowledgeBase = lazy(() => import('./Knowledge'));
+const AccountList = lazy(() => import('./Accounts').then((m) => ({ default: m.AccountList })));
+const PeopleList = lazy(() => import('./Accounts').then((m) => ({ default: m.PeopleList })));
+const AnomalyPanel = lazy(() => import('./Anomalies').then((m) => ({ default: m.AnomalyPanel })));
+const ActivityList = lazy(() => import('./Activity').then((m) => ({ default: m.ActivityList })));
+const Calibration = lazy(() => import('./Calib').then((m) => ({ default: m.Calibration })));
+const DevicePanel = lazy(() => import('./Devices').then((m) => ({ default: m.DevicePanel })));
+const ChecksPanel = lazy(() => import('./Checks').then((m) => ({ default: m.ChecksPanel })));
+const StoresPanel = lazy(() => import('./Stores').then((m) => ({ default: m.StoresPanel })));
+const ObjectsPanel = lazy(() => import('./Objects').then((m) => ({ default: m.ObjectsPanel })));
+const BOMPanel = lazy(() => import('./Bom').then((m) => ({ default: m.BOMPanel })));
+const GuardPanel = lazy(() => import('./Guard').then((m) => ({ default: m.GuardPanel })));
+const HealthPanel = lazy(() => import('./Health').then((m) => ({ default: m.HealthPanel })));
+const ValuePanel = lazy(() => import('./Value').then((m) => ({ default: m.ValuePanel })));
+const OrderBoard = lazy(() => import('./Orders').then((m) => ({ default: m.OrderBoard })));
+const ERPPanel = lazy(() => import('./Orders').then((m) => ({ default: m.ERPPanel })));
+const PipelinesPanel = lazy(() => import('./Pipelines').then((m) => ({ default: m.PipelinesPanel })));
+const PlanPanel = lazy(() => import('./Plan').then((m) => ({ default: m.PlanPanel })));
+
+function TabFallback() {
+  return <div className="grid h-32 place-items-center"><LoaderCircleIcon className="animate-spin text-muted-foreground" /></div>;
+}
 
 const TABS = SECTIONS.flatMap((g): readonly { id: string; label: string; icon: LucideIcon }[] => g.tabs);
 type Tab = (typeof SECTIONS)[number]['tabs'][number]['id'];
@@ -252,21 +259,23 @@ export default function Customer({ id, home = false }: { id: string; home?: bool
         </TabsContent>
         <TabsContent value="ai"><AI c={c} /></TabsContent>
         <TabsContent value="knowledge" className="grid gap-5">
-          <Suspense fallback={null}><KnowledgeBase company={c.id} admin={ov.me.role === 'admin'} /></Suspense>
+          <Suspense fallback={<TabFallback />}><KnowledgeBase company={c.id} admin={ov.me.role === 'admin'} /></Suspense>
         </TabsContent>
-        <TabsContent value="orders"><OrderBoard c={c} /></TabsContent>
-        <TabsContent value="plan"><PlanPanel c={c} /></TabsContent>
-        <TabsContent value="connect" className="grid gap-5"><ERPPanel c={c} /><DevicePanel c={c} /><Connect c={c} /><AnomalyPanel c={c} /></TabsContent>
-        <TabsContent value="calib"><Calibration c={c} /></TabsContent>
-        <TabsContent value="guard"><GuardPanel c={c} /></TabsContent>
-        <TabsContent value="checks"><ChecksPanel c={c} /></TabsContent>
-        <TabsContent value="bom"><BOMPanel c={c} /></TabsContent>
-        <TabsContent value="stores"><StoresPanel c={c} /></TabsContent>
-        <TabsContent value="objects"><ObjectsPanel c={c} /></TabsContent>
-        <TabsContent value="value"><ValuePanel c={c} /></TabsContent>
-        <TabsContent value="accounts" className="grid gap-5">{home && <PeopleList />}<AccountList company={c.id} /></TabsContent>
-        <TabsContent value="activity"><ActivityList company={home ? undefined : c.id} /></TabsContent>
-        <TabsContent value="health"><HealthPanel /></TabsContent>
+        <TabsContent value="orders"><Suspense fallback={<TabFallback />}><OrderBoard c={c} /></Suspense></TabsContent>
+        <TabsContent value="plan"><Suspense fallback={<TabFallback />}><PlanPanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="connect" className="grid gap-5">
+          <Suspense fallback={<TabFallback />}><ERPPanel c={c} /><PipelinesPanel company={c.id} admin={ov.me.role === 'admin'} /><DevicePanel c={c} /><Connect c={c} /><AnomalyPanel c={c} /></Suspense>
+        </TabsContent>
+        <TabsContent value="calib"><Suspense fallback={<TabFallback />}><Calibration c={c} /></Suspense></TabsContent>
+        <TabsContent value="guard"><Suspense fallback={<TabFallback />}><GuardPanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="checks"><Suspense fallback={<TabFallback />}><ChecksPanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="bom"><Suspense fallback={<TabFallback />}><BOMPanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="stores"><Suspense fallback={<TabFallback />}><StoresPanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="objects"><Suspense fallback={<TabFallback />}><ObjectsPanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="value"><Suspense fallback={<TabFallback />}><ValuePanel c={c} /></Suspense></TabsContent>
+        <TabsContent value="accounts" className="grid gap-5"><Suspense fallback={<TabFallback />}>{home && <PeopleList />}<AccountList company={c.id} /></Suspense></TabsContent>
+        <TabsContent value="activity"><Suspense fallback={<TabFallback />}><ActivityList company={home ? undefined : c.id} /></Suspense></TabsContent>
+        <TabsContent value="health"><Suspense fallback={<TabFallback />}><HealthPanel /></Suspense></TabsContent>
       </Tabs>
     </>
   );

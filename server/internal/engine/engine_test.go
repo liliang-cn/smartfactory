@@ -21,6 +21,7 @@ func newEngine(t *testing.T) *Engine {
 }
 
 func TestEngineRuns(t *testing.T) {
+	t.Parallel()
 	e := newEngine(t)
 	if len(e.CompanyIDs()) < 2 {
 		t.Fatalf("companies: %v", e.CompanyIDs())
@@ -109,6 +110,7 @@ func TestEngineRuns(t *testing.T) {
 func discard() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
 
 func TestPersistence(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	e := newEngine(t)
 	e.Dir = dir
@@ -203,6 +205,7 @@ func kpis(t *testing.T, e *Engine, company, plant string) plantKpis {
 // A watcher of one plant gets the other plants only now and then; a watcher of "all" gets every
 // plant in every frame.
 func TestWatchAll(t *testing.T) {
+	t.Parallel()
 	e := newEngine(t)
 	one, _, stop1 := e.Watch("huaduan", "p1")
 	defer stop1()
@@ -305,6 +308,7 @@ func TestLocatedVehiclesKeepLinesSupplied(t *testing.T) {
 
 // Equipment reports in bursts far larger than the loop's call queue; none of it is dropped.
 func TestIngestBurst(t *testing.T) {
+	t.Parallel()
 	e := newEngine(t)
 	go e.Run(t.Context())
 	for i := range 5000 {

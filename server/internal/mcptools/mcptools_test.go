@@ -11,12 +11,15 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/liliang-cn/cortexdb/v2/pkg/cortexdb"
 	mcpauth "github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"smartfactory/internal/audit"
 	"smartfactory/internal/auth"
 	"smartfactory/internal/engine"
+	"smartfactory/internal/knowledge"
+	"smartfactory/internal/objects"
 	"smartfactory/internal/tags"
 )
 
@@ -203,5 +206,145 @@ func TestCoreMCPToolsEndToEnd(t *testing.T) {
 	}
 	if _, errText := call("tok-op", "send_command", map[string]any{"company": "huaduan", "plant": plantID, "asset": "HP-101", "command": "self_destruct"}); errText == "" {
 		t.Fatal("expected unknown command to be rejected")
+	}
+}
+
+func TestOpsAndKnowledgeHarnessMCPTools(t *testing.T) {
+	if _, err := os.Stat("../engine/js/engine.js"); err != nil {
+		t.Skip("engine bundle not built (npm run build:engine)")
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	eng, err := engine.New(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	t.Cleanup(func() { cancel(); <-eng.Done })
+	go eng.Run(ctx)
+
+	kb, err := knowledge.Open(t.TempDir(), eng, log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { kb.Close() })
+	if err := kb.SyncProcess(ctx, "huaduan"); err != nil {
+		t.Fatal(err)
+	}
+
+	objs, err := objects.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { objs.Close() })
+	if err := objs.Seed("huaduan", objects.SeedOf("huaduan")); err != nil {
+		t.Fatal(err)
+	}
+
+	ms := New(tags.NewHub(), eng, "test", nil, nil)
+	AddOps(ms, []OpTool{
+		{
+			Name:        "object_types",
+			Description: "List company object types",
+			Call: func(_ context.Context, w auth.Who, raw json.RawMessage) (any, error) {
+				var in struct {
+					Company string `json:"company"`
+				}
+				if err := json.Unmarshal(raw, &in); err != nil {
+					return nil, err
+				}
+				if !w.Can(in.Company, auth.Member) {
+					return nil, os.ErrPermission
+				}
+				return objs.Types(in.Company)
+			},
+		},
+	})
+	AddKnowledgeHarness(ms, KnowledgeHarness{
+		Health: func(ctx context.Context, _ auth.Who, company string) (*cortexdb.GraphHealthReport, error) {
+			return kb.Health(ctx, company)
+		},
+		Paths: func(ctx context.Context, _ auth.Who, company string, names []string, opts knowledge.PathOptions) (*cortexdb.ToolSearchPathsResponse, error) {
+			return kb.SearchPaths(ctx, company, names, opts)
+		},
+		Expand: func(ctx context.Context, _ auth.Who, company string, names []string, maxHops, limit int, boundary *cortexdb.GraphBoundary) (*cortexdb.ToolExpandGraphResponse, error) {
+			return kb.Expand(ctx, company, names, maxHops, limit, boundary)
+		},
+		RecallExperiences: func(ctx context.Context, _ auth.Who, company string, req cortexdb.ExperienceRecallRequest) (*cortexdb.ExperienceRecallResponse, error) {
+			return kb.RecallExperiences(ctx, company, req)
+		},
+		SaveExperience: func(ctx context.Context, _ auth.Who, _, company string, exp cortexdb.AgentExperience) (*cortexdb.AgentExperience, error) {
+			return kb.SaveExperience(ctx, company, exp)
+		},
+	})
+
+	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return ms }, &mcp.StreamableHTTPOptions{
+		Stateless: true, JSONResponse: true, DisableLocalhostProtection: true,
+	})
+	tokens := map[string]auth.Who{
+		"tok-member": {Name: "华锻成员", Role: auth.Member, Companies: []string{"huaduan"}, Key: "m1"},
+	}
+	verify := func(_ context.Context, tok string, _ *http.Request) (*mcpauth.TokenInfo, error) {
+		w, ok := tokens[tok]
+		if !ok {
+			return nil, mcpauth.ErrInvalidToken
+		}
+		return &mcpauth.TokenInfo{UserID: w.Key, Extra: map[string]any{"who": w}}, nil
+	}
+	ts := httptest.NewServer(mcpauth.RequireBearerToken(verify, &mcpauth.RequireBearerTokenOptions{AllowMissingExpiration: true})(mcpHandler))
+	t.Cleanup(ts.Close)
+
+	callText := func(tool string, args map[string]any) (string, bool) {
+		t.Helper()
+		cl := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil)
+		sess, err := cl.Connect(ctx, &mcp.StreamableClientTransport{
+			Endpoint:             ts.URL,
+			HTTPClient:           &http.Client{Transport: bearerRT{"tok-member"}},
+			DisableStandaloneSSE: true,
+		}, nil)
+		if err != nil {
+			t.Fatalf("connect %s: %v", tool, err)
+		}
+		defer sess.Close()
+		res, err := sess.CallTool(ctx, &mcp.CallToolParams{Name: tool, Arguments: args})
+		if err != nil {
+			t.Fatalf("CallTool %s: %v", tool, err)
+		}
+		var sb strings.Builder
+		for _, c := range res.Content {
+			if tc, ok := c.(*mcp.TextContent); ok {
+				sb.WriteString(tc.Text)
+			}
+		}
+		return sb.String(), res.IsError
+	}
+
+	// 1. Custom records op via AddOps
+	if text, isErr := callText("object_types", map[string]any{"company": "huaduan"}); isErr || !strings.Contains(text, `"die"`) {
+		t.Fatalf("object_types: isErr=%v text=%s", isErr, text)
+	}
+	if _, isErr := callText("object_types", map[string]any{"company": "hetian"}); !isErr {
+		t.Fatal("expected cross-company object_types to fail")
+	}
+
+	// 2. Knowledge health, paths, expand
+	if text, isErr := callText("knowledge_health", map[string]any{"company": "huaduan"}); isErr || !strings.Contains(text, `"healthy"`) {
+		t.Fatalf("knowledge_health: isErr=%v text=%s", isErr, text)
+	}
+	if text, isErr := callText("knowledge_paths", map[string]any{"company": "huaduan", "names": []string{"IH-101", "中频感应加热炉"}}); isErr || !strings.Contains(text, `"paths"`) {
+		t.Fatalf("knowledge_paths: isErr=%v text=%s", isErr, text)
+	}
+	if text, isErr := callText("knowledge_expand", map[string]any{"company": "huaduan", "names": []string{"IH-101"}, "stop_node_types": []string{"plant"}}); isErr || !strings.Contains(text, `"nodes"`) {
+		t.Fatalf("knowledge_expand: isErr=%v text=%s", isErr, text)
+	}
+
+	// 3. Experience save & recall
+	if text, isErr := callText("experience_save", map[string]any{
+		"company": "huaduan", "task_type": "anomaly_triage", "action_taken": "清洗冷却水滤芯",
+		"outcome": "success", "lesson": "IH-101 温度波动优先查水压差",
+	}); isErr || !strings.Contains(text, "滤芯") {
+		t.Fatalf("experience_save: isErr=%v text=%s", isErr, text)
+	}
+	if text, isErr := callText("experience_recall", map[string]any{"company": "huaduan", "query": "IH-101 水压差"}); isErr || !strings.Contains(text, "水压差") {
+		t.Fatalf("experience_recall: isErr=%v text=%s", isErr, text)
 	}
 }

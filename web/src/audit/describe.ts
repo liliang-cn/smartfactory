@@ -1,7 +1,7 @@
 // How the audit log reads: each entry as a sentence, where it came from, the day it falls on.
 // Shared by the twin's activity sheet and the console.
 import type { z } from 'zod';
-import { ActivityIcon, BotIcon, MousePointerClickIcon, PlugIcon, RadioTowerIcon, ShapesIcon, ShieldCheckIcon, SquareTerminalIcon, UnplugIcon, type LucideIcon } from 'lucide-react';
+import { ActivityIcon, BotIcon, DatabaseIcon, MousePointerClickIcon, PlugIcon, RadioTowerIcon, ShapesIcon, ShieldCheckIcon, SquareTerminalIcon, UnplugIcon, WarehouseIcon, WorkflowIcon, type LucideIcon } from 'lucide-react';
 import { CMD_LABEL } from '@/live/client';
 import type * as P from '@/protocol/sfp';
 import type { Command } from '@/sim/types';
@@ -19,6 +19,9 @@ export const VIA: Record<Via, { label: string; icon: LucideIcon }> = {
   guard: { label: '指令把关', icon: ShieldCheckIcon },
   anomaly: { label: '异常检测', icon: ActivityIcon },
   ontology: { label: '本体约束', icon: ShapesIcon },
+  workflow: { label: '工作流', icon: WorkflowIcon },
+  stores: { label: '库房', icon: WarehouseIcon },
+  pipeline: { label: '数据管道', icon: DatabaseIcon },
 };
 export const ROLE: Record<Entry['role'], string> = { visitor: '访客', member: '成员', inspector: '质检员', operator: '操作员', admin: '管理员', erp: 'ERP 接口', reporter: '桌态上报' };
 /** How each guard level reads. */
@@ -104,6 +107,29 @@ export function describe(e: Entry, names?: Map<string, string>): { text: string;
     case 'token.issue': return { text: `发令牌给${titleOf(e.target)}（${ROLE[e.detail as Entry['role']] ?? e.detail}）` };
     case 'token.revoke': return { text: `撤销${titleOf(e.target)}的令牌` };
     case 'knowledge.rebuild': return { text: `重建「${co(e.target)}」的知识库` };
+    case 'knowledge.experience.save': return { text: `记录经验${e.target ? `（${e.target}）` : ''}：${e.detail ?? ''}` };
+    case 'workflow.install': return { text: `安装工作流模板「${e.detail || 'factory'}」` };
+    case 'workflow.run': return { text: `运行工作流「${e.target}」${e.detail ? `（${e.detail}）` : ''}` };
+    case 'workflow.fork': return { text: `从工作流 ${e.target} 分叉重跑${e.detail ? `（${e.detail}）` : ''}` };
+    case 'objects.type': return { text: `保存记录类型「${e.detail || e.target}」` };
+    case 'objects.type.delete': return { text: `删除记录类型 ${e.target}` };
+    case 'objects.create': return { text: `新建记录 ${e.target}${e.detail ? `「${e.detail}」` : ''}` };
+    case 'objects.update': return { text: `更新记录 ${e.target}${e.detail ? `「${e.detail}」` : ''}` };
+    case 'objects.delete': return { text: `删除记录 ${e.target}` };
+    case 'objects.import': return { text: '导入自定义记录' };
+    case 'pipeline.cdc.save': return { text: `保存 CDC 同步管道「${e.detail || e.target}」` };
+    case 'pipeline.cdc.delete': return { text: `删除 CDC 同步管道 ${e.target}` };
+    case 'pipeline.cdc.introspect': return { text: `读取 CDC 源库表结构 ${e.target}` };
+    case 'pipeline.cdc.amend': return { text: `调整 CDC 脱敏规则 ${e.target}` };
+    case 'pipeline.cdc.sign': return { text: `签字生效 CDC 脱敏计划 ${e.target}` };
+    case 'pipeline.cdc.start': return { text: `启动 CDC 同步 ${e.target}${e.detail ? `（${e.detail}）` : ''}` };
+    case 'pipeline.cdc.stop': return { text: `停止 CDC 同步 ${e.target}` };
+    case 'pipeline.cdc.sync': return { text: `执行 CDC 增量同步 ${e.target}` };
+    case 'pipeline.series.config': return { text: '更新时序自动化策略' };
+    case 'pipeline.series.digest': return { text: `生成时序汇总：${e.detail ?? ''}` };
+    case 'pipeline.trigger': return { text: `时序实时触发：${e.detail ?? ''}` };
+    case 'pipeline.webhook.config': return { text: `更新外发通知配置${e.detail ? `（${e.detail}）` : ''}` };
+    case 'pipeline.webhook.test': return { text: '发送测试通知' };
     case 'calib.fit': return { text: `按实测拟合 ${e.target || '所有设备'}（${e.detail}）` };
     case 'calib.apply': return { text: `应用 ${e.target} 的校准参数` };
     case 'calib.revert': return { text: `撤销 ${e.target} 的校准，恢复模板参数` };

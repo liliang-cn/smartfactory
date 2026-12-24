@@ -9,6 +9,7 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 
 	"smartfactory/internal/auth"
+	"smartfactory/internal/mcptools"
 )
 
 // Op is one thing the console can do, declared once: the admin pages call it through its REST
@@ -63,4 +64,22 @@ func (o *Ops) Op(name string) (Op, bool) {
 		}
 	}
 	return Op{}, false
+}
+
+// OpTools adapts every declared op into an MCP tool, keeping permission and audit checks in one place.
+func (o *Ops) OpTools() []mcptools.OpTool {
+	ops := o.Ops()
+	out := make([]mcptools.OpTool, len(ops))
+	for i, op := range ops {
+		op := op
+		out[i] = mcptools.OpTool{
+			Name:        op.Name,
+			Description: op.Desc,
+			Schema:      op.Schema,
+			Call: func(ctx context.Context, who auth.Who, raw json.RawMessage) (any, error) {
+				return op.Call(ctx, who, "mcp", raw)
+			},
+		}
+	}
+	return out
 }

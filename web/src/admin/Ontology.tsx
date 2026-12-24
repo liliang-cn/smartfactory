@@ -4,7 +4,7 @@
 // card for one class or thing with its facts, each inferred one with why.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { BoxIcon, ChevronRightIcon, LoaderCircleIcon, PlayIcon, ShapesIcon, WorkflowIcon } from 'lucide-react';
+import { BoxIcon, ChevronRightIcon, CopyIcon, LoaderCircleIcon, PlayIcon, ShapesIcon, WorkflowIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -304,6 +304,8 @@ export function OntologyView({ company, admin, picked, onPick }: { company: stri
   const [error, setError] = useState<string>();
   const [builtins, setBuiltins] = useState(false);
   const [sparql, setSparql] = useState(false);
+  const [schema, setSchema] = useState<string | null>(null);
+  const [loadingSchema, setLoadingSchema] = useState(false);
   useEffect(() => {
     setO(null);
     api.ontology(company).then(setO, (e: Error) => setError(e.message));
@@ -350,10 +352,38 @@ export function OntologyView({ company, admin, picked, onPick }: { company: stri
           </ul>
         </Section>
       )}
-      {admin && o.declared && (
+      {admin && (
         <div className="grid gap-2 border-t pt-3">
-          <button type="button" onClick={() => setSparql(!sparql)} className="justify-self-start text-[12px] font-bold text-primary">{sparql ? '收起 SPARQL' : '用 SPARQL 查'}</button>
-          {sparql && <Sparql company={company} />}
+          <div className="flex flex-wrap items-center gap-4">
+            {o.declared && (
+              <button type="button" onClick={() => setSparql(!sparql)} className="text-[12px] font-bold text-primary">{sparql ? '收起 SPARQL' : 'SPARQL'}</button>
+            )}
+            <button type="button" onClick={async () => {
+              if (schema !== null) { setSchema(null); return; }
+              setLoadingSchema(true);
+              try {
+                const s = await api.ontologyExtractionSchema(company, true);
+                setSchema(JSON.stringify(s, null, 2));
+              } catch (e) {
+                toast.error((e as Error).message);
+              } finally {
+                setLoadingSchema(false);
+              }
+            }} className="text-[12px] font-bold text-primary">
+              {loadingSchema ? '加载中…' : schema !== null ? '收起抽取 Schema' : '抽取 Schema'}
+            </button>
+          </div>
+          {sparql && o.declared && <Sparql company={company} />}
+          {schema !== null && (
+            <div className="grid gap-1.5">
+              <div className="flex justify-end">
+                <Button size="sm" variant="outline" className="h-7 rounded-lg text-[12px]" onClick={() => { navigator.clipboard.writeText(schema); toast.success('已复制'); }}>
+                  <CopyIcon className="size-3.5" />复制 JSON
+                </Button>
+              </div>
+              <pre className="max-h-72 overflow-auto rounded-lg bg-surface p-3 font-mono text-[11.5px] leading-relaxed">{schema}</pre>
+            </div>
+          )}
         </div>
       )}
     </div>

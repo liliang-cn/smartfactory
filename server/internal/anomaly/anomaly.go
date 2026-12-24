@@ -253,6 +253,8 @@ type Detector struct {
 	Now func() time.Time
 	// Changed is told the company a hint began or ended in, once it is kept (nil: no one).
 	Changed func(company string)
+	// OnOpen is told each new anomaly hint as it opens (must not block; nil: no one).
+	OnOpen func(Anomaly)
 
 	store     *Store
 	skip      map[string]bool
@@ -1032,8 +1034,13 @@ func (d *Detector) record(e event) {
 	}
 	if err != nil {
 		d.Log.Error("anomaly: keep hint", "err", err)
-	} else if d.Changed != nil {
-		d.Changed(a.Company)
+	} else {
+		if d.Changed != nil {
+			d.Changed(a.Company)
+		}
+		if !e.ended && d.OnOpen != nil {
+			d.OnOpen(a)
+		}
 	}
 }
 

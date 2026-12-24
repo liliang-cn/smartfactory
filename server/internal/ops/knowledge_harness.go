@@ -2,6 +2,7 @@ package ops
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"github.com/liliang-cn/cortexdb/v2/pkg/cortexdb"
@@ -10,6 +11,7 @@ import (
 	"smartfactory/internal/athanor"
 	"smartfactory/internal/auth"
 	"smartfactory/internal/knowledge"
+	"smartfactory/internal/mcptools"
 )
 
 func (o *Ops) KnowledgeHealth(ctx context.Context, who auth.Who, company string) (*cortexdb.GraphHealthReport, error) {
@@ -52,6 +54,15 @@ func (o *Ops) KnowledgeSaveExperience(ctx context.Context, who auth.Who, via, co
 	}
 	if strings.TrimSpace(exp.Lesson) == "" {
 		return nil, fail(400, "经验结论（lesson）不能为空")
+	}
+	if strings.TrimSpace(exp.TaskType) == "" {
+		exp.TaskType = "general"
+	}
+	if strings.TrimSpace(exp.ActionTaken) == "" {
+		exp.ActionTaken = "manual"
+	}
+	if strings.TrimSpace(exp.Outcome) == "" {
+		exp.Outcome = "success"
 	}
 	if exp.Confidence <= 0 {
 		exp.Confidence = 0.85
@@ -125,9 +136,15 @@ func (o *Ops) WorkflowRun(ctx context.Context, who auth.Who, via, company, workf
 	if o.Agents == nil {
 		return nil, fail(503, "这台服务器没有启用助手服务")
 	}
+	if !o.Agents.Ready() {
+		return nil, fail(503, "%s", agents.ErrNoModel)
+	}
 	inst, err := o.Agents.RunWorkflow(ctx, company, workflow, input, who)
 	o.Audit.Record(who, via, company, "workflow.run", workflow, inst.ID, err)
 	if err != nil {
+		if errors.Is(err, agents.ErrNoModel) {
+			return nil, fail(503, "%s", err.Error())
+		}
 		return nil, err
 	}
 	return &inst, nil
@@ -170,4 +187,24 @@ func (o *Ops) WorkflowPlanChain(ctx context.Context, who auth.Who, company strin
 		return nil, fail(503, "这台服务器没有启用助手服务")
 	}
 	return o.Agents.PlanToolChain(ctx, company, req)
+}
+
+// KnowledgeHarnessTools exposes CortexDB graph reasoning, experiences, and Dual-Graph workflows to MCP.
+func (o *Ops) KnowledgeHarnessTools() mcptools.KnowledgeHarness {
+	h := mcptools.KnowledgeHarness{
+		Health:            o.KnowledgeHealth,
+		Paths:             o.KnowledgePaths,
+		Expand:            o.KnowledgeExpand,
+		RecallExperiences: o.KnowledgeExperiences,
+		SaveExperience:    o.KnowledgeSaveExperience,
+	}
+	if o.Agents != nil {
+		h.WorkflowsOverview = func(ctx context.Context, who auth.Who, company string) (any, error) {
+			return o.WorkflowsOverview(ctx, who, company)
+		}
+		h.WorkflowRun = o.WorkflowRun
+		h.WorkflowGet = o.WorkflowGet
+		h.WorkflowPlanChain = o.WorkflowPlanChain
+	}
+	return h
 }

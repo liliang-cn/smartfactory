@@ -740,6 +740,8 @@ func (b *Base) SyncProcess(ctx context.Context, id string) error {
 // passage titles read as names ("一厂 曲轴 1 线" beside the line 曲轴 1 线). A walk over the graph
 // leaks through them into everything that shares a prefix. Given the names to keep of some kinds
 // (orders, checks …), it also removes the nodes of those kinds not among them.
+const pruneExtractedProducer = "smartfactory.prune_extracted"
+
 func prune(ctx context.Context, db *cortexdb.DB, keep map[string]map[string]bool) {
 	types := []string{"entity"}
 	for k := range keep {
@@ -749,8 +751,12 @@ func prune(ctx context.Context, db *cortexdb.DB, keep map[string]map[string]bool
 	if err != nil {
 		return
 	}
-	var ids []string
+	var extractedIDs, staleIDs []string
 	for _, n := range nodes {
+		if n.NodeType == "entity" {
+			extractedIDs = append(extractedIDs, n.ID)
+			continue
+		}
 		if names, ok := keep[n.NodeType]; ok {
 			name, _ := n.Properties["name"].(string)
 			if name == "" {
@@ -760,11 +766,42 @@ func prune(ctx context.Context, db *cortexdb.DB, keep map[string]map[string]bool
 				continue
 			}
 		}
-		ids = append(ids, n.ID)
+		staleIDs = append(staleIDs, n.ID)
 	}
-	if len(ids) > 0 {
-		db.Graph().DeleteNodesBatch(ctx, ids)
+	if len(extractedIDs) > 0 {
+		// SaveKnowledge always runs CortexDB's built-in heuristic extractor, creating untyped
+		// "entity" nodes beside our declared entities. Deleting them via DeleteNodesBatch
+		// archives all their synthetic mentions/co_occurs edges into graph_edge_history, which
+		// immediately triggers GraphHealth's supersession alert on a fresh SyncProcess. Tag these
+		// deletions and strip only their synthetic history entries so real domain history stays.
+		pctx := graph.WithInvalidation(ctx, graph.Invalidation{
+			Reason:   graph.ReasonPruned,
+			Producer: pruneExtractedProducer,
+		})
+		for _, chunk := range chunkStrings(extractedIDs, 200) {
+			db.Graph().DeleteNodesBatch(pctx, chunk)
+		}
+		if sqlDB := db.SQL(); sqlDB != nil {
+			_, _ = sqlDB.ExecContext(ctx, `DELETE FROM graph_edge_history WHERE producer = ?`, pruneExtractedProducer)
+			_, _ = sqlDB.ExecContext(ctx, `DELETE FROM graph_node_history WHERE producer = ?`, pruneExtractedProducer)
+		}
 	}
+	if len(staleIDs) > 0 {
+		for _, chunk := range chunkStrings(staleIDs, 200) {
+			db.Graph().DeleteNodesBatch(ctx, chunk)
+		}
+	}
+}
+
+func chunkStrings(xs []string, size int) [][]string {
+	if len(xs) <= size {
+		return [][]string{xs}
+	}
+	out := make([][]string, 0, (len(xs)+size-1)/size)
+	for i := 0; i < len(xs); i += size {
+		out = append(out, xs[i:min(i+size, len(xs))])
+	}
+	return out
 }
 
 func save(ctx context.Context, db *cortexdb.DB, it item) error {
@@ -904,7 +941,8 @@ func (b *Base) HasDoc(ctx context.Context, company, doc string) bool {
 // Passage is one piece of what the base knows, found for a question.
 type Passage struct {
 	// From: doc (a document in the library) | process (the company's process) | order (a
-	// production order) | check | anomaly | calibration | command (what happened to a machine)
+	// production order) | check | anomaly | calibration | command | violation (what happened to a
+	// machine) | digest (periodic series digest) | cdc (imported external table row)
 	From  string `json:"from"`
 	Title string `json:"title"`
 	// Doc and Part locate a document passage (read_doc reads around it).
@@ -985,24 +1023,8 @@ func (b *Base) Search(ctx context.Context, company, query string, names, keyword
 			continue
 		}
 		seen[ch.DocumentID] = true
-		p := Passage{From: "process", Title: titles[ch.DocumentID], Text: ch.Content, Entities: ch.Entities}
-		if m := meta[ch.DocumentID]; m["kind"] == "order" || strings.HasPrefix(ch.DocumentID, "order:") {
-			p.From = "order"
-		} else if _, ok := eventRelation[m["kind"]]; ok {
-			p.From, p.station = m["kind"], m["station"]
-			fmt.Sscan(m["at"], &p.at)
-		} else if m["kind"] == "doc" || strings.HasPrefix(ch.DocumentID, "doc:") {
-			p.From = "doc"
-			p.Doc = m["doc"]
-			fmt.Sscan(m["part"], &p.Part)
-			if p.Doc == "" {
-				parts := strings.Split(ch.DocumentID, ":")
-				if len(parts) == 3 {
-					p.Doc = parts[1]
-					fmt.Sscan(parts[2], &p.Part)
-				}
-			}
-		}
+		p := classifyPassage(ch.DocumentID, titles[ch.DocumentID], ch.Content, meta[ch.DocumentID])
+		p.Entities = ch.Entities
 		out.Passages = append(out.Passages, p)
 	}
 	out.Passages = aboutFirst(out.Passages, found, asked)
@@ -1301,23 +1323,27 @@ func (b *Base) Mentioning(ctx context.Context, company, name string, limit int) 
 			continue
 		}
 		seen[id] = true
-		p := Passage{From: "process", Text: fmt.Sprint(row[2])}
-		p.Title, _ = row[1].(string)
-		switch {
-		case strings.HasPrefix(id, "doc:"):
-			p.From = "doc"
-			if i := strings.LastIndexByte(id, ':'); i > len("doc:") {
-				p.Doc = id[len("doc:"):i]
-				fmt.Sscan(id[i+1:], &p.Part)
-			}
-		case strings.HasPrefix(id, "order:"):
-			p.From = "order"
-		}
-		ps = append(ps, p)
+		title, _ := row[1].(string)
+		ps = append(ps, classifyPassage(id, title, fmt.Sprint(row[2]), nil))
 	}
-	from := map[string]int{"doc": 0, "process": 1, "order": 2}
+	fromOrder := func(f string) int {
+		switch f {
+		case "doc":
+			return 0
+		case "process":
+			return 1
+		case "order":
+			return 2
+		case "digest":
+			return 3
+		case "cdc":
+			return 4
+		default:
+			return 5
+		}
+	}
 	slices.SortStableFunc(ps, func(a, b Passage) int {
-		if d := from[a.From] - from[b.From]; d != 0 {
+		if d := fromOrder(a.From) - fromOrder(b.From); d != 0 {
 			return d
 		}
 		if a.Doc != b.Doc {
@@ -1330,6 +1356,79 @@ func (b *Base) Mentioning(ctx context.Context, company, name string, limit int) 
 		ps = ps[:limit]
 	}
 	return ps, total, nil
+}
+
+var cdcTablePrefix = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_.-]*):\s`)
+
+// classifyPassage derives Passage.From and a readable Title from a knowledge item's ID, stored
+// title, content, and metadata. Known SmartFactory prefixes/kinds keep their exact categories;
+// series digests map to "digest" and external CDC rows map to "cdc".
+func classifyPassage(id, title, text string, m map[string]string) Passage {
+	p := Passage{From: "process", Title: strings.TrimSpace(title), Text: text}
+	kind := m["kind"]
+	switch {
+	case kind == "order" || strings.HasPrefix(id, "order:"):
+		p.From = "order"
+	case eventRelation[kind] != "":
+		p.From, p.station = kind, m["station"]
+		fmt.Sscan(m["at"], &p.at)
+	case strings.HasPrefix(id, "event:check:") || strings.HasPrefix(id, "event:checks:") || strings.HasPrefix(id, "check:"):
+		p.From = TCheck
+	case strings.HasPrefix(id, "event:anomaly:") || strings.HasPrefix(id, "anomaly:"):
+		p.From = TAnomaly
+	case strings.HasPrefix(id, "event:calib:") || strings.HasPrefix(id, "calibration:"):
+		p.From = TCalibration
+	case strings.HasPrefix(id, "event:command:") || strings.HasPrefix(id, "command:"):
+		p.From = TCommand
+	case strings.HasPrefix(id, "event:violation:") || strings.HasPrefix(id, "violation:"):
+		p.From = TViolation
+	case kind == "doc" || strings.HasPrefix(id, "doc:"):
+		p.From = "doc"
+		p.Doc = m["doc"]
+		fmt.Sscan(m["part"], &p.Part)
+		if p.Doc == "" {
+			if i := strings.LastIndexByte(id, ':'); i > len("doc:") {
+				p.Doc = id[len("doc:"):i]
+				fmt.Sscan(id[i+1:], &p.Part)
+			}
+		}
+	case strings.HasPrefix(id, "series_digest:") || kind == "digest":
+		p.From = "digest"
+		if p.Title == "" {
+			p.Title = "时序运行汇总"
+		}
+	case kind == "process" || kind == "bom" || strings.HasPrefix(id, "proc:") || strings.HasPrefix(id, "bom:"):
+		p.From = "process"
+	default:
+		p.From = "cdc"
+		if p.Title == "" {
+			p.Title = cdcTitle(id, text, m)
+		}
+	}
+	return p
+}
+
+func cdcTitle(id, text string, m map[string]string) string {
+	tbl := strings.TrimSpace(m["_table"])
+	if tbl == "" {
+		if sub := cdcTablePrefix.FindStringSubmatch(strings.TrimSpace(text)); len(sub) == 2 {
+			tbl = sub[1]
+		}
+	}
+	id = strings.TrimSpace(id)
+	switch {
+	case tbl != "" && id != "":
+		if strings.HasPrefix(id, tbl+":") {
+			return tbl + " · " + strings.TrimPrefix(id, tbl+":")
+		}
+		return tbl + " · " + id
+	case id != "":
+		return id
+	case tbl != "":
+		return tbl
+	default:
+		return "外部数据"
+	}
 }
 
 // Stats counts the things and relations in a company's graph, and its passages.

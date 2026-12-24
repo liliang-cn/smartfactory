@@ -238,6 +238,141 @@ export const ontologyInstances = (c: string, cls: string, relation = '', value =
 export const ontologyThing = (c: string, name: string) => call<OntologyThing>('GET', `${kbPath(c)}/ontology/thing?name=${encodeURIComponent(name)}`);
 export const ontologyGraph = (c: string) => call<OntologyGraph>('GET', `${kbPath(c)}/ontology/graph`);
 export const ontologySPARQL = (c: string, query: string) => call<SPARQLAnswer>('POST', `${kbPath(c)}/ontology/sparql`, { query });
+export const ontologyExtractionSchema = (c: string, strict = true) =>
+  call<Record<string, unknown>>('GET', `${kbPath(c)}/ontology/extraction-schema${strict ? '?strict=1' : ''}`);
+
+// Knowledge harness (CortexDB v2.180+): GraphHealth, flow-scored paths, experience memory, conflicts,
+// Dual-Graph workflows, and execution cost/governance audit.
+export interface GraphHealthReport {
+  now: string;
+  window_days: number;
+  healthy: boolean;
+  alerts?: string[];
+  growth?: { alert: boolean; producers?: { producer: string; added_30d: number; ratio?: number }[] };
+  degree?: { alert: boolean; median_out: number; median_in: number; top_out?: { node_id: string; name?: string; degree: number }[]; top_in?: { node_id: string; name?: string; degree: number }[] };
+  ontology_coverage?: { schema_id: string; declared_object_types: number; populated_object_types: number; declared_link_types: number; populated_link_types: number; coverage_ratio: number };
+  freshness?: { live_nodes: number; median_age_hours: number; max_age_hours: number };
+  recall_latency?: { sample_count: number; p50_ms: number; p95_ms: number; p99_ms: number };
+}
+export interface RetrievedPath {
+  from: string; to: string; hops: number; score: number; sentence: string;
+  edges?: { from: string; to: string; relation: string }[];
+}
+export interface SearchPathsResponse {
+  seeds?: { name: string; node_id: string }[];
+  unresolved?: string[];
+  paths: RetrievedPath[];
+  truncated?: boolean;
+  expansions: number;
+}
+export interface AgentExperience {
+  id?: string;
+  task_type: string;
+  action_taken: string;
+  context_summary?: string;
+  outcome: string;
+  lesson: string;
+  confidence?: number;
+  provenance?: string;
+  created_at?: string;
+  score?: number;
+}
+export interface ExperienceRecallResponse { experiences: AgentExperience[] }
+export interface MemoryConflictFinding {
+  pair_key: string; review_id?: string; old_memory_id: string; new_memory_id: string;
+  old_excerpt: string; new_excerpt: string; source: string;
+  shared_entities?: string[]; relation_type?: string; score?: number;
+  verdict?: string; recommendation?: string; reason?: string; raised?: boolean;
+}
+export interface MemoryConflictsScanResponse {
+  scanned_memories: number; candidates_single_valued: number; candidates_shared_entities: number; candidates_similarity: number;
+  judge_calls: number; raised: number; skipped_decided: number; dry_run?: boolean; judge_wired: boolean;
+  findings: MemoryConflictFinding[];
+}
+export interface ExecutionCostGroup {
+  name?: string; kind?: string; model_id?: string; calls: number; succeeded: number; failed: number;
+  success_rate: number; total_tokens: number; total_cost_usd: number; cost_per_success_usd: number;
+  avg_latency_ms: number; p50_latency_ms: number; p95_latency_ms: number;
+}
+export interface ExecutionCostStatsResponse {
+  runs_inspected: number; total_calls: number; succeeded_calls: number; failed_calls: number;
+  success_rate: number; total_tokens: number; total_cost_usd: number; cost_per_success_usd: number;
+  total_escalations?: number; escalation_rate?: number;
+  groups: ExecutionCostGroup[];
+}
+export interface ExecutionAuditRecord {
+  run_id: string; step_id: string; kind: string; name: string; status: string;
+  model_id?: string; access_role?: string; data_sources?: string[];
+  pii_accessed: boolean; human_review_required: boolean; retention_policy?: string;
+  tokens?: number; cost_usd?: number; started_at?: string;
+}
+export interface ExecutionAuditResponse { count: number; records: ExecutionAuditRecord[] }
+export interface WorkflowInstanceSummary {
+  id: string; definition_id: string; definition_version: number; status: string;
+  revision: number; error?: string; created_at: string; updated_at: string;
+}
+export interface WorkflowNodeState {
+  id: string; kind?: string; name?: string; state: string; attempts: number;
+  waiting?: string; output?: Record<string, unknown>; error?: string;
+  branch?: string; passed?: boolean; reworks?: number;
+}
+export interface WorkflowInstance {
+  id: string; definition_id: string; definition_version: number; status: string;
+  revision: number; input?: Record<string, unknown>; error?: string;
+  nodes: WorkflowNodeState[]; run_id: string; created_at: string; updated_at: string;
+}
+export interface CapabilityRecord {
+  node_id: string; name: string; version: number; kind: string; effect: string;
+  description?: string; operates_on?: string[]; cluster?: string; data_trust?: string;
+  inputs?: Record<string, string>; outputs?: Record<string, string>; requires_approval?: boolean;
+}
+export interface DualGraphTemplateSummary { name: string; description?: string }
+export interface DualGraphOverview {
+  templates: DualGraphTemplateSummary[];
+  factory_flows: string[];
+  instances: WorkflowInstanceSummary[];
+  capabilities: CapabilityRecord[];
+  composites?: { name?: string; tools?: string[]; score?: number }[];
+  cost_stats?: ExecutionCostStatsResponse;
+}
+export interface CapabilityChainStep {
+  step: number; tool: string; version: number; cluster?: string; trust_score: number;
+  requires_approval: boolean; inputs?: Record<string, string>; outputs?: Record<string, string>;
+  bindings?: Record<string, string>;
+}
+export interface CapabilityPlanChainResponse {
+  found: boolean; target_tool?: string; target_type?: string;
+  steps: CapabilityChainStep[]; missing_types?: string[]; avg_trust_score?: number;
+}
+
+export const knowledgeHealth = (c: string) => call<GraphHealthReport>('GET', `${kbPath(c)}/health`);
+export const knowledgePaths = (c: string, names: string[], maxDepth = 4, maxPaths = 10) =>
+  call<SearchPathsResponse>('GET', `${kbPath(c)}/paths?names=${encodeURIComponent(names.join(','))}&max_depth=${maxDepth}&max_paths=${maxPaths}&scoring_mode=flow`);
+export const knowledgeExperiences = (c: string, q = '', taskType = '', limit = 20) => {
+  const qs = new URLSearchParams({ limit: String(limit) });
+  if (q.trim()) qs.set('q', q.trim());
+  if (taskType.trim()) qs.set('task_type', taskType.trim());
+  return call<ExperienceRecallResponse>('GET', `${kbPath(c)}/experiences?${qs}`);
+};
+export const saveKnowledgeExperience = (c: string, exp: AgentExperience) =>
+  call<AgentExperience>('POST', `${kbPath(c)}/experiences`, exp);
+export const knowledgeConflictsScan = (c: string, dryRun = true) =>
+  call<MemoryConflictsScanResponse>('POST', `${kbPath(c)}/conflicts/scan`, { dry_run: dryRun });
+export const knowledgeExecutionStats = (c: string, limit = 100) =>
+  call<ExecutionCostStatsResponse>('GET', `${kbPath(c)}/executions/stats?limit=${limit}`);
+export const knowledgeExecutionAudit = (c: string, limit = 50) =>
+  call<ExecutionAuditResponse>('GET', `${kbPath(c)}/executions/audit?limit=${limit}`);
+export const workflows = (c: string) => call<DualGraphOverview>('GET', `${kbPath(c)}/workflows`);
+export const installWorkflow = (c: string, template = 'factory') =>
+  call<{ template: string; workflow_id: string; policy_name?: string }>('POST', `${kbPath(c)}/workflows/install`, { template });
+export const runWorkflow = (c: string, workflow: string, input: Record<string, unknown>) =>
+  call<WorkflowInstance>('POST', `${kbPath(c)}/workflows/run`, { workflow, input });
+export const workflowInstance = (c: string, id: string) =>
+  call<WorkflowInstance>('GET', `${kbPath(c)}/workflows/${encodeURIComponent(id)}`);
+export const forkWorkflow = (c: string, req: { source_instance_id: string; from_node_id: string; reason?: string; input_overrides?: Record<string, unknown> }) =>
+  call<WorkflowInstance>('POST', `${kbPath(c)}/workflows/fork`, req);
+export const planToolChain = (c: string, req: { target_tool?: string; target_type?: string; available_types?: string[]; max_depth?: number; exclude_approval_required?: boolean }) =>
+  call<CapabilityPlanChainResponse>('POST', `${kbPath(c)}/workflows/plan-chain`, req);
 
 async function stream<E>(path: string, body: unknown, signal: AbortSignal, on: (ev: E) => void) {
   const t = token();
@@ -377,10 +512,101 @@ export const deleteDoc = (c: string, id: string) => call<{ ok: true }>('DELETE',
 /** Where one document of the library stands in Athanor. */
 export interface GovernedDoc {
   id: string; title: string; version: number; state: 'running' | 'held' | 'loaded' | 'failed';
+  job?: string; prev_job?: string;
   error?: string; entities?: number; relations?: number; updated: string;
 }
 export type Governance = { enabled: false } | { enabled: true; vocabulary: string; docs: GovernedDoc[] };
 export const governance = (c: string) => call<Governance>('GET', `${libPath(c)}/governance`);
+export interface GovernanceDiff {
+  base_job: string; head_job: string;
+  summary: { added_entities: number; removed_entities: number; changed_entities: number; added_relations: number; removed_relations: number };
+  added_entities: { id: string; type: string; name: string }[];
+  removed_entities: { id: string; type: string; name: string }[];
+  changed_entities: { id: string; type: string; name: string; changes: { field: string; before?: unknown; after?: unknown }[] }[];
+  added_relations: { type: string; from: string; to: string }[];
+  removed_relations: { type: string; from: string; to: string }[];
+}
+export const governanceDiff = (c: string, docId: string) =>
+  call<GovernanceDiff>('GET', `${libPath(c)}/governance/diff/${encodeURIComponent(docId)}`);
+
+// Data pipelines: per-company database CDC sync (realtime / scheduled poll) & time-series automation.
+export type CDCMaskAction = 'keep' | 'mask' | 'hash' | 'redact' | 'generalize' | 'pseudonymize' | 'drop';
+export interface CDCColumnRule {
+  table: string; column: string; pii_kind?: string; sensitivity?: number;
+  action: CDCMaskAction; reason?: string; source?: string;
+}
+export interface CDCMaskingPlan {
+  columns: CDCColumnRule[]; signed_by?: string; signed_at?: string;
+}
+export interface CDCView {
+  id: string; name: string; enabled: boolean; running: boolean;
+  driver: 'postgres' | 'mysql' | 'sqlite'; mode: 'realtime' | 'poll';
+  source: string; schema?: string; tables?: string[];
+  publication?: string; slot?: string; server_id?: number;
+  every_minutes?: number; batch_size?: number;
+  plan?: CDCMaskingPlan; signed: boolean;
+  checkpoint?: { Cursor?: string; Position?: string };
+  events_total: number; last_sync_at?: string; last_event_at?: string; last_error?: string; updated_at: string;
+}
+export interface CDCInput {
+  id?: string; name: string; driver: 'postgres' | 'mysql' | 'sqlite'; mode: 'realtime' | 'poll';
+  dsn?: string; schema?: string; tables?: string[]; publication?: string; slot?: string; every_minutes?: number;
+}
+export type WebhookFormat = 'generic' | 'wecom' | 'dingtalk' | 'feishu';
+export interface WebhookView {
+  enabled: boolean; url: string; format: WebhookFormat;
+  on_trigger: boolean; on_digest: boolean; on_guard_pending: boolean;
+  has_secret: boolean; last_sent_at?: string; last_error?: string;
+  sent_count: number; failed_count: number;
+}
+export interface WebhookInput {
+  enabled: boolean; url: string; format: WebhookFormat; secret?: string;
+  on_trigger: boolean; on_digest: boolean; on_guard_pending: boolean;
+}
+export interface ImportedTableInfo {
+  name: string; row_count?: number; columns?: { name: string; type?: string }[];
+}
+export interface SQLQueryResult {
+  columns: string[]; rows: Record<string, unknown>[] | unknown[][]; count?: number;
+}
+export interface SeriesPolicy {
+  digest: { enabled: boolean; every_minutes: number; window_hours: number; write_to_kb: boolean; last_run_at?: string; last_summary?: string; last_error?: string };
+  trigger: { enabled: boolean; on_anomaly: boolean; on_violation: boolean; cooldown_minutes: number; auto_triage: boolean };
+}
+export interface SeriesRun {
+  id: string; at: string; window_hours: number; machines: number; stop_minutes: number;
+  anomalies: number; violations: number; knowledge_id?: string; summary: string; error?: string;
+}
+export interface TriggerEvent {
+  id: string; at: string; kind: string; plant: string; asset: string; symptom: string;
+  action: string; workflow_id?: string; matched_experiences?: number; summary?: string; error?: string;
+}
+export interface PipelinesOverview {
+  cdc: CDCView[]; series: SeriesPolicy; series_runs: SeriesRun[]; events: TriggerEvent[];
+  webhook?: WebhookView;
+}
+
+const pipePath = (c: string) => `/api/pipelines/${encodeURIComponent(c)}`;
+export const pipelines = (c: string) => call<PipelinesOverview>('GET', pipePath(c));
+export const saveCDC = (c: string, inData: CDCInput) => call<CDCView>('POST', `${pipePath(c)}/cdc`, inData);
+export const deleteCDC = (c: string, id: string) => call<{ ok: boolean }>('DELETE', `${pipePath(c)}/cdc/${encodeURIComponent(id)}`);
+export const introspectCDC = (c: string, id: string) => call<CDCView>('POST', `${pipePath(c)}/cdc/${encodeURIComponent(id)}/introspect`);
+export const amendCDCPlan = (c: string, id: string, changes: { table: string; column: string; action: CDCMaskAction; reason?: string }[]) =>
+  call<CDCView>('PATCH', `${pipePath(c)}/cdc/${encodeURIComponent(id)}/plan`, { changes });
+export const signCDCPlan = (c: string, id: string) => call<CDCView>('POST', `${pipePath(c)}/cdc/${encodeURIComponent(id)}/sign`);
+export const startCDC = (c: string, id: string) => call<CDCView>('POST', `${pipePath(c)}/cdc/${encodeURIComponent(id)}/start`);
+export const stopCDC = (c: string, id: string) => call<CDCView>('POST', `${pipePath(c)}/cdc/${encodeURIComponent(id)}/stop`);
+export const syncCDC = (c: string, id: string) => call<CDCView>('POST', `${pipePath(c)}/cdc/${encodeURIComponent(id)}/sync`);
+export const cdcTables = async (c: string): Promise<ImportedTableInfo[]> => {
+  const res = await call<ImportedTableInfo[] | { tables?: ImportedTableInfo[] }>('GET', `${pipePath(c)}/tables`);
+  return Array.isArray(res) ? res : (res?.tables ?? []);
+};
+export const cdcQuerySQL = (c: string, sql: string, limit = 100) =>
+  call<SQLQueryResult>('POST', `${pipePath(c)}/tables/query`, { sql, limit });
+export const saveWebhook = (c: string, input: WebhookInput) => call<WebhookView>('PUT', `${pipePath(c)}/webhook`, input);
+export const testWebhook = (c: string) => call<{ ok?: boolean; error?: string }>('POST', `${pipePath(c)}/webhook/test`);
+export const saveSeriesPolicy = (c: string, pol: SeriesPolicy) => call<SeriesPolicy>('PUT', `${pipePath(c)}/series`, pol);
+export const runSeriesDigest = (c: string) => call<SeriesRun>('POST', `${pipePath(c)}/series/digest`);
 
 export type ERPAction = 'keep' | 'mask' | 'hash' | 'redact' | 'generalize' | 'pseudonymize' | 'drop';
 export interface ERPColumn {

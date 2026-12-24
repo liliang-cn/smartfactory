@@ -165,7 +165,7 @@ func TestChecks(t *testing.T) {
 	png.Encode(&pic, image.NewGray(image.Rect(0, 0, 4, 4)))
 	photo := "data:image/png;base64," + base64.StdEncoding.EncodeToString(pic.Bytes())
 	over := *spec.Hi + 0.1
-	in := map[string]any{"id": "ph-0001", "form": form.ID, "plant": plant, "asset": asset, "taken": time.Now().Add(-10 * time.Second).Format(time.RFC3339Nano),
+	in := map[string]any{"id": "ph-0001", "form": form.ID, "plant": plant, "asset": asset, "taken": time.Now().Truncate(time.Millisecond).Format(time.RFC3339Nano),
 		"values": map[string]any{"size": over, "look": "合格", "verdict": "合格", "photo": photo, "note": "毛刺略多"}}
 	if code, _, _ := do(member, "POST", "/api/checks/jianghe/submissions", in); code != 403 {
 		t.Errorf("a member filled a form in: %d", code)

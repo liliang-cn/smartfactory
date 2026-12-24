@@ -6,8 +6,8 @@ package main
 //	smartfactory company | company show <id> | company new -f cfg.json | company new -ai "描述" | company rm <id>
 //	smartfactory industries | industries show <id> | industries new -ai "描述" | industries new -f pack.json
 //	smartfactory tokens | tokens issue -name 张工 -role operator -company huaduan | tokens revoke <key>
-//	smartfactory kb <company> | kb <company> search "问题" | entity <名字> | docs | upload <文件>… | rebuild
-//	smartfactory ontology <company> | ontology <company> instances <类> [关系=值] | explain <名字> | sparql "SELECT …"
+//	smartfactory kb <company> | kb <company> search "问题" | entity <名字> | paths <名1> <名2>… | health | exp [查询] | conflicts | workflows | executions | docs | upload <文件>… | rebuild
+//	smartfactory ontology <company> | ontology <company> instances <类> [关系=值] | explain <名字> | sparql "SELECT …" | schema [-strict]
 //	smartfactory orders <company> | orders <company> show <工单号> | send -f orders.json | cancel <工单号> | pull [-dry] | erp
 //	smartfactory calib <company> | calib <company> show <设备> | fit [-hours 24] [设备…] | apply [设备…] | revert [设备…]
 //	smartfactory guard <company> | guard <company> set -level guarded -approve start,speed | pending | approve <编号> | deny <编号>
@@ -41,7 +41,7 @@ import (
 var cliCommands = map[string]func(ctx context.Context, args []string) error{
 	"login": cliLogin, "logout": cliLogout, "whoami": cliWhoami,
 	"company": cliCustomers, "industries": cliIndustries, "tokens": cliTokens,
-	"kb": cliKB, "ontology": cliOntology, "orders": cliOrders, "calib": cliCalib, "guard": cliGuard, "device": cliDevice, "checks": cliChecks, "value": cliValue, "anomalies": cliAnomalies, "activity": cliActivity, "agent": cliAgent,
+	"kb": cliKB, "ontology": cliOntology, "orders": cliOrders, "calib": cliCalib, "guard": cliGuard, "device": cliDevice, "checks": cliChecks, "value": cliValue, "anomalies": cliAnomalies, "pipelines": cliPipelines, "activity": cliActivity, "agent": cliAgent,
 }
 
 // ---- output ----
@@ -786,11 +786,17 @@ func cliTokens(ctx context.Context, args []string) error {
 
 func cliKB(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("kb", flag.ExitOnError)
-	n := fs.Int("n", 6, "passages")
+	n := fs.Int("n", 6, "passages or items")
 	yes := fs.Bool("y", false, "do not ask")
+	depth := fs.Int("depth", 4, "max path depth")
+	taskType := fs.String("type", "", "experience task_type")
+	action := fs.String("action", "", "experience action_taken")
+	outcome := fs.String("outcome", "success", "experience outcome (success|partial|failure)")
+	lesson := fs.String("lesson", "", "experience lesson")
+	file := fs.String("f", "", "JSON input file")
 	rest := flags(fs, args)
 	if len(rest) == 0 {
-		return errors.New("smartfactory kb <company> [search \"问题\" | entity <名字> | docs | upload <文件>… | rebuild]")
+		return errors.New("smartfactory kb <company> [search \"问题\" | entity <名字> | paths <实体…> | health | exp [查询 | save …] | conflicts | workflows [install|run|show …] | executions | docs | upload <文件>… | rebuild]")
 	}
 	c, err := connect()
 	if err != nil {
@@ -996,8 +1002,252 @@ func cliKB(ctx context.Context, args []string) error {
 			return err
 		}
 		fmt.Printf("%s 工艺图已重写，%d 篇文档重新入库\n", green("✓"), res.Docs)
+	case "health":
+		var raw json.RawMessage
+		if err := c.Do(ctx, "GET", "/api/knowledge/"+company+"/health", nil, &raw); err != nil {
+			return err
+		}
+		if asJSON {
+			return printJSON(raw)
+		}
+		var h struct {
+			Healthy          bool     `json:"healthy"`
+			Alerts           []string `json:"alerts"`
+			Freshness        *struct {
+				LiveNodes      int     `json:"live_nodes"`
+				MedianAgeHours float64 `json:"median_age_hours"`
+				MaxAgeHours    float64 `json:"max_age_hours"`
+			} `json:"freshness"`
+			OntologyCoverage *struct {
+				DeclaredObjectTypes  int     `json:"declared_object_types"`
+				PopulatedObjectTypes int     `json:"populated_object_types"`
+				CoverageRatio        float64 `json:"coverage_ratio"`
+			} `json:"ontology_coverage"`
+			RecallLatency *struct {
+				SampleCount int   `json:"sample_count"`
+				P50MS       int64 `json:"p50_ms"`
+				P95MS       int64 `json:"p95_ms"`
+			} `json:"recall_latency"`
+		}
+		json.Unmarshal(raw, &h)
+		st := green("健康")
+		if !h.Healthy {
+			st = red("有告警")
+		}
+		fmt.Printf("状态：%s", st)
+		if len(h.Alerts) > 0 {
+			fmt.Printf("（%s）", strings.Join(h.Alerts, "、"))
+		}
+		fmt.Println()
+		if h.Freshness != nil {
+			fmt.Printf("节点：%d 个，中位龄 %.1f 小时，最老 %.1f 小时\n", h.Freshness.LiveNodes, h.Freshness.MedianAgeHours, h.Freshness.MaxAgeHours)
+		}
+		if h.OntologyCoverage != nil {
+			fmt.Printf("本体覆盖：%d/%d 类（%.0f%%）\n", h.OntologyCoverage.PopulatedObjectTypes, h.OntologyCoverage.DeclaredObjectTypes, h.OntologyCoverage.CoverageRatio*100)
+		}
+		if h.RecallLatency != nil && h.RecallLatency.SampleCount > 0 {
+			fmt.Printf("召回延迟：%d 次，P50 %d ms，P95 %d ms\n", h.RecallLatency.SampleCount, h.RecallLatency.P50MS, h.RecallLatency.P95MS)
+		}
+	case "paths":
+		names := rest[min(2, len(rest)):]
+		if len(names) == 0 {
+			return errors.New("smartfactory kb <company> paths <实体1> [实体2…]")
+		}
+		var raw json.RawMessage
+		pathURL := fmt.Sprintf("/api/knowledge/%s/paths?names=%s&max_depth=%d&max_paths=%d&scoring_mode=flow", company, urlQ(strings.Join(names, ",")), *depth, *n)
+		if err := c.Do(ctx, "GET", pathURL, nil, &raw); err != nil {
+			return err
+		}
+		if asJSON {
+			return printJSON(raw)
+		}
+		var res struct {
+			Unresolved []string `json:"unresolved"`
+			Paths      []struct {
+				From, To, Sentence string
+				Hops               int
+				Score              float64
+			} `json:"paths"`
+		}
+		json.Unmarshal(raw, &res)
+		if len(res.Unresolved) > 0 {
+			fmt.Println(dim("未识别：" + strings.Join(res.Unresolved, "、")))
+		}
+		if len(res.Paths) == 0 {
+			fmt.Println("没有找到路径")
+			return nil
+		}
+		for i, p := range res.Paths {
+			from := strings.TrimPrefix(p.From, "entity:")
+			to := strings.TrimPrefix(p.To, "entity:")
+			fmt.Printf("%d. %s → %s %s\n   %s\n", i+1, bold(from), bold(to), dim(fmt.Sprintf("%d 跳 · 分 %.3f", p.Hops, p.Score)), p.Sentence)
+		}
+	case "exp", "experiences":
+		sub := ""
+		if len(rest) > 2 {
+			sub = rest[2]
+		}
+		if sub == "save" {
+			if strings.TrimSpace(*lesson) == "" {
+				return errors.New("smartfactory kb <company> exp save -type anomaly_triage -action 措施 -outcome success -lesson 结论")
+			}
+			body := map[string]any{
+				"task_type":    cmpOr(*taskType, "general"),
+				"action_taken": cmpOr(*action, "manual"),
+				"outcome":      cmpOr(*outcome, "success"),
+				"lesson":       *lesson,
+			}
+			var raw json.RawMessage
+			if err := c.Do(ctx, "POST", "/api/knowledge/"+company+"/experiences", body, &raw); err != nil {
+				return err
+			}
+			if asJSON {
+				return printJSON(raw)
+			}
+			fmt.Printf("%s 已保存经验\n", green("✓"))
+			return nil
+		}
+		q := fmt.Sprintf("/api/knowledge/%s/experiences?q=%s&task_type=%s&limit=%d", company, urlQ(arg), urlQ(*taskType), *n)
+		var raw json.RawMessage
+		if err := c.Do(ctx, "GET", q, nil, &raw); err != nil {
+			return err
+		}
+		if asJSON {
+			return printJSON(raw)
+		}
+		var res struct {
+			Experiences []struct {
+				ID          string  `json:"id"`
+				TaskType    string  `json:"task_type"`
+				ActionTaken string  `json:"action_taken"`
+				Outcome     string  `json:"outcome"`
+				Lesson      string  `json:"lesson"`
+				Confidence  float64 `json:"confidence"`
+			} `json:"experiences"`
+		}
+		json.Unmarshal(raw, &res)
+		if len(res.Experiences) == 0 {
+			fmt.Println("没有经验记录")
+			return nil
+		}
+		rows := make([][]string, len(res.Experiences))
+		for i, e := range res.Experiences {
+			rows[i] = []string{e.TaskType, e.Outcome, fmt.Sprintf("%.0f%%", e.Confidence*100), e.ActionTaken, e.Lesson}
+		}
+		table([]string{"分类", "结果", "置信", "措施", "结论"}, rows)
+	case "conflicts":
+		var raw json.RawMessage
+		if err := c.Do(ctx, "POST", "/api/knowledge/"+company+"/conflicts/scan", map[string]any{"dry_run": true}, &raw); err != nil {
+			return err
+		}
+		if asJSON {
+			return printJSON(raw)
+		}
+		var res struct {
+			ScannedMemories int `json:"scanned_memories"`
+			Raised          int `json:"raised"`
+			Findings        []struct {
+				Source, Verdict, OldExcerpt, NewExcerpt string
+			} `json:"findings"`
+		}
+		json.Unmarshal(raw, &res)
+		fmt.Printf("扫描 %d 条记忆，发现 %d 处候选，提出 %d 项待审\n", res.ScannedMemories, len(res.Findings), res.Raised)
+		for i, f := range res.Findings {
+			fmt.Printf("  %d. [%s] %s ⇄ %s\n", i+1, f.Source, firstLine(f.OldExcerpt), firstLine(f.NewExcerpt))
+		}
+	case "workflows", "workflow":
+		sub := ""
+		if len(rest) > 2 {
+			sub = rest[2]
+		}
+		var raw json.RawMessage
+		switch sub {
+		case "":
+			if err := c.Do(ctx, "GET", "/api/knowledge/"+company+"/workflows", nil, &raw); err != nil {
+				return err
+			}
+			if asJSON {
+				return printJSON(raw)
+			}
+			var ov struct {
+				FactoryFlows []string `json:"factory_flows"`
+				Instances    []struct {
+					ID, DefinitionID, Status string
+					UpdatedAt                time.Time `json:"updated_at"`
+				} `json:"instances"`
+				Capabilities []struct{ Name, Cluster, Effect string } `json:"capabilities"`
+			}
+			json.Unmarshal(raw, &ov)
+			fmt.Printf("内置工作流：%s（能力 %d 个）\n", strings.Join(ov.FactoryFlows, "、"), len(ov.Capabilities))
+			if len(ov.Instances) > 0 {
+				rows := make([][]string, len(ov.Instances))
+				for i, x := range ov.Instances {
+					rows[i] = []string{x.ID, x.DefinitionID, x.Status, x.UpdatedAt.Local().Format("01-02 15:04")}
+				}
+				table([]string{"实例", "工作流", "状态", "更新"}, rows)
+			}
+		case "install":
+			tpl := ""
+			if len(rest) > 3 {
+				tpl = rest[3]
+			}
+			if err := c.Do(ctx, "POST", "/api/knowledge/"+company+"/workflows/install", map[string]string{"template": tpl}, &raw); err != nil {
+				return err
+			}
+			if asJSON {
+				return printJSON(raw)
+			}
+			fmt.Printf("%s 已安装模板 %s\n", green("✓"), cmpOr(tpl, "factory"))
+		case "run":
+			if len(rest) < 4 {
+				return errors.New("smartfactory kb <company> workflows run <workflow> [-f input.json]")
+			}
+			var input map[string]any
+			if *file != "" {
+				b, err := readInput(*file)
+				if err != nil {
+					return err
+				}
+				if err := json.Unmarshal(b, &input); err != nil {
+					return err
+				}
+			}
+			if err := c.Do(ctx, "POST", "/api/knowledge/"+company+"/workflows/run", map[string]any{"workflow": rest[3], "input": input}, &raw); err != nil {
+				return err
+			}
+			return printJSON(raw)
+		case "show":
+			if len(rest) < 4 {
+				return errors.New("smartfactory kb <company> workflows show <instance-id>")
+			}
+			if err := c.Do(ctx, "GET", "/api/knowledge/"+company+"/workflows/"+client.Q(rest[3]), nil, &raw); err != nil {
+				return err
+			}
+			return printJSON(raw)
+		default:
+			return fmt.Errorf("kb workflows %s：用 install、run、show", sub)
+		}
+	case "executions":
+		var raw json.RawMessage
+		if err := c.Do(ctx, "GET", fmt.Sprintf("/api/knowledge/%s/executions/stats?limit=%d", company, max(*n, 50)), nil, &raw); err != nil {
+			return err
+		}
+		if asJSON {
+			return printJSON(raw)
+		}
+		var st struct {
+			RunsInspected     int     `json:"runs_inspected"`
+			TotalCalls        int     `json:"total_calls"`
+			SuccessRate       float64 `json:"success_rate"`
+			TotalTokens       int64   `json:"total_tokens"`
+			TotalCostUSD      float64 `json:"total_cost_usd"`
+			CostPerSuccessUSD float64 `json:"cost_per_success_usd"`
+		}
+		json.Unmarshal(raw, &st)
+		fmt.Printf("运行 %d 次，调用 %d 次（成功率 %.1f%%），Token %d，成本 $%.4f（单次成功 $%.4f）\n",
+			st.RunsInspected, st.TotalCalls, st.SuccessRate*100, st.TotalTokens, st.TotalCostUSD, st.CostPerSuccessUSD)
 	default:
-		return fmt.Errorf("kb %s：用 search、entity、docs、upload、rebuild", verb)
+		return fmt.Errorf("kb %s：用 search、entity、paths、health、exp、conflicts、workflows、executions、docs、upload、rebuild", verb)
 	}
 	return nil
 }

@@ -27,6 +27,7 @@ import (
 	"smartfactory/internal/models"
 	"smartfactory/internal/mqttauth"
 	"smartfactory/internal/objects"
+	"smartfactory/internal/pipelines"
 	"smartfactory/internal/plan"
 	"smartfactory/internal/stores"
 	"smartfactory/internal/tags"
@@ -71,6 +72,8 @@ type Ops struct {
 	Plans *plan.Service
 	// Models is the catalogue of ready-made 3D models looks can place.
 	Models *models.Catalog
+	// Pipelines runs per-company database CDC sync and time-series automation.
+	Pipelines *pipelines.Service
 }
 
 // Error is an operation refused or failed, with what an HTTP answer would say about it.

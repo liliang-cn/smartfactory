@@ -13,6 +13,7 @@ import (
 // A shape drawn into a built-in pack is laid over it and kept beside it: the pack itself stays as
 // shipped, a restart brings the shape back, and taking it off brings back the shipped look.
 func TestShapeOverlayOnBuiltinPack(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("js/engine.js"); err != nil {
 		t.Skip("engine bundle not built (npm run build:engine)")
 	}

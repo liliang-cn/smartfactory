@@ -302,6 +302,7 @@ func TestKitchenDeliversToShops(t *testing.T) {
 
 // What a restart must not lose: the queue, who sits where, the kitchen's store and the vans on the road.
 func TestVenueSaveRestore(t *testing.T) {
+	t.Parallel()
 	e := offline(t, "qianyu")
 	at(t, e, "qianyu", saturday.Add(14*time.Hour+20*time.Minute))
 	run(t, e, "qianyu", 20*time.Minute, 1)
@@ -440,6 +441,9 @@ func steadyForging(t *testing.T, e *Engine, id string, tweak func(pack map[strin
 
 // A meal break stops the line (nothing comes off it) and is a planned stop: OEE does not count it.
 func TestLunchBreakIsPlanned(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping long simulation in -short mode")
+	}
 	e := offline(t)
 	steadyForging(t, e, "steady", nil)
 	at(t, e, "steady", tuesday.Add(10*time.Hour+15*time.Minute))

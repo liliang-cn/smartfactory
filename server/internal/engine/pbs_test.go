@@ -35,6 +35,7 @@ func offlineEngine(t *testing.T) *Engine {
 // A plant that lists no areas has one, named after its hall, holding every line: every built-in
 // company keeps its structure, and its breakdown adds only that level.
 func TestAreasDefault(t *testing.T) {
+	t.Parallel()
 	e := offlineEngine(t)
 	for _, id := range e.CompanyIDs() {
 		var m areaModel
@@ -68,6 +69,7 @@ func TestAreasDefault(t *testing.T) {
 // A plant with areas: lines go to the area they name (or the first), keep their numbers in the
 // order written whichever area they are in, and a line naming an area not listed is refused.
 func TestAreas(t *testing.T) {
+	t.Parallel()
 	e := offlineEngine(t)
 	var c map[string]any
 	json.Unmarshal([]byte(e.BuiltinTemplate("huaduan")), &c)
