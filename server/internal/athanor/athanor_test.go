@@ -1,6 +1,7 @@
 package athanor
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/liliang-cn/alchemy/pkg/alchemy"
+	"github.com/liliang-cn/alchemy/pkg/ontology"
 	"github.com/liliang-cn/alchemy/pkg/service"
 	"github.com/liliang-cn/athanor/pkg/server"
 	athanorv1 "github.com/liliang-cn/athanor/proto/athanor/v1"
@@ -22,10 +24,12 @@ import (
 // as a station and the machine it is: the whole conversation over gRPC is the real one.
 
 type fakePipeline struct {
-	mu    sync.Mutex
-	runs  int
-	vocab []string // the vocabulary id each job was read under
-	hold  bool
+	mu      sync.Mutex
+	runs    int
+	vocab   []string // the vocabulary id each job was read under
+	baseIDs []string // base_job_id passed on each run
+	known   [][]alchemy.KnownEntity
+	hold    bool
 }
 
 func (f *fakePipeline) Run(_ context.Context, jobID string, spec service.JobSpec, _ chan<- service.Event, _ service.Inbox) (alchemy.Result, error) {
@@ -36,16 +40,22 @@ func (f *fakePipeline) Run(_ context.Context, jobID string, spec service.JobSpec
 	f.mu.Lock()
 	f.runs++
 	f.vocab = append(f.vocab, doc.ID)
+	baseID := ""
+	if spec.Base != nil {
+		baseID = spec.Base.Job
+	}
+	f.baseIDs = append(f.baseIDs, baseID)
+	f.known = append(f.known, append([]alchemy.KnownEntity(nil), spec.KnownEntities...))
 	hold := f.hold
 	f.mu.Unlock()
-	prov := alchemy.Provenance{Source: "doc.md", Producer: alchemy.ProducerLLMExtract, Ontology: doc.ID, Model: "fake"}
+	prov := alchemy.Provenance{Source: "doc.md", Producer: alchemy.ProducerLLMExtract, Ontology: doc.ID, Model: "fake", Quote: "HP-101 是热模锻压力机"}
 	r := alchemy.Result{
 		Job: jobID,
 		Entities: []alchemy.Entity{
 			{ID: "st", Type: "工位", Name: "HP-101", Provenance: prov},
 			{ID: "m", Type: "设备", Name: "热模锻压力机", Provenance: prov},
 		},
-		Relations: []alchemy.Relation{{From: "st", To: "m", Type: "设备是", Provenance: prov}},
+		Relations: []alchemy.Relation{{From: "st", To: "m", Type: "设备是", ValidFrom: "2026-01-01", Provenance: prov}},
 	}
 	if hold {
 		r.Conflicts = []alchemy.Conflict{{Kind: alchemy.ConflictCardinality, Subject: "st", Detail: "two documents disagree"}}
@@ -152,7 +162,7 @@ func settle(t *testing.T, s *Sync, company string) {
 	t.Fatalf("never settled: %+v", docs)
 }
 
-func TestTheVocabularyIsTheSchemaWithSubclassesWrittenOut(t *testing.T) {
+func TestTheVocabularyIsTheSchemaWithNativeSubclasses(t *testing.T) {
 	doc, err := Document("smartfactory-huaduan@1", forging)
 	if err != nil {
 		t.Fatalf("Document: %v", err)
@@ -163,8 +173,28 @@ func TestTheVocabularyIsTheSchemaWithSubclassesWrittenOut(t *testing.T) {
 	if len(p.Entities) != 4 {
 		t.Fatalf("entities = %+v", p.Entities)
 	}
-	if len(p.Relations) != 1 || p.Relations[0].Name != "设备是" || strings.Join(p.Relations[0].To, ",") != "设备,压力机" {
-		t.Fatalf("relations = %+v; want 设备是 to 设备 and its subclass 压力机, and 生产 (no class 产线) left out", p.Relations)
+	var press vocabEntity
+	for _, e := range p.Entities {
+		if e.Name == "压力机" {
+			press = e
+		}
+	}
+	if strings.Join(press.Supers, ",") != "设备" {
+		t.Fatalf("压力机 supers = %+v, want [设备]", press.Supers)
+	}
+	if len(p.Relations) != 1 || p.Relations[0].Name != "设备是" || strings.Join(p.Relations[0].To, ",") != "设备" {
+		t.Fatalf("relations = %+v; want 设备是 -> 设备 (native supers), and 生产 (no class 产线) left out", p.Relations)
+	}
+	onto, err := ontology.Load(bytes.NewReader(doc))
+	if err != nil {
+		t.Fatalf("ontology.Load: %v", err)
+	}
+	v, err := onto.Vocabulary(ontology.PartProse)
+	if err != nil {
+		t.Fatalf("Vocabulary: %v", err)
+	}
+	if ok, reason := v.AllowsRelation("设备是", "工位", "压力机"); !ok {
+		t.Fatalf("expected subclass 压力机 to be allowed as target of 设备是: %s", reason)
 	}
 }
 
@@ -271,8 +301,52 @@ func TestFactsComeBackWithTheirDocumentAndOnlyForTheirCompany(t *testing.T) {
 	if f.Subject != "HP-101" || f.Relation != "设备是" || f.Object != "热模锻压力机" || f.Document != "doc" || f.Passage != 1 || f.Vocabulary != "smartfactory-huaduan@1" || f.Grade == "" {
 		t.Fatalf("fact = %+v", f)
 	}
+	if f.Quote != "HP-101 是热模锻压力机" || f.ValidFrom != "2026-01-01" {
+		t.Fatalf("expected quote & valid_from to survive Athanor round-trip, got %+v", f)
+	}
 	other, err := s.Read(context.Background(), "huaduan2", []string{"HP-101"})
 	if err != nil || len(other.Facts) != 0 {
 		t.Fatalf("another company read %+v (%v)", other.Facts, err)
+	}
+}
+
+func TestKnownEntitiesBaseJobDiffAndBrainHealth(t *testing.T) {
+	pipe := &fakePipeline{}
+	addr := startAthanor(t, pipe)
+	lib := &library{docs: map[string]DocRef{"d1": {ID: "d1", Title: "工艺卡", Version: 1}}}
+	l := lib.lib()
+	l.KnownEntities = func(company string) ([]alchemy.KnownEntity, error) {
+		return []alchemy.KnownEntity{
+			{ID: "station:HP-101", Type: "工位", Name: "HP-101", Aliases: []string{"1号压机"}},
+		}, nil
+	}
+	schema := forging
+	s, c := newSync(t, addr, &schema, l)
+
+	settle(t, s, "huaduan")
+	if len(pipe.known) != 1 || len(pipe.known[0]) != 1 || pipe.known[0][0].Name != "HP-101" {
+		t.Fatalf("expected known_entities forwarded to alchemy job, got %+v", pipe.known)
+	}
+
+	// Bump document version: second job should receive first job as BaseJobId and DiffDoc should use server DiffJobs RPC
+	lib.set(DocRef{ID: "d1", Title: "工艺卡", Version: 2})
+	settle(t, s, "huaduan")
+	if len(pipe.baseIDs) != 2 || pipe.baseIDs[1] == "" {
+		t.Fatalf("expected BaseJobId forwarded on re-extraction, got %+v", pipe.baseIDs)
+	}
+	diff, err := s.DiffDoc(context.Background(), "huaduan", "d1")
+	if err != nil {
+		t.Fatalf("DiffDoc: %v", err)
+	}
+	if diff.BaseJob == "" || diff.HeadJob == "" || diff.BaseJob == diff.HeadJob {
+		t.Fatalf("unexpected diff job IDs: %+v", diff)
+	}
+
+	health, err := c.BrainHealth(context.Background())
+	if err != nil {
+		t.Fatalf("BrainHealth: %v", err)
+	}
+	if health.GetLoadedGraphs() != 1 {
+		t.Fatalf("BrainHealth loaded_graphs = %d, want 1", health.GetLoadedGraphs())
 	}
 }

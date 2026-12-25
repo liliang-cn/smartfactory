@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"reflect"
-	"sort"
 	"strings"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	"github.com/liliang-cn/alchemy/pkg/alchemy"
+	alchemydiff "github.com/liliang-cn/alchemy/pkg/diff"
 	"github.com/liliang-cn/alchemy/pkg/recall"
 	"github.com/liliang-cn/alchemy/pkg/wire"
 	alchemyv1 "github.com/liliang-cn/alchemy/proto/alchemy/v1"
@@ -19,40 +21,16 @@ import (
 var ErrNoPrevJob = errors.New("这份文档还没有上一版的治理结果可以对比")
 
 // DiffFieldChange records one changed field on an entity across two alchemy jobs.
-type DiffFieldChange struct {
-	Field  string `json:"field"`
-	Before any    `json:"before,omitempty"`
-	After  any    `json:"after,omitempty"`
-}
+type DiffFieldChange = alchemydiff.FieldChange
 
 // DiffEntityChange records all changed fields on one entity between base and head jobs.
-type DiffEntityChange struct {
-	ID      string            `json:"id"`
-	Type    string            `json:"type"`
-	Name    string            `json:"name"`
-	Changes []DiffFieldChange `json:"changes"`
-}
+type DiffEntityChange = alchemydiff.EntityChange
 
 // DiffSummary counts entity and relation changes between two alchemy extraction jobs.
-type DiffSummary struct {
-	AddedEntities    int `json:"added_entities"`
-	RemovedEntities  int `json:"removed_entities"`
-	ChangedEntities  int `json:"changed_entities"`
-	AddedRelations   int `json:"added_relations"`
-	RemovedRelations int `json:"removed_relations"`
-}
+type DiffSummary = alchemydiff.Summary
 
-// JobDiff is the cross-job entity/relation delta between two alchemy extraction jobs (v0.10.0).
-type JobDiff struct {
-	BaseJob          string             `json:"base_job"`
-	HeadJob          string             `json:"head_job"`
-	Summary          DiffSummary        `json:"summary"`
-	AddedEntities    []alchemy.Entity   `json:"added_entities"`
-	RemovedEntities  []alchemy.Entity   `json:"removed_entities"`
-	ChangedEntities  []DiffEntityChange `json:"changed_entities"`
-	AddedRelations   []alchemy.Relation `json:"added_relations"`
-	RemovedRelations []alchemy.Relation `json:"removed_relations"`
-}
+// JobDiff is the cross-job entity/relation delta between two alchemy extraction jobs.
+type JobDiff = alchemydiff.Result
 
 // StreamJobResult streams and reassembles an alchemy job's full extraction result via wire.Pages.
 func (c *Client) StreamJobResult(ctx context.Context, jobID string) (alchemy.Result, error) {
@@ -74,8 +52,19 @@ func (c *Client) StreamJobResult(ctx context.Context, jobID string) (alchemy.Res
 	return wire.Pages(pages)
 }
 
-// DiffJobs computes the cross-job entity and relation delta between baseJob and headJob.
+// DiffJobs computes the cross-job entity and relation delta between baseJob and headJob,
+// using alchemy v0.11's server-side DiffJobs RPC when available and falling back to streaming.
 func (c *Client) DiffJobs(ctx context.Context, baseJob, headJob string) (*JobDiff, error) {
+	resp, err := c.pipeline.DiffJobs(c.auth(ctx), &alchemyv1.DiffJobsRequest{
+		BaseJobId: baseJob,
+		HeadJobId: headJob,
+	})
+	if err == nil {
+		return wire.DiffFromProto(resp), nil
+	}
+	if status.Code(err) != codes.Unimplemented {
+		return nil, fmt.Errorf("diff jobs %s..%s: %w", baseJob, headJob, err)
+	}
 	baseRes, err := c.StreamJobResult(ctx, baseJob)
 	if err != nil {
 		return nil, err
@@ -97,94 +86,9 @@ func (s *Sync) DiffDoc(ctx context.Context, company, docID string) (*JobDiff, er
 	return s.c.DiffJobs(ctx, d.PrevJob, d.Job)
 }
 
-// DiffResults compares two alchemy.Result snapshots by entity ID/type/name/attributes and relations.
+// DiffResults compares two alchemy.Result snapshots using alchemy's public pkg/diff package.
 func DiffResults(baseJob, headJob string, baseRes, headRes alchemy.Result) *JobDiff {
-	baseEnts := map[string]alchemy.Entity{}
-	for _, e := range baseRes.Entities {
-		baseEnts[e.ID] = e
-	}
-	headEnts := map[string]alchemy.Entity{}
-	for _, e := range headRes.Entities {
-		headEnts[e.ID] = e
-	}
-
-	diff := &JobDiff{
-		BaseJob:          baseJob,
-		HeadJob:          headJob,
-		AddedEntities:    []alchemy.Entity{},
-		RemovedEntities:  []alchemy.Entity{},
-		ChangedEntities:  []DiffEntityChange{},
-		AddedRelations:   []alchemy.Relation{},
-		RemovedRelations: []alchemy.Relation{},
-	}
-
-	for id, he := range headEnts {
-		be, ok := baseEnts[id]
-		if !ok {
-			diff.AddedEntities = append(diff.AddedEntities, he)
-			continue
-		}
-		var changes []DiffFieldChange
-		if be.Type != he.Type {
-			changes = append(changes, DiffFieldChange{Field: "type", Before: be.Type, After: he.Type})
-		}
-		if be.Name != he.Name {
-			changes = append(changes, DiffFieldChange{Field: "name", Before: be.Name, After: he.Name})
-		}
-		if !reflect.DeepEqual(be.Aliases, he.Aliases) {
-			changes = append(changes, DiffFieldChange{Field: "aliases", Before: be.Aliases, After: he.Aliases})
-		}
-		if !reflect.DeepEqual(be.Attributes, he.Attributes) {
-			changes = append(changes, DiffFieldChange{Field: "attributes", Before: be.Attributes, After: he.Attributes})
-		}
-		if len(changes) > 0 {
-			diff.ChangedEntities = append(diff.ChangedEntities, DiffEntityChange{
-				ID: id, Type: he.Type, Name: he.Name, Changes: changes,
-			})
-		}
-	}
-	for id, be := range baseEnts {
-		if _, ok := headEnts[id]; !ok {
-			diff.RemovedEntities = append(diff.RemovedEntities, be)
-		}
-	}
-
-	relKey := func(r alchemy.Relation) string {
-		return r.Type + "\x00" + r.From + "\x00" + r.To
-	}
-	baseRels := map[string]alchemy.Relation{}
-	for _, r := range baseRes.Relations {
-		baseRels[relKey(r)] = r
-	}
-	headRels := map[string]alchemy.Relation{}
-	for _, r := range headRes.Relations {
-		headRels[relKey(r)] = r
-	}
-	for k, hr := range headRels {
-		if _, ok := baseRels[k]; !ok {
-			diff.AddedRelations = append(diff.AddedRelations, hr)
-		}
-	}
-	for k, br := range baseRels {
-		if _, ok := headRels[k]; !ok {
-			diff.RemovedRelations = append(diff.RemovedRelations, br)
-		}
-	}
-
-	sort.Slice(diff.AddedEntities, func(i, j int) bool { return diff.AddedEntities[i].ID < diff.AddedEntities[j].ID })
-	sort.Slice(diff.RemovedEntities, func(i, j int) bool { return diff.RemovedEntities[i].ID < diff.RemovedEntities[j].ID })
-	sort.Slice(diff.ChangedEntities, func(i, j int) bool { return diff.ChangedEntities[i].ID < diff.ChangedEntities[j].ID })
-	sort.Slice(diff.AddedRelations, func(i, j int) bool { return relKey(diff.AddedRelations[i]) < relKey(diff.AddedRelations[j]) })
-	sort.Slice(diff.RemovedRelations, func(i, j int) bool { return relKey(diff.RemovedRelations[i]) < relKey(diff.RemovedRelations[j]) })
-
-	diff.Summary = DiffSummary{
-		AddedEntities:    len(diff.AddedEntities),
-		RemovedEntities:  len(diff.RemovedEntities),
-		ChangedEntities:  len(diff.ChangedEntities),
-		AddedRelations:   len(diff.AddedRelations),
-		RemovedRelations: len(diff.RemovedRelations),
-	}
-	return diff
+	return alchemydiff.Compare(baseJob, headJob, baseRes, headRes)
 }
 
 // JobRecall is a deterministic, citation-verified answer pack built with alchemy v0.10.0

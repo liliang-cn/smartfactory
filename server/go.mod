@@ -12,10 +12,10 @@ require (
 	github.com/gopcua/opcua v0.9.5
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/ledongthuc/pdf v0.0.0-20261209143936-5d80f2d4399e
-	github.com/liliang-cn/agent-go/v3 v3.89.0
-	github.com/liliang-cn/alchemy v0.10.0
-	github.com/liliang-cn/athanor v0.3.0
-	github.com/liliang-cn/cortexdb/v2 v2.183.2
+	github.com/liliang-cn/agent-go/v3 v3.90.0
+	github.com/liliang-cn/alchemy v0.11.0
+	github.com/liliang-cn/athanor v0.4.0
+	github.com/liliang-cn/cortexdb/v2 v2.186.0
 	github.com/liliang-cn/semantic-go v0.2.2
 	github.com/mochi-mqtt/server/v2 v2.7.9
 	github.com/modelcontextprotocol/go-sdk v1.9.1
@@ -107,7 +107,7 @@ require (
 	github.com/json-iterator/go v0.0.0-20171115153421-f7279a603ede // indirect
 	github.com/klauspost/compress v1.18.7 // indirect
 	github.com/liliang-cn/agentexec v0.6.0 // indirect
-	github.com/liliang-cn/alchemy/connectors v0.10.0 // indirect
+	github.com/liliang-cn/alchemy/connectors v0.11.0 // indirect
 	github.com/liliang-cn/mcp-swagger-server v1.3.0 // indirect
 	github.com/liliang-cn/pipeit v0.2.1 // indirect
 	github.com/liliang-cn/skills-go v1.9.1 // indirect

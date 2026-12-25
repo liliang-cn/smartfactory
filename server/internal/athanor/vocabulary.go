@@ -27,8 +27,9 @@ import (
 func Lineage(company string) string { return "smartfactory-" + company }
 
 type vocabEntity struct {
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
+	Name        string   `json:"name"`
+	Description string   `json:"description,omitempty"`
+	Supers      []string `json:"supers,omitempty"`
 }
 
 type vocabRelation struct {
@@ -48,29 +49,39 @@ type vocabDoc struct {
 	Parts map[string]vocabPart `json:"parts"`
 }
 
-// prose is the company's schema as alchemy's prose vocabulary: every class an entity type, every
-// relation between its domain and range and every class below them (alchemy has no subclasses,
-// so "a 冷藏设备 is stored in" is written out as each kind of 存放设备).
+// prose is the company's schema as alchemy's prose vocabulary: every class an entity type carrying
+// its native supers inheritance, and every relation pointing directly at its declared domain and
+// range (alchemy v0.11+ resolves subtype inheritance natively via EntityType.Supers).
 func prose(s knowledge.Schema) vocabPart {
-	below := map[string][]string{}
+	declared := map[string]bool{}
+	for _, c := range s.Classes {
+		if strings.TrimSpace(c.Name) != "" {
+			declared[c.Name] = true
+		}
+	}
 	var p vocabPart
 	for _, c := range s.Classes {
-		p.Entities = append(p.Entities, vocabEntity{Name: c.Name, Description: c.Note})
-		below[c.Name] = append(below[c.Name], c.Name)
+		var supers []string
 		for _, sup := range c.Supers {
-			below[sup] = append(below[sup], c.Name)
+			if sup != c.Name && declared[sup] && !slices.Contains(supers, sup) {
+				supers = append(supers, sup)
+			}
 		}
+		p.Entities = append(p.Entities, vocabEntity{Name: c.Name, Description: c.Note, Supers: supers})
 	}
 	for _, r := range s.Relations {
 		v := vocabRelation{Name: r.Name, Description: r.Note}
 		if r.Domain != "" {
-			v.From = slices.Clone(below[r.Domain])
+			if !declared[r.Domain] {
+				continue // a domain no class declares: alchemy would refuse the document
+			}
+			v.From = []string{r.Domain}
 		}
 		if r.Range != "" {
-			v.To = slices.Clone(below[r.Range])
-		}
-		if r.Domain != "" && len(v.From) == 0 || r.Range != "" && len(v.To) == 0 {
-			continue // a domain or range no class declares: alchemy would refuse the document
+			if !declared[r.Range] {
+				continue // a range no class declares: alchemy would refuse the document
+			}
+			v.To = []string{r.Range}
 		}
 		p.Relations = append(p.Relations, v)
 	}

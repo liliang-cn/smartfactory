@@ -15,6 +15,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/liliang-cn/alchemy/pkg/alchemy"
+	"github.com/liliang-cn/alchemy/pkg/wire"
 	alchemyv1 "github.com/liliang-cn/alchemy/proto/alchemy/v1"
 	athanorv1 "github.com/liliang-cn/athanor/proto/athanor/v1"
 
@@ -42,9 +44,12 @@ type Library struct {
 	Docs func(company string) ([]DocRef, error)
 	// Text is a document's text as markdown.
 	Text func(company, id string) (string, error)
-	// Original, when set, returns the uploaded original file (.docx/.pdf) so alchemy v0.8.0+
+	// Original, when set, returns the uploaded original file (.docx/.pdf/.pptx/image) so alchemy
 	// parses native document structure directly instead of flattened markdown.
 	Original func(company, id string) (name string, data []byte, mediaType string, ok bool)
+	// KnownEntities, when set, returns the company's authoritative registry entries (stations,
+	// machines, lines, products) so alchemy grounds extracted entities against real IDs and names.
+	KnownEntities func(company string) ([]alchemy.KnownEntity, error)
 }
 
 // Doc states, as Status reports them.
@@ -289,20 +294,22 @@ func (s *Sync) Reconcile(ctx context.Context, company string) (more bool, err er
 			continue
 		}
 		attempt := 1
+		prevJob := ""
 		if d != nil {
 			attempt = d.Attempt + 1
+			if d.State == StateLoaded && d.Job != "" {
+				prevJob = d.Job
+			} else if d.PrevJob != "" {
+				prevJob = d.PrevJob
+			}
 		}
-		next, err := s.submit(ctx, company, ref, onto, vocab, attempt)
+		next, err := s.submit(ctx, company, ref, onto, vocab, attempt, prevJob)
 		if err != nil {
 			return true, err
 		}
 		if d != nil {
 			next.Load = d.Load
-			if d.State == StateLoaded && d.Job != "" {
-				next.PrevJob = d.Job
-			} else if d.PrevJob != "" {
-				next.PrevJob = d.PrevJob
-			}
+			next.PrevJob = prevJob
 		}
 		st.Docs[id] = next
 		running++
@@ -315,7 +322,7 @@ func (s *Sync) Reconcile(ctx context.Context, company string) (more bool, err er
 	return more, nil
 }
 
-func (s *Sync) submit(ctx context.Context, company string, ref DocRef, onto string, vocab []byte, attempt int) (*docState, error) {
+func (s *Sync) submit(ctx context.Context, company string, ref DocRef, onto string, vocab []byte, attempt int, prevJob string) (*docState, error) {
 	chunkName := ref.Title + ".md"
 	mediaType := "text/markdown"
 	var payload []byte
@@ -345,12 +352,32 @@ func (s *Sync) submit(ctx context.Context, company string, ref DocRef, onto stri
 	if err != nil {
 		return nil, fmt.Errorf("upload %s: %w", ref.ID, err)
 	}
-	job, err := s.c.pipeline.CreateJob(s.c.auth(ctx), &alchemyv1.CreateJobRequest{
+	var knownPB []*alchemyv1.KnownEntity
+	if s.lib.KnownEntities != nil {
+		if known, kerr := s.lib.KnownEntities(company); kerr == nil && len(known) > 0 {
+			knownPB = make([]*alchemyv1.KnownEntity, 0, len(known))
+			for _, ke := range known {
+				knownPB = append(knownPB, wire.KnownEntityToProto(ke))
+			}
+		}
+	}
+	req := &alchemyv1.CreateJobRequest{
 		SourceIds: []string{src.GetId()}, Ontology: string(vocab), Part: "prose",
 		Models: &alchemyv1.Models{Llm: s.c.cfg.LLM.proto(true), Embedder: s.c.cfg.Embedder.proto(false)},
 		// the job's id in Athanor: one URL path segment, readable in its review page
-		IdempotencyKey: fmt.Sprintf("smartfactory.%s.doc.%s.v%d.%s.%d", company, ref.ID, ref.Version, onto, attempt),
-	})
+		IdempotencyKey:      fmt.Sprintf("smartfactory.%s.doc.%s.v%d.%s.%d", company, ref.ID, ref.Version, onto, attempt),
+		KnownEntities:       knownPB,
+		BaseJobId:           prevJob,
+		ReuseAcrossOntology: prevJob != "",
+		OcrMixedMedia:       true,
+	}
+	job, err := s.c.pipeline.CreateJob(s.c.auth(ctx), req)
+	if err != nil && prevJob != "" && (status.Code(err) == codes.NotFound || status.Code(err) == codes.FailedPrecondition) {
+		// Base job may have expired or been evicted on Athanor restart; retry fresh without BaseJobId.
+		req.BaseJobId = ""
+		req.ReuseAcrossOntology = false
+		job, err = s.c.pipeline.CreateJob(s.c.auth(ctx), req)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("job for %s: %w", ref.ID, err)
 	}

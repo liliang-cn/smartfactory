@@ -35,6 +35,7 @@ import (
 	"time"
 
 	"github.com/liliang-cn/agent-go/v3/pkg/pool"
+	"github.com/liliang-cn/alchemy/pkg/alchemy"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"smartfactory/internal/adapters"
@@ -448,6 +449,14 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 						media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 					case ".pdf":
 						media = "application/pdf"
+					case ".pptx":
+						media = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+					case ".png":
+						media = "image/png"
+					case ".jpg", ".jpeg":
+						media = "image/jpeg"
+					case ".webp":
+						media = "image/webp"
 					default:
 						return "", nil, "", false
 					}
@@ -456,6 +465,9 @@ func serve(ctx context.Context, args []string, log *slog.Logger) error {
 						return "", nil, "", false
 					}
 					return orig.Name, data, media, true
+				},
+				KnownEntities: func(company string) ([]alchemy.KnownEntity, error) {
+					return companyKnownEntities(eng.CompanyConfig(company)), nil
 				},
 			}
 			gov, err := athanor.NewSync(ac, kb.Schema, lib, filepath.Join(cfg.Data, "athanor"), log)
@@ -1038,4 +1050,68 @@ func historyOEE(ctx context.Context, h ops.PlantHistory) (float64, bool) {
 		return 0, false
 	}
 	return good / planned, true
+}
+
+// companyKnownEntities builds alchemy KnownEntity grounding entries from a company's authoritative
+// stations, lines, and products so governed document extraction aligns to the live twin registry.
+func companyKnownEntities(raw string) []alchemy.KnownEntity {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	var m knowledge.Model
+	if err := json.Unmarshal([]byte(raw), &m); err != nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []alchemy.KnownEntity
+	add := func(id, typ, name string, aliases ...string) {
+		name = strings.TrimSpace(name)
+		typ = strings.TrimSpace(typ)
+		if name == "" || typ == "" {
+			return
+		}
+		key := typ + "\x00" + strings.ToLower(name)
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		var cleanAliases []string
+		aliasSeen := map[string]bool{strings.ToLower(name): true}
+		for _, a := range aliases {
+			a = strings.TrimSpace(a)
+			if a == "" || aliasSeen[strings.ToLower(a)] {
+				continue
+			}
+			aliasSeen[strings.ToLower(a)] = true
+			cleanAliases = append(cleanAliases, a)
+		}
+		out = append(out, alchemy.KnownEntity{ID: id, Type: typ, Name: name, Aliases: cleanAliases})
+	}
+	for _, p := range m.Plants {
+		for _, l := range p.Lines {
+			add("line:"+l.ID, "产线", l.Name, l.ID)
+			if l.Product.Name != "" {
+				typ := "产品"
+				if len(l.Product.Classes) > 0 && strings.TrimSpace(l.Product.Classes[0]) != "" {
+					typ = l.Product.Classes[0]
+				}
+				add("product:"+l.Product.Key, typ, l.Product.Name, l.Product.PartNo, l.Product.Key)
+			}
+			for _, st := range l.Stations {
+				typ := "设备"
+				if len(st.Classes) > 0 && strings.TrimSpace(st.Classes[0]) != "" {
+					typ = st.Classes[0]
+				}
+				name := st.Name
+				if name == "" {
+					name = st.Label
+				}
+				if name == "" {
+					name = st.Code
+				}
+				add("station:"+st.ID, typ, name, st.Code, st.Label, st.ID)
+			}
+		}
+	}
+	return out
 }

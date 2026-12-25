@@ -136,3 +136,8 @@ func (c *Client) Conn() *grpc.ClientConn { return c.conn }
 func (c *Client) auth(ctx context.Context) context.Context {
 	return metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+c.cfg.Key)
 }
+
+// BrainHealth fetches Athanor's brain health diagnostics (CortexDB GraphHealth + ContractTally + active follows/loads).
+func (c *Client) BrainHealth(ctx context.Context) (*athanorv1.BrainHealthResponse, error) {
+	return c.gov.BrainHealth(c.auth(ctx), &athanorv1.BrainHealthRequest{})
+}

@@ -31,6 +31,9 @@ type Fact struct {
 	Model       string  `json:"model,omitempty"`
 	Vocabulary  string  `json:"vocabulary,omitempty"`
 	Confidence  float64 `json:"confidence,omitempty"`
+	Quote       string  `json:"quote,omitempty"`
+	ValidFrom   string  `json:"valid_from,omitempty"`
+	ValidTo     string  `json:"valid_to,omitempty"`
 }
 
 // maxFacts bounds one name's answer: the assistant asks again with a narrower name.
@@ -40,7 +43,8 @@ const factsQuery = `MATCH (a)-[r]->(b)
 WHERE (a.name CONTAINS $name OR b.name CONTAINS $name)
   AND r._run STARTS WITH $run AND r._grade <> $refused AND r._grade <> $held
 RETURN a.name, a._declared_type, type(r), b.name, b._declared_type,
-  r._source, r._chunk, r._grade, r._reviewed_by, r._model, r._ontology, r._confidence
+  r._source, r._chunk, r._grade, r._reviewed_by, r._model, r._ontology, r._confidence,
+  r._quote, r._valid_from, r._valid_to
 LIMIT 40`
 
 // Facts is what the brain holds about each name (a substring of either end of a relation) from
@@ -91,7 +95,7 @@ func factOf(row []any) Fact {
 	conf, _ := strconv.ParseFloat(s(11), 64)
 	return Fact{Subject: s(0), SubjectType: s(1), Relation: s(2), Object: s(3), ObjectType: s(4),
 		Document: strings.TrimSuffix(s(5), ".md"), Passage: passage, Grade: s(7), ReviewedBy: s(8),
-		Model: s(9), Vocabulary: s(10), Confidence: conf}
+		Model: s(9), Vocabulary: s(10), Confidence: conf, Quote: s(12), ValidFrom: s(13), ValidTo: s(14)}
 }
 
 // Reading is what an assistant is given: the facts, the documents whose facts are not in them
